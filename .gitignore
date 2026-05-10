@@ -1,0 +1,22 @@
+.env
+.firecrawl/
+data/climate/
+data/rasters/cache/
+outputs/health-cards/*.pdf
+
+# Python venv & caches
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node (in case any tooling lands here)
+node_modules/
+
+# OS / editor
+.DS_Store
+*.swp
+*.swo
