@@ -494,7 +494,7 @@ function landPage() {
           <h3>${t("metrics.tree_count")} ${infoButton("tree_count")}</h3>
           <div id="trees-list"></div>
           <div style="margin-top:12px;">
-            <a href="dashboard/editor.html" target="_blank">${t("messages.open_editor")}</a>
+            <a href="../dashboard/editor.html" target="_blank">${t("messages.open_editor")}</a>
           </div>
         </div>
       </div>
@@ -699,11 +699,21 @@ function renderLandMap() {
   if (DATA.blocks?.features) {
     L.geoJSON(DATA.blocks, { style: { color: "#0e3a7a", weight: 1, fillOpacity: 0.12 } }).addTo(map);
   }
-  if (DATA.trees_geojson?.features) {
-    L.geoJSON(DATA.trees_geojson, {
-      pointToLayer: (_, latlng) => L.circleMarker(latlng, { radius: 3, color: "#1b9c85" })
-    }).addTo(map);
-  }
+  // Tree markers — hidden by default, toggled via layer control
+  const treesLayer = DATA.trees_geojson?.features
+    ? L.geoJSON(DATA.trees_geojson, {
+        pointToLayer: (_, latlng) => L.circleMarker(latlng, {
+          radius: 4, color: "#1b9c85", fillColor: "#1b9c85",
+          fillOpacity: 0.6, weight: 1
+        })
+      })
+    : null;
+
+  // Layer control (satellite base is already added; overlays are optional)
+  const overlays = {};
+  if (treesLayer) overlays[`🌴 Tree peaks (${DATA.trees_geojson.features.length})`] = treesLayer;
+  L.control.layers(null, overlays, { collapsed: false }).addTo(map);
+  // treesLayer intentionally NOT added to map — user enables via layer control
 
   const list = document.getElementById("trees-list");
   if (list) {
