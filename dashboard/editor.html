@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Kaduveti — Polygon Editor</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css" />
+<style>
+/* ── Tokens ───────────────────────────────────────────────────────── */
+:root {
+  --ink:     #0f172a;
+  --muted:   #64748b;
+  --line:    #e2e8f0;
+  --paper:   #ffffff;
+  --bg:      #f8fafc;
+  --accent:  #0b61d6;
+  --accent-d:#0e3a7a;
+  --ok:      #1b9c85;
+  --warn:    #f59e0b;
+  --danger:  #dc2626;
+  --radius:  8px;
+  --sans:    "IBM Plex Sans", system-ui, sans-serif;
+  --mono:    "IBM Plex Mono", ui-monospace, monospace;
+  --shadow:  0 1px 3px rgba(15,23,42,.08), 0 1px 2px rgba(15,23,42,.06);
+  --shadow-md: 0 4px 12px rgba(15,23,42,.12);
+}
+
+/* ── Reset ────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  display: flex;
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--bg);
+}
+
+/* ── Map pane ─────────────────────────────────────────────────────── */
+#map-pane {
+  flex: 1 1 0;
+  position: relative;
+  height: 100vh;
+  min-width: 0;
+}
+#map { width: 100%; height: 100%; }
+
+/* ── Sidebar ──────────────────────────────────────────────────────── */
+#sidebar {
+  width: 340px;
+  flex-shrink: 0;
+  height: 100vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--paper);
+  border-left: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── Header ───────────────────────────────────────────────────────── */
+.s-header {
+  padding: 16px 18px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.s-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.s-title { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; }
+.s-back {
+  font-size: 11px; color: var(--muted); text-decoration: none;
+  display: flex; align-items: center; gap: 4px;
+  padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px;
+  transition: background .12s;
+}
+.s-back:hover { background: var(--bg); }
+.s-sub {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.ta-chip {
+  margin-top: 8px;
+  display: inline-block;
+  background: #f1f5f9;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* ── Section ──────────────────────────────────────────────────────── */
+.s-section { padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.s-section-title {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+/* ── Action buttons ───────────────────────────────────────────────── */
+.btn-group { display: flex; flex-direction: column; gap: 6px; }
+.btn-row   { display: flex; gap: 6px; }
+.btn {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: var(--sans);
+  cursor: pointer;
+  transition: transform .1s, box-shadow .1s, background .12s;
+  white-space: nowrap;
+}
+.btn:active { transform: translateY(1px); }
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(11,97,214,.28);
+  width: 100%;
+}
+.btn-primary:hover { background: var(--accent-d); }
+.btn-secondary {
+  background: var(--bg);
+  color: var(--ink);
+  border-color: var(--line);
+  flex: 1;
+}
+.btn-secondary:hover { background: #e8eef6; }
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+  border-color: var(--line);
+  flex: 1;
+}
+.btn-ghost:hover { color: var(--ink); background: var(--bg); }
+.btn-danger {
+  background: transparent;
+  color: var(--danger);
+  border-color: #fecaca;
+  flex: 1;
+}
+.btn-danger:hover { background: #fff1f1; }
+.btn svg { flex-shrink: 0; }
+
+/* ── Block list ───────────────────────────────────────────────────── */
+.block-list {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 80px;
+}
+.block-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 18px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--line);
+  transition: background .1s;
+}
+.block-item:last-child { border-bottom: none; }
+.block-item:hover, .block-item.active { background: #eff6ff; }
+.block-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  flex-shrink: 0; background: var(--muted);
+}
+.block-dot.high { background: var(--ok); }
+.block-dot.medium { background: var(--warn); }
+.block-dot.low { background: var(--danger); }
+.block-info { flex: 1; min-width: 0; }
+.block-name { font-size: 13px; font-weight: 600; }
+.block-meta { font-size: 11px; color: var(--muted); margin-top: 1px; }
+.block-empty {
+  padding: 24px 18px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+.block-empty strong { display: block; color: var(--ink); margin-bottom: 4px; font-size: 14px; }
+
+/* ── Form ─────────────────────────────────────────────────────────── */
+#form-section { display: none; }
+.form-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  display: block;
+  margin-bottom: 5px;
+}
+.form-field { margin-bottom: 10px; }
+.form-field input, .form-field select {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 13px;
+  font-family: var(--sans);
+  color: var(--ink);
+  background: var(--bg);
+  transition: border-color .12s, box-shadow .12s;
+}
+.form-field input:focus, .form-field select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(11,97,214,.12);
+}
+.area-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-family: var(--mono);
+}
+
+/* ── Status bar ───────────────────────────────────────────────────── */
+.s-status {
+  padding: 10px 18px;
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+  position: sticky;
+  bottom: 0;
+}
+.s-status.ok    { color: var(--ok); }
+.s-status.error { color: var(--danger); }
+
+/* ── Modal ────────────────────────────────────────────────────────── */
+#help-modal {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(15,23,42,.6);
+  backdrop-filter: blur(4px);
+  align-items: center; justify-content: center;
+  z-index: 9999; padding: 24px;
+}
+#help-modal.show { display: flex; }
+.modal-card {
+  background: var(--paper);
+  border-radius: 12px;
+  padding: 24px 28px;
+  max-width: 520px; width: 100%;
+  box-shadow: var(--shadow-md);
+}
+.modal-card h2 { font-size: 16px; margin-bottom: 12px; }
+.modal-card ol { padding-left: 18px; }
+.modal-card li { margin-bottom: 8px; font-size: 13px; line-height: 1.5; }
+.modal-close {
+  float: right;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.modal-close:hover { background: var(--bg); color: var(--ink); }
+</style>
+</head>
+<body>
+
+<!-- ── Map pane ───────────────────────────────────────────────────── -->
+<div id="map-pane">
+  <div id="map"></div>
+</div>
+
+<!-- ── Sidebar ────────────────────────────────────────────────────── -->
+<aside id="sidebar">
+
+  <!-- Header -->
+  <div class="s-header">
+    <div class="s-header-top">
+      <span class="s-title">Polygon Editor</span>
+      <a class="s-back" href="../outputs/dashboard_v3.html">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M7.5 2L3.5 6l4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Dashboard
+      </a>
+    </div>
+    <div class="s-sub">Draw crop blocks · label · export GeoJSON</div>
+    <div class="ta-chip">பண்ணை எல்லைகளை வரையவும், பயிர் வகையை குறிக்கவும்</div>
+  </div>
+
+  <!-- Actions -->
+  <div class="s-section">
+    <div class="s-section-title">Actions</div>
+    <div class="btn-group">
+      <button class="btn btn-primary" id="btn-save">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 10.5V12h1.5l4.25-4.25-1.5-1.5L2 10.5zM11.56 3.69a.4.4 0 0 0 0-.57L10.38 1.94a.4.4 0 0 0-.57 0L8.94 2.81l1.5 1.5 1.12-1.12z" fill="currentColor"/></svg>
+        Save GeoJSON / சேமி
+      </button>
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="btn-load">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><path d="M6.5 1v8M3 6l3.5 3.5L10 6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M1.5 11h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          Load GeoJSON
+        </button>
+        <button class="btn btn-ghost" id="btn-help">
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none"><circle cx="6.5" cy="6.5" r="5.5" stroke="currentColor" stroke-width="1.3"/><path d="M5.5 5a1 1 0 0 1 2 0c0 .8-.8 1.1-1 1.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="6.5" cy="9" r=".6" fill="currentColor"/></svg>
+          Help
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form (shown when a block is selected) -->
+  <div class="s-section" id="form-section">
+    <div class="s-section-title">Selected block</div>
+    <div class="form-field">
+      <label class="form-label" for="f-crop">Crop type / பயிர்</label>
+      <select id="f-crop">
+        <option value="paddy">🌾 Paddy / நெல்</option>
+        <option value="mango">🥭 Mango / மா</option>
+        <option value="coconut">🥥 Coconut / தென்னை</option>
+        <option value="homestead">🏡 Homestead / வீட்டுத் தோட்டம்</option>
+        <option value="temple">🛕 Temple / கோயில்</option>
+        <option value="banana">🍌 Banana / வாழை</option>
+        <option value="orchard_mixed">🌳 Mixed orchard / கலப்பு தோட்டம்</option>
+        <option value="fallow">🌿 Fallow / திருப்பாடு</option>
+        <option value="other">Other / மற்றவை</option>
+      </select>
+    </div>
+    <div class="form-field">
+      <label class="form-label" for="f-label">Label / பெயர்</label>
+      <input id="f-label" placeholder="e.g. North paddy block" />
+    </div>
+    <div class="form-field">
+      <span class="area-badge" id="f-area">
+        <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><rect x="1" y="1" width="9" height="9" rx="1" stroke="currentColor" stroke-width="1.2"/></svg>
+        — ac
+      </span>
+    </div>
+    <div class="btn-row" style="gap:6px">
+      <button class="btn btn-primary" id="btn-apply" style="flex:2">
+        Apply
+      </button>
+      <button class="btn btn-danger" id="btn-delete" style="flex:1">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 3h8M5 1h2M4.5 9.5V5M7.5 9.5V5M3 3l.5 7h5l.5-7" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Delete
+      </button>
+    </div>
+  </div>
+
+  <!-- Block list -->
+  <div class="s-section" style="padding-bottom:0; border-bottom:none; flex:1; display:flex; flex-direction:column;">
+    <div class="s-section-title">Blocks <span id="block-count" style="font-weight:400;text-transform:none;letter-spacing:0"></span></div>
+    <div class="block-list" id="feature-list">
+      <div class="block-empty">
+        <strong>No blocks yet</strong>
+        Use the polygon tool on the map to draw a block.
+      </div>
+    </div>
+  </div>
+
+  <!-- Status -->
+  <div class="s-status" id="status">Ready · drag GeoJSON to load</div>
+
+</aside>
+
+<!-- ── Help modal ─────────────────────────────────────────────────── -->
+<div id="help-modal">
+  <div class="modal-card">
+    <span class="modal-close" id="help-close">✕</span>
+    <h2>How to use · எப்படி பயன்படுத்த</h2>
+    <ol>
+      <li><strong>Draw a block</strong> — click the polygon tool (toolbar, top-left of map) then click vertices around a field. Double-click to close.<br><small>பாலிகான் கருவியால் வயலை வரையவும்.</small></li>
+      <li><strong>Label it</strong> — the form opens in the sidebar. Select crop type and give it a name, then click Apply.<br><small>பயிர் வகை மற்றும் பெயரை கொடுத்து Apply அழுத்தவும்.</small></li>
+      <li><strong>Edit vertices</strong> — click the edit (pencil) tool to drag vertices.<br><small>திருத்த, பென்சில் கருவியை பயன்படுத்தவும்.</small></li>
+      <li><strong>Save</strong> — click "Save GeoJSON" to download a file ready to drop into <code>data/raw/crop_blocks.geojson</code>.</li>
+      <li><strong>Load existing</strong> — drag a GeoJSON file onto the page, or use "Load GeoJSON".</li>
+    </ol>
+    <p style="margin-top:12px;font-size:12px;color:var(--muted)">Tip: the existing farm blocks are pre-loaded from <code>data/raw/crop_blocks.geojson</code>.</p>
+  </div>
+</div>
+
+<input id="file-load" type="file" accept=".geojson,.json" hidden />
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
+<script src="https://unpkg.com/@turf/turf@7.0.0/turf.min.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const centerLat = parseFloat(params.get("lat")) || 11.317;
+const centerLon = parseFloat(params.get("lon")) || 79.888;
+
+// ── Map setup ────────────────────────────────────────────────────────
+const map = L.map("map", { zoomControl: true }).setView([centerLat, centerLon], 17);
+
+L.tileLayer(
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+  { maxZoom: 22, attribution: "Esri World Imagery" }
+).addTo(map);
+
+// Draw layer
+const drawn = new L.FeatureGroup().addTo(map);
+
+const drawControl = new L.Control.Draw({
+  position: "topleft",
+  draw: {
+    polygon: {
+      allowIntersection: false,
+      drawError: { color: "#dc2626", message: "Self-intersections not allowed" },
+      shapeOptions: { color: "#0b61d6", fillOpacity: 0.15 }
+    },
+    polyline: false, rectangle: false, circle: false,
+    marker: false, circlemarker: false
+  },
+  edit: { featureGroup: drawn }
+});
+map.addControl(drawControl);
+
+// ── State ─────────────────────────────────────────────────────────────
+let activeLayer = null;
+
+const statusEl  = document.getElementById("status");
+const listEl    = document.getElementById("feature-list");
+const formEl    = document.getElementById("form-section");
+const cropEl    = document.getElementById("f-crop");
+const labelEl   = document.getElementById("f-label");
+const areaEl    = document.getElementById("f-area");
+const countEl   = document.getElementById("block-count");
+
+// ── Helpers ───────────────────────────────────────────────────────────
+function setStatus(msg, kind = "") {
+  statusEl.textContent = msg;
+  statusEl.className = "s-status" + (kind ? " " + kind : "");
+}
+
+function getArea(layer) {
+  const gj = layer.toGeoJSON();
+  const m2  = turf.area(gj);
+  const ac  = m2 / 4046.86;
+  return { m2, ac };
+}
+
+function updateAreaBadge(layer) {
+  const { m2, ac } = getArea(layer);
+  areaEl.innerHTML = `
+    <svg width="11" height="11" viewBox="0 0 11 11" fill="none"><rect x="1" y="1" width="9" height="9" rx="1" stroke="currentColor" stroke-width="1.2"/></svg>
+    ${ac.toFixed(2)} ac · ${(m2/10000).toFixed(2)} ha`;
+  layer.feature = layer.feature || { type: "Feature", properties: {} };
+  layer.feature.properties.area_m2    = Math.round(m2);
+  layer.feature.properties.area_acres = Math.round(ac * 100) / 100;
+}
+
+// Crop type → visual colour for map polygons
+const CROP_COLORS = {
+  paddy: "#22c55e", mango: "#f59e0b", coconut: "#84cc16",
+  homestead: "#6366f1", temple: "#ec4899", banana: "#facc15",
+  orchard_mixed: "#14b8a6", fallow: "#94a3b8", other: "#64748b"
+};
+
+function applyStyle(layer) {
+  const crop = layer.feature?.properties?.crop_type || "other";
+  layer.setStyle({ color: CROP_COLORS[crop] || "#0b61d6", fillOpacity: 0.2, weight: 2 });
+}
+
+function selectLayer(layer) {
+  if (activeLayer) applyStyle(activeLayer);
+  activeLayer = layer;
+  // Highlight selected
+  layer.setStyle({ color: "#0b61d6", fillOpacity: 0.35, weight: 3 });
+  formEl.style.display = "block";
+  const props = layer.feature?.properties || {};
+  cropEl.value  = props.crop_type || "paddy";
+  labelEl.value = props.label || "";
+  updateAreaBadge(layer);
+  refreshList();
+}
+
+function deselectAll() {
+  if (activeLayer) {
+    applyStyle(activeLayer);
+    activeLayer = null;
+  }
+  formEl.style.display = "none";
+  refreshList();
+}
+
+function refreshList() {
+  const layers = [];
+  drawn.eachLayer(l => layers.push(l));
+  countEl.textContent = layers.length ? `(${layers.length})` : "";
+
+  if (layers.length === 0) {
+    listEl.innerHTML = `<div class="block-empty"><strong>No blocks yet</strong>Use the polygon tool to draw a block.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = "";
+  layers.forEach((layer, i) => {
+    const props = layer.feature?.properties || {};
+    const name  = props.label || `Block ${i + 1}`;
+    const crop  = props.crop_type || "other";
+    const { ac } = getArea(layer);
+    const isActive = layer === activeLayer;
+
+    const item = document.createElement("div");
+    item.className = "block-item" + (isActive ? " active" : "");
+
+    const dot = document.createElement("div");
+    dot.className = "block-dot";
+    dot.style.background = CROP_COLORS[crop] || "#64748b";
+
+    const info = document.createElement("div");
+    info.className = "block-info";
+    info.innerHTML = `<div class="block-name">${name}</div><div class="block-meta">${crop} · ${ac.toFixed(2)} ac</div>`;
+
+    item.appendChild(dot);
+    item.appendChild(info);
+    item.onclick = () => {
+      if (layer === activeLayer) { deselectAll(); } else { selectLayer(layer); }
+    };
+    listEl.appendChild(item);
+  });
+}
+
+// ── Map events ────────────────────────────────────────────────────────
+map.on(L.Draw.Event.CREATED, (e) => {
+  const layer = e.layer;
+  layer.feature = { type: "Feature", properties: { crop_type: "paddy", label: "" } };
+  drawn.addLayer(layer);
+  layer.on("click", (ev) => { L.DomEvent.stop(ev); selectLayer(layer); });
+  selectLayer(layer);
+  setStatus("Block created — select crop type and click Apply.", "ok");
+});
+
+map.on(L.Draw.Event.EDITED, (e) => {
+  e.layers.eachLayer(l => updateAreaBadge(l));
+  setStatus("Edits saved.");
+});
+
+map.on(L.Draw.Event.DELETED, () => {
+  deselectAll();
+  setStatus("Block deleted.");
+});
+
+map.on("click", () => deselectAll());
+
+// ── Apply / delete ────────────────────────────────────────────────────
+document.getElementById("btn-apply").addEventListener("click", () => {
+  if (!activeLayer) return;
+  activeLayer.feature = activeLayer.feature || { type: "Feature", properties: {} };
+  activeLayer.feature.properties.crop_type = cropEl.value;
+  activeLayer.feature.properties.label     = labelEl.value.trim();
+  applyStyle(activeLayer);
+  updateAreaBadge(activeLayer);
+  refreshList();
+  setStatus(`"${labelEl.value.trim() || cropEl.value}" saved.`, "ok");
+});
+
+document.getElementById("btn-delete").addEventListener("click", () => {
+  if (!activeLayer) return;
+  drawn.removeLayer(activeLayer);
+  deselectAll();
+  setStatus("Block deleted.");
+});
+
+// ── Save ──────────────────────────────────────────────────────────────
+function buildFeatureCollection() {
+  const layers = [];
+  drawn.eachLayer(l => layers.push(l));
+  return {
+    type: "FeatureCollection",
+    features: layers.map((l, i) => {
+      const f = l.toGeoJSON();
+      f.properties.crop_type   = f.properties.crop_type || "other";
+      f.properties.label       = f.properties.label || `Block ${i + 1}`;
+      if (!f.properties.area_m2) {
+        const m2 = turf.area(f);
+        f.properties.area_m2    = Math.round(m2);
+        f.properties.area_acres = Math.round(m2 / 4046.86 * 100) / 100;
+      }
+      return f;
+    })
+  };
+}
+
+document.getElementById("btn-save").addEventListener("click", async () => {
+  const fc   = buildFeatureCollection();
+  const json = JSON.stringify(fc, null, 2);
+  const blob = new Blob([json], { type: "application/geo+json" });
+
+  if (window.showSaveFilePicker) {
+    try {
+      const handle = await window.showSaveFilePicker({
+        suggestedName: "crop_blocks.geojson",
+        types: [{ description: "GeoJSON", accept: { "application/geo+json": [".geojson"] } }]
+      });
+      const writable = await handle.createWritable();
+      await writable.write(blob);
+      await writable.close();
+      setStatus("Saved → " + (handle.name || "crop_blocks.geojson"), "ok");
+      return;
+    } catch { /* fall through to download */ }
+  }
+  const url = URL.createObjectURL(blob);
+  const a   = document.createElement("a");
+  a.href = url; a.download = "crop_blocks.geojson"; a.click();
+  URL.revokeObjectURL(url);
+  setStatus("Downloaded crop_blocks.geojson", "ok");
+});
+
+// ── Load ──────────────────────────────────────────────────────────────
+function ingestGeojson(data) {
+  drawn.clearLayers();
+  const src = data.type === "FeatureCollection" ? data.features
+            : data.type === "Feature" ? [data] : [];
+  src.forEach(f => {
+    const layer = L.geoJSON(f).getLayers()[0];
+    if (!layer) return;
+    layer.feature = f;
+    drawn.addLayer(layer);
+    applyStyle(layer);
+    layer.on("click", (ev) => { L.DomEvent.stop(ev); selectLayer(layer); });
+  });
+  if (drawn.getLayers().length) map.fitBounds(drawn.getBounds(), { padding: [30, 30] });
+  deselectAll();
+}
+
+document.getElementById("btn-load").addEventListener("click", () => {
+  document.getElementById("file-load").click();
+});
+document.getElementById("file-load").addEventListener("change", (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  e.target.value = "";
+  const reader = new FileReader();
+  reader.onload = () => {
+    try { ingestGeojson(JSON.parse(reader.result)); setStatus(`Loaded ${file.name}`, "ok"); }
+    catch { setStatus("Invalid GeoJSON file.", "error"); }
+  };
+  reader.readAsText(file);
+});
+
+// Drag-and-drop
+document.addEventListener("dragover", e => e.preventDefault());
+document.addEventListener("drop", e => {
+  e.preventDefault();
+  const file = e.dataTransfer.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try { ingestGeojson(JSON.parse(reader.result)); setStatus(`Loaded ${file.name}`, "ok"); }
+    catch { setStatus("Invalid GeoJSON dropped.", "error"); }
+  };
+  reader.readAsText(file);
+});
+
+// ── Auto-load existing blocks from server ────────────────────────────
+// When served via HTTP (localhost), fetch the existing crop_blocks.geojson
+// so the editor opens with the current blocks pre-loaded.
+(async () => {
+  if (location.protocol === "file:") {
+    setStatus("Tip: serve via HTTP to auto-load existing blocks.");
+    return;
+  }
+  const candidates = [
+    "../data/raw/crop_blocks.geojson",
+    params.get("source"),
+  ].filter(Boolean);
+
+  for (const url of candidates) {
+    try {
+      const r = await fetch(url);
+      if (!r.ok) continue;
+      const data = await r.json();
+      ingestGeojson(data);
+      setStatus(`Auto-loaded ${url.split("/").pop()}`, "ok");
+      return;
+    } catch { /* try next */ }
+  }
+  setStatus("Ready · draw a polygon to start.");
+})();
+
+// ── Help modal ───────────────────────────────────────────────────────
+document.getElementById("btn-help").onclick  = () => document.getElementById("help-modal").classList.add("show");
+document.getElementById("help-close").onclick = () => document.getElementById("help-modal").classList.remove("show");
+document.getElementById("help-modal").addEventListener("click", e => {
+  if (e.target === e.currentTarget) e.currentTarget.classList.remove("show");
+});
+</script>
+</body>
+</html>
