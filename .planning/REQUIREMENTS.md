@@ -110,7 +110,7 @@ Explicit exclusions. Reasons recorded so they don't get re-added.
 
 ## Traceability
 
-To be populated during roadmap creation by `gsd-roadmapper`. Initial mapping derived from research SUMMARY.md (5-phase recommendation):
+Confirmed by gsd-roadmapper (2026-05-11). All 31 v1 requirements mapped to exactly one phase. Phase assignments derived from research SUMMARY.md 5-phase recommendation and validated against REQUIREMENTS coverage check.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
@@ -149,8 +149,8 @@ To be populated during roadmap creation by `gsd-roadmapper`. Initial mapping der
 **Coverage:**
 - v1 requirements: 31 total
 - Mapped to phases (initial mapping from research): 31
-- Unmapped: 0 ✓ (subject to confirmation by gsd-roadmapper)
+- Unmapped: 0 ✓ (confirmed by gsd-roadmapper 2026-05-11)
 
 ---
 *Requirements defined: 2026-05-11*
-*Last updated: 2026-05-11 after initial definition (brownfield bootstrap, three locked axes from INTENT.md, 5-phase grouping recommended by research SUMMARY.md).*
+*Last updated: 2026-05-11 — traceability confirmed by gsd-roadmapper (all 31 requirements mapped; 5-phase structure locked; ROADMAP.md and STATE.md written).*
