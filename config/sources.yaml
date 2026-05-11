@@ -1,0 +1,24 @@
+# config/sources.yaml — REPRO-03
+# Pinned external API versions. Changes here are load-bearing — update only intentionally.
+# Downstream consumers: scripts/schemas.py (SourcesConfig), all fetcher scripts.
+
+sentinel2:
+  collection: "sentinel-2-c1-l2a"       # Collection-1 harmonized (post 2022-01-25 offset fix)
+  stac_url: "https://earth-search.aws.element84.com/v1"
+  cloud_cover_max_pct: 60               # scenes above this threshold are rejected outright
+  valid_pixel_min_pct: 70               # scenes below this are rejected (cloud-masked)
+  harmonize_reflectance: true           # apply BOA_ADD_OFFSET correction for pre-04.00 scenes
+
+nasa_power:
+  api_version: "v2"
+  base_url: "https://power.larc.nasa.gov/api"
+  community: "AG"
+
+soilgrids:
+  api_version: "v2.0"
+  base_url: "https://rest.isric.org/soilgrids/v2.0"
+
+open_meteo:
+  base_url: "https://api.open-meteo.com/v1"
+  forecast_days: 7
+  timezone: "Asia/Kolkata"
