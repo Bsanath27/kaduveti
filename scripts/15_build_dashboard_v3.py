@@ -340,9 +340,15 @@ window.addEventListener('hashchange', () => {{
   if (location.hash === '#temporal' && !chartLoaded) {{
     chartLoaded = true;
     import('https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js')
-      .catch(() => console.warn('Chart.js unavailable — offline mode'));
+      .catch(() => console.warn('chart.js unavailable — offline mode'));
   }}
 }});
+
+// Register service worker for offline tile cache (PERF-02)
+if ('serviceWorker' in navigator) {{
+  navigator.serviceWorker.register('../assets/js/sw.js')
+    .catch(() => {{}});  // silent fail on file://
+}}
 </script>
 
 </body>
