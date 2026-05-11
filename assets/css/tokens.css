@@ -1,0 +1,99 @@
+/**
+ * Kaduveti Farm — Design System Tokens (UI-02)
+ *
+ * Single source of truth shared by:
+ *   - outputs/dashboard_v3.html  (unified shell)
+ *   - templates/health_card.css  (PDF health card)
+ *
+ * Three-tier architecture:
+ *   1. Primitives  — raw values, no semantic meaning
+ *   2. Semantic    — intent-named aliases (mapped to primitives)
+ *   3. Component   — component-scoped overrides (in components.css)
+ */
+
+/* ── 1. Primitives ──────────────────────────────────────────────── */
+:root {
+  /* Neutral scale */
+  --color-slate-950: #0f172a;
+  --color-slate-700: #334155;
+  --color-slate-500: #667085;
+  --color-slate-300: #d0d5dd;
+  --color-slate-100: #f1f5f9;
+  --color-slate-050: #f5f6f7;
+  --color-white:     #ffffff;
+
+  /* Brand blue */
+  --color-blue-700:  #0e3a7a;
+  --color-blue-600:  #0b61d6;
+  --color-blue-100:  #dbeafe;
+
+  /* Status */
+  --color-green-600: #1b9c85;
+  --color-amber-400: #f4a259;
+  --color-red-600:   #d72638;
+
+  /* Tamil / South India warm accent */
+  --color-saffron:   #ff9933;
+
+  /* Typography */
+  --font-sans-stack: "IBM Plex Sans", "Noto Sans Tamil", system-ui, sans-serif;
+  --font-mono-stack: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+/* ── 2. Semantic tokens ──────────────────────────────────────────── */
+:root {
+  /* Text */
+  --ink:    var(--color-slate-950);  /* primary text */
+  --muted:  var(--color-slate-500);  /* secondary / metadata */
+
+  /* Borders & dividers */
+  --line:   var(--color-slate-300);
+
+  /* Surfaces */
+  --paper:  var(--color-white);      /* card / panel background */
+  --bg:     var(--color-slate-050);  /* page background */
+
+  /* Brand */
+  --accent:   var(--color-blue-600);
+  --accent-2: var(--color-blue-700);
+
+  /* Status — maps to rules engine severity */
+  --ok:     var(--color-green-600);
+  --warn:   var(--color-amber-400);
+  --danger: var(--color-red-600);
+
+  /* Typography */
+  --sans: var(--font-sans-stack);
+  --mono: var(--font-mono-stack);
+
+  /* Spacing scale (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Border radius */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(15,23,42,0.08);
+  --shadow-md: 0 4px 12px rgba(15,23,42,0.12);
+
+  /* Transitions */
+  --transition-fast: 120ms ease;
+}
+
+/* ── Dark mode (future) ──────────────────────────────────────────── */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink:   #f1f5f9;
+    --muted: #94a3b8;
+    --line:  #334155;
+    --paper: #1e293b;
+    --bg:    #0f172a;
+  }
+}
