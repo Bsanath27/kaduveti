@@ -6,10 +6,15 @@ All free, no API keys required.
 """
 
 import json
+import sys
 from pathlib import Path
 from datetime import datetime, timedelta
 
 import urllib.request
+
+sys.path.insert(0, str(Path(__file__).parent))
+from schemas import OpenMeteoResponse, NasaPowerResponse, SoilGridsResponse
+from pydantic import ValidationError
 
 OUTPUT_DIR = Path(__file__).parent.parent / "outputs"
 OUTPUT_DIR.mkdir(exist_ok=True)
@@ -28,29 +33,43 @@ def fetch_json(url):
         print(f"⚠ Error fetching {url}: {e}")
         return None
 
-def get_current_weather():
+def get_current_weather(_sources: list) -> dict:
     """Fetch current weather from Open-Meteo."""
     print("  Fetching current weather...", end=" ")
     url = f"https://api.open-meteo.com/v1/forecast?latitude={LAT}&longitude={LON}&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m,uv_index&timezone=Asia/Kolkata"
     data = fetch_json(url)
     if data and "current" in data:
-        print("✓")
-        return data["current"]
+        try:
+            validated = OpenMeteoResponse(**{"current": data["current"]}).current
+            if validated:
+                print("✓")
+                _sources.append("live_api")
+                return validated.model_dump()
+        except ValidationError:
+            raise  # schema drift — abort loudly per REPRO-04
     print("✗")
+    _sources.append("fallback_static")
     return {}
 
-def get_forecast():
+def get_forecast(_sources: list) -> dict:
     """Fetch 7-day forecast."""
     print("  Fetching 7-day forecast...", end=" ")
     url = f"https://api.open-meteo.com/v1/forecast?latitude={LAT}&longitude={LON}&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,et0_fao_evapotranspiration&timezone=Asia/Kolkata&forecast_days=7"
     data = fetch_json(url)
     if data and "daily" in data:
-        print("✓")
-        return data["daily"]
+        try:
+            validated = OpenMeteoResponse(**{"daily": data["daily"]}).daily
+            if validated:
+                print("✓")
+                _sources.append("live_api")
+                return validated.model_dump()
+        except ValidationError:
+            raise  # schema drift — abort loudly per REPRO-04
     print("✗")
+    _sources.append("fallback_static")
     return {}
 
-def get_climate_normals():
+def get_climate_normals(_sources: list) -> dict:
     """Fetch 30-year climate normals from NASA POWER (v2 API)."""
     print("  Fetching climate normals (NASA POWER)...", end=" ")
     url = (
@@ -60,10 +79,17 @@ def get_climate_normals():
     )
     data = fetch_json(url)
     if data and "properties" in data:
+        try:
+            NasaPowerResponse(**data)  # validate schema — re-raise ValidationError on drift
+        except ValidationError:
+            raise  # schema drift — abort loudly per REPRO-04
         print("✓")
+        _sources.append("live_api")
         return data["properties"]["parameter"]
+    # REPRO-05: static fallback — source will be marked fallback_static
     # Hardcoded fallback: known 30-year normals for Nagappattinam (TNAU data)
     print("✗ (using static normals)")
+    _sources.append("fallback_static")
     return {
         "T2M_MAX": {"ANN": 33.2, "JAN": 29.8, "FEB": 30.6, "MAR": 33.0, "APR": 35.4, "MAY": 36.2, "JUN": 35.0, "JUL": 33.8, "AUG": 33.4, "SEP": 33.0, "OCT": 31.2, "NOV": 29.8, "DEC": 29.2},
         "T2M_MIN": {"ANN": 24.5, "JAN": 22.0, "FEB": 22.4, "MAR": 24.0, "APR": 26.2, "MAY": 27.4, "JUN": 27.0, "JUL": 26.2, "AUG": 26.0, "SEP": 25.8, "OCT": 24.8, "NOV": 23.4, "DEC": 22.2},
@@ -72,7 +98,7 @@ def get_climate_normals():
         "ALLSKY_SFC_SW_DWN": {"ANN": 5.8, "JAN": 5.2, "FEB": 5.8, "MAR": 6.4, "APR": 6.8, "MAY": 6.6, "JUN": 5.6, "JUL": 5.0, "AUG": 5.2, "SEP": 5.4, "OCT": 5.6, "NOV": 5.6, "DEC": 5.2},
     }
 
-def get_soil_profile():
+def get_soil_profile(_sources: list) -> dict:
     """Fetch soil profile from ISRIC SoilGrids (corrected params)."""
     print("  Fetching soil profile (ISRIC SoilGrids)...", end=" ")
     url = (
@@ -84,10 +110,17 @@ def get_soil_profile():
     )
     data = fetch_json(url)
     if data and "properties" in data:
+        try:
+            SoilGridsResponse(**data)  # validate schema — re-raise ValidationError on drift
+        except ValidationError:
+            raise  # schema drift — abort loudly per REPRO-04
         print("✓")
+        _sources.append("live_api")
         return data["properties"]
+    # REPRO-05: static fallback — source will be marked fallback_static
     # Hardcoded fallback: Cauvery delta fluvio-marine alluvium (ICAR soil survey data)
     print("✗ (using static soil data for Nagappattinam district)")
+    _sources.append("fallback_static")
     return {
         "source": "ICAR Soil Survey — Nagappattinam district (static)",
         "series": "Nagapattinam series — fine loamy, calcareous, hyperthermic, Typic Ustorthents",
@@ -126,10 +159,11 @@ def main():
     print("ENVIRONMENTAL PROFILE — KADUVETI FARM")
     print("="*70 + "\n")
 
+    _sources: list[str] = []  # accumulates "live_api" or "fallback_static" per fetch
+
     profile = {
         "farm": {"name": FARM_NAME, "location": LOCATION, "lat": LAT, "lon": LON},
         "timestamp": datetime.now().isoformat(),
-        "source": "live_api",        # REPRO-05: provenance — set to fallback_static if APIs fail
         "fetched_at": datetime.now().isoformat(),
         "schema_version": "1.0",
         "api_version": "open-meteo-v1/nasa-power-v2/soilgrids-v2",
@@ -138,21 +172,24 @@ def main():
 
     print("[1] Fetching Real-Time & Forecast Data")
     print("-" * 70)
-    profile["data"]["current_weather"] = get_current_weather()
-    profile["data"]["forecast_7day"] = get_forecast()
+    profile["data"]["current_weather"] = get_current_weather(_sources)
+    profile["data"]["forecast_7day"]   = get_forecast(_sources)
 
     print("\n[2] Fetching Climate Normals (30-year)")
     print("-" * 70)
-    profile["data"]["climate_normals"] = get_climate_normals()
+    profile["data"]["climate_normals"] = get_climate_normals(_sources)
 
     print("\n[3] Fetching Soil Profile")
     print("-" * 70)
-    profile["data"]["soil_profile"] = get_soil_profile()
+    profile["data"]["soil_profile"] = get_soil_profile(_sources)
 
     print("\n[4] Static Agronomic Data")
     print("-" * 70)
     profile["data"]["agronomic_context"] = get_static_agronomic_data()
     print("  ✓ Cauvery Delta Zone profile loaded")
+
+    # REPRO-05: set source based on what actually happened during fetches
+    profile["source"] = "fallback_static" if "fallback_static" in _sources else "live_api"
 
     # Save JSON
     json_path = OUTPUT_DIR / "env_profile.json"
@@ -174,7 +211,7 @@ def main():
         if cw:
             f.write(f"- **Temperature:** {cw.get('temperature_2m', '—')}°C\n")
             f.write(f"- **Humidity:** {cw.get('relative_humidity_2m', '—')}%\n")
-            f.write(f"- **Wind Speed:** {cw.get('wind_speed_10m', '—')} m/s\n")
+            f.write(f"- **Wind Speed:** {cw.get('windspeed_10m', '—')} m/s\n")
             f.write(f"- **UV Index:** {cw.get('uv_index', '—')}\n")
         f.write("\n")
 
@@ -254,7 +291,7 @@ def main():
 
     print(f"✓ Saved: {md_path}")
     print("="*70 + "\n")
-    print("📊 Reports generated:")
+    print("Reports generated:")
     print(f"   - {json_path} (machine-readable)")
     print(f"   - {md_path} (human-readable)")
     print("\n")
