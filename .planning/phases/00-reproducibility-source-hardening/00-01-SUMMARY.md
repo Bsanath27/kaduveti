@@ -108,3 +108,17 @@ uv pip sync requirements.lock
 ---
 *Phase: 00-reproducibility-source-hardening*
 *Completed: 2026-05-13*
+
+## Self-Check: PASSED
+
+- requirements.in: FOUND
+- requirements.txt: FOUND
+- requirements.lock: FOUND
+- pyproject.toml: FOUND
+- 00-01-SUMMARY.md: FOUND
+- Commit 05bd312: FOUND
+- Commit 55c1cde: FOUND
+- Commit 88195b1: FOUND
+- google-genai in requirements.in: PASS
+- no google-generativeai in requirements.in: PASS
+- sha256 hashes in requirements.lock: PASS (1978 entries)
