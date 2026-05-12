@@ -25,7 +25,8 @@ from shapely.geometry import mapping
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).parent))
-from schemas import SourcesConfig
+from schemas import SourcesConfig, STACItemProperties, STACItemAssets
+from pydantic import ValidationError
 
 warnings.filterwarnings("ignore")
 
@@ -94,7 +95,25 @@ def search_best_scene(aoi_bbox, year, month):
         if not items:
             return None
         items.sort(key=lambda x: x.properties.get("eo:cloud_cover", 99))
-        return items[0]
+        best = items[0]
+
+        # REPRO-04: validate STAC item schema before consuming — raises on API drift
+        try:
+            STACItemProperties(**best.properties)
+            # pystac Asset objects expose .href; convert to plain dict for Pydantic
+            assets_dict = {k: {"href": v.href} for k, v in best.assets.items()}
+            STACItemAssets(**assets_dict)
+        except ValidationError as exc:
+            # Schema drift is a hard failure — abort so the operator investigates
+            raise RuntimeError(
+                f"STAC item schema changed for collection {COLLECTION}. "
+                f"Check that 'eo:cloud_cover', 'datetime', and band assets "
+                f"(red/nir/green/blue) are present. Detail: {exc}"
+            ) from exc
+
+        return best
+    except RuntimeError:
+        raise
     except Exception as e:
         print(f"    STAC error: {e}")
         return None
