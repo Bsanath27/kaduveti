@@ -6,7 +6,7 @@ drift fails loudly rather than silently falling through to static data.
 """
 
 from typing import Literal, Optional
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator, ValidationError, ConfigDict
 
 VALID_SENTINEL2_COLLECTIONS = {
     "sentinel-2-c1-l2a",  # Collection-1 harmonized (pinned per REPRO-03)
@@ -84,3 +84,36 @@ class SourcesConfig(BaseModel):
                 "Pin to 'sentinel-2-c1-l2a' (Collection-1 harmonized)."
             )
         return v
+
+
+# ---------------------------------------------------------------------------
+# STAC item response models (REPRO-04: STAC API boundary validation)
+# ---------------------------------------------------------------------------
+
+class STACAsset(BaseModel):
+    """A single STAC asset with an href URL."""
+    href: str
+
+
+class STACItemProperties(BaseModel):
+    """
+    Validates the subset of STAC item properties used by the fetch scripts.
+    Uses Field(alias=...) because "eo:cloud_cover" is not a valid Python identifier.
+    """
+    model_config = ConfigDict(populate_by_name=True)
+
+    datetime: str
+    cloud_cover: float = Field(alias="eo:cloud_cover")
+    platform: Optional[str] = None
+
+
+class STACItemAssets(BaseModel):
+    """
+    Validates that the required spectral band assets are present in a STAC item.
+    All four bands (red, nir, green, blue) are required; SCL (scene classification) is optional.
+    """
+    red: STACAsset
+    nir: STACAsset
+    green: STACAsset
+    blue: STACAsset
+    scl: Optional[STACAsset] = None
