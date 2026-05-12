@@ -27,7 +27,15 @@
   3. Every output JSON in `outputs/` carries `source`, `fetched_at`, `schema_version`, and `api_version` fields; `source: fallback_static` is surfaced visibly rather than silently masquerading as live data
   4. Running `make validate` exits non-zero when `01_validate.py` finds a geometry error or `validate_i18n.py` finds a missing translation key
   5. `pyproject.toml` pins `requires-python = ">=3.11,<3.13"` and `google-genai` replaces the deprecated `google-generativeai` import
-**Plans**: TBD
+**Plans:** 4 plans
+Plans:
+**Wave 1**
+- [ ] 00-01-PLAN.md — Lockfile generation, google-genai migration, pyproject.toml verification (REPRO-01, REPRO-02, REPRO-07)
+- [ ] 00-02-PLAN.md — Pydantic schema wiring and provenance hardening in 06_env_profile.py and 09_fetch_climate_daily.py (REPRO-04, REPRO-05)
+- [ ] 00-03-PLAN.md — STAC collection pin and per-month provenance metadata in 07_fetch_timeseries.py (REPRO-03, REPRO-05)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 00-04-PLAN.md — Makefile setup and validate target hardening (REPRO-01, REPRO-06)
 **Research flag**: NO — lockfile, provenance flags, Pydantic schemas are standard patterns
 
 ### Phase 1: Temporal Sentinel-2 Pipeline
@@ -90,7 +98,7 @@
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 0. Reproducibility & Source Hardening | 0/? | Not started | — |
+| 0. Reproducibility & Source Hardening | 0/4 | Not started | — |
 | 1. Temporal Sentinel-2 Pipeline | 0/? | Not started | — |
 | 2. Design System + Unified Shell | 0/? | Not started | — |
 | 3. Composite Metrics & Drill-Down | 0/? | Not started | — |
