@@ -23,7 +23,7 @@ setup:
 	uv pip sync requirements.lock
 
 lock:
-	uv pip compile requirements.in -o requirements.lock
+	uv pip compile requirements.in --generate-hashes -o requirements.lock
 	@echo "✓ requirements.lock updated"
 
 validate:
