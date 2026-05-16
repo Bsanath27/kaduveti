@@ -62,6 +62,12 @@
   --warn:   var(--color-amber-400);
   --danger: var(--color-red-600);
 
+  /* Dim variants for pill backgrounds */
+  --ok-dim:     rgba(27,156,133,0.09);
+  --warn-dim:   rgba(244,162,89,0.09);
+  --danger-dim: rgba(215,38,56,0.09);
+  --accent-dim: rgba(11,97,214,0.08);
+
   /* Typography */
   --sans: var(--font-sans-stack);
   --mono: var(--font-mono-stack);
@@ -73,6 +79,7 @@
   --space-4: 16px;
   --space-6: 24px;
   --space-8: 32px;
+  --space-12: 48px;   /* major section break */
 
   /* Border radius */
   --radius-sm: 4px;
@@ -96,4 +103,30 @@
     --paper: #1e293b;
     --bg:    #0f172a;
   }
+}
+
+/* ── 4. Self-hosted fonts ─────────────────────────────────────────── */
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("../fonts/IBMPlexSans-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("../fonts/IBMPlexSans-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Noto Sans Tamil";
+  src: url("../fonts/NotoSansTamil-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+  unicode-range: U+0B80-U+0BFF, U+200C-U+200D, U+25CC;
 }
