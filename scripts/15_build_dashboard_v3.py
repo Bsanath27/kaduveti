@@ -1,364 +1,202 @@
-"""
-UI-01..08: Build unified static-HTML dashboard shell (v3).
+#!/usr/bin/env python3
+"""15_build_dashboard_v3.py — emit outputs/dashboard_v3.html (UI-01..08 unified shell).
 
-Collapses outputs/index.html (showcase) + outputs/dashboard.html (live) into
-one hash-routed shell. Reads pre-built state from data/processed/*.json and
-inlines it as window.__STATE__ so file:// works without fetch().
-
-Routes: #today | #temporal | #blocks/<id> | #health/<metric>
+Sibling of 15_build_dashboard_v2.py. Generates a single static HTML file with
+hash routing, Tamil/English toggle, self-hosted fonts (linked via tokens.css),
+diff banner, rule dictionary, and glossary.
 """
+from __future__ import annotations
 
 import json
-from datetime import datetime
+import sys
 from pathlib import Path
 
+import yaml
+
+sys.path.insert(0, str(Path(__file__).parent))
+from config import FARM_LAT, FARM_LON, LANG_DEFAULT
+
 ROOT = Path(__file__).parent.parent
-OUTPUTS = ROOT / "outputs"
 PROCESSED = ROOT / "data" / "processed"
+RULES_DIR = ROOT / "rules"
+I18N_DIR = ROOT / "i18n"
+OUT = ROOT / "outputs" / "dashboard_v3.html"
 
 
-def load_state() -> dict:
-    """Load all pre-built state from data/processed/ into a single dict."""
-    state: dict = {"generated_at": datetime.now().isoformat()}
-
-    for key, fname in [
-        ("env_profile", "env_profile.json"),
-        ("ndvi_stats", "ndvi_stats.json"),
-        ("composite_metrics", "composite_metrics.json"),
-    ]:
-        fpath = PROCESSED / fname
-        if not fpath.exists():
-            # Also check outputs/ (legacy location)
-            fpath = OUTPUTS / fname
-        if fpath.exists():
-            state[key] = json.loads(fpath.read_text())
-
-    # Trajectories (TEMPO-07)
-    scenes_dir = PROCESSED / "scenes"
-    if scenes_dir.exists():
-        scenes = []
-        for f in sorted(scenes_dir.glob("*.json")):
-            scenes.append(json.loads(f.read_text()))
-        state["scenes"] = scenes
-
-    return state
+def load_json(path: Path, default=None):
+    if path.exists():
+        try:
+            return json.loads(path.read_text())
+        except Exception:
+            return default if default is not None else {}
+    return default if default is not None else {}
 
 
-def build() -> None:
-    state = load_state()
+def load_yaml(path: Path, default=None):
+    if path.exists():
+        try:
+            return yaml.safe_load(path.read_text())
+        except Exception:
+            return default if default is not None else {}
+    return default if default is not None else {}
 
-    # Load i18n bundles
-    i18n_dir = ROOT / "i18n"
-    i18n: dict = {}
-    for lang_file in i18n_dir.glob("*.json"):
-        lang = lang_file.stem
-        i18n[lang] = json.loads(lang_file.read_text())
 
-    state_json = json.dumps(state, indent=None, separators=(",", ":"))
-    i18n_json = json.dumps(i18n, indent=None, separators=(",", ":"))
+def collect_rules() -> list[dict]:
+    """Flatten every rules/*.yaml into a single list; tag each rule with source_file."""
+    out: list[dict] = []
+    for p in sorted(RULES_DIR.glob("*.yaml")):
+        data = load_yaml(p, {"rules": []})
+        for rule in data.get("rules", []) or []:
+            r = dict(rule)
+            r["source_file"] = p.name
+            out.append(r)
+    # Sort priority desc, filename asc
+    out.sort(key=lambda r: (-int(r.get("priority", 0)), r.get("source_file", "")))
+    return out
 
-    html = f"""<!doctype html>
-<html lang="ta" data-lang="ta">
+
+def collect_runs(actions: list) -> list[dict]:
+    """Extract the two most-recent fetched_at timestamps for the diff banner.
+
+    actions is the list inside data/processed/actions.json. Each action may carry
+    its own fetched_at field; we also peek at the file mtime as a fallback.
+    """
+    # Group action ids by fetched_at
+    by_ts: dict[str, list] = {}
+    for a in actions if isinstance(actions, list) else []:
+        ts = a.get("fetched_at") or a.get("ts") or ""
+        if not ts:
+            continue
+        by_ts.setdefault(ts, []).append(a.get("id") or a.get("rule_id") or "")
+    runs = [{"fetched_at": ts, "action_ids": ids} for ts, ids in sorted(by_ts.items(), reverse=True)]
+    return runs[:2]
+
+
+def gather_state() -> dict:
+    actions_data = load_json(PROCESSED / "actions.json", default=[])
+    # actions.json may be a list or a dict with 'actions' key — normalise to list
+    if isinstance(actions_data, dict):
+        actions_list = actions_data.get("actions") or []
+    else:
+        actions_list = actions_data
+    return {
+        "farm_center": [FARM_LAT, FARM_LON],
+        "lang_default": LANG_DEFAULT,
+        "actions": actions_list,
+        "runs": collect_runs(actions_list),
+        "rules": collect_rules(),
+        "glossary": load_yaml(ROOT / "glossary.yaml", {"terms": []}),
+        "i18n": {
+            "en": load_json(I18N_DIR / "en.json", {}),
+            "ta": load_json(I18N_DIR / "ta.json", {}),
+        },
+    }
+
+
+# Placeholder for runtime JS — filled in by task 2
+RUNTIME_JS = ""
+
+
+def render(state: dict) -> str:
+    """Render the full HTML document with embedded state."""
+    state_json = json.dumps(state, ensure_ascii=False, default=str)
+
+    return f"""<!DOCTYPE html>
+<html lang="ta">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Kaduveti Farm — Dashboard</title>
-
-<!-- Self-hosted fonts (UI-05): no CDN dependency, works offline -->
-<style>
-@font-face {{
-  font-family: "IBM Plex Sans";
-  font-style: normal;
-  font-weight: 400;
-  font-display: block;
-  src: url("../assets/fonts/IBMPlexSans-Regular.woff2") format("woff2");
-}}
-@font-face {{
-  font-family: "Noto Sans Tamil";
-  font-style: normal;
-  font-weight: 400;
-  font-display: block;
-  /* Full un-subsetted WOFF2 — preserves dlng/slng OT metadata for Tamil cluster shaping */
-  unicode-range: U+0B80-U+0BFF, U+200C-U+200D, U+25CC, U+0020-U+007E;
-  src: url("../assets/fonts/NotoSansTamil-Regular.woff2") format("woff2");
-}}
-</style>
-
-<!-- Design system tokens (UI-02): shared with health-card PDF template -->
-<link rel="stylesheet" href="../assets/css/tokens.css" />
-
-<style>
-/* Base reset */
-*, *::before, *::after {{ box-sizing: border-box; }}
-body {{
-  margin: 0;
-  font-family: var(--sans);
-  color: var(--ink);
-  background: var(--bg);
-  line-height: 1.5;
-}}
-
-/* ── Header ─────────────────────────────────────────────────────── */
-.topbar {{
-  position: sticky; top: 0; z-index: 20;
-  display: flex; align-items: center; gap: var(--space-4);
-  padding: var(--space-3) var(--space-6);
-  background: var(--paper);
-  border-bottom: 1px solid var(--line);
-}}
-.brand {{
-  font-weight: 700; font-size: 18px; letter-spacing: -0.02em;
-  flex: 1;
-}}
-.lang-toggle {{
-  display: flex; gap: var(--space-2);
-}}
-.lang-btn {{
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--line); border-radius: var(--radius-sm);
-  background: transparent; cursor: pointer; font-size: 13px;
-  color: var(--muted); transition: all var(--transition-fast);
-}}
-.lang-btn.active, .lang-btn:hover {{
-  background: var(--accent); color: var(--paper); border-color: var(--accent);
-}}
-
-/* ── Navigation tabs ─────────────────────────────────────────────── */
-.nav-tabs {{
-  display: flex; gap: 0;
-  border-bottom: 1px solid var(--line);
-  background: var(--paper);
-  padding: 0 var(--space-6);
-  overflow-x: auto;
-}}
-.nav-tab {{
-  padding: var(--space-3) var(--space-4);
-  text-decoration: none; color: var(--muted);
-  border-bottom: 2px solid transparent;
-  white-space: nowrap; font-size: 14px;
-  transition: all var(--transition-fast);
-}}
-.nav-tab:hover, .nav-tab.active {{
-  color: var(--accent); border-bottom-color: var(--accent);
-}}
-
-/* ── Content panels ──────────────────────────────────────────────── */
-.panel {{ display: none; padding: var(--space-6); max-width: 1200px; margin: 0 auto; }}
-.panel.active {{ display: block; }}
-
-/* ── Cards ───────────────────────────────────────────────────────── */
-.card {{
-  background: var(--paper); border: 1px solid var(--line);
-  border-radius: var(--radius-md); padding: var(--space-4);
-  box-shadow: var(--shadow-sm); margin-bottom: var(--space-4);
-}}
-.card-title {{ font-weight: 600; margin-bottom: var(--space-2); }}
-
-/* ── Action cards (UI-07) ────────────────────────────────────────── */
-.action-cards {{ display: grid; gap: var(--space-3); }}
-.action-card {{
-  background: var(--paper); border-left: 4px solid var(--warn);
-  border-radius: var(--radius-sm); padding: var(--space-3) var(--space-4);
-  box-shadow: var(--shadow-sm);
-}}
-.action-card.high {{ border-left-color: var(--danger); }}
-.action-card.low  {{ border-left-color: var(--ok); }}
-
-/* ── Status badges ───────────────────────────────────────────────── */
-.badge {{
-  display: inline-block; font-size: 11px; font-weight: 600;
-  padding: 2px 8px; border-radius: 99px; text-transform: uppercase;
-  letter-spacing: 0.05em;
-}}
-.badge-ok     {{ background: color-mix(in srgb, var(--ok) 15%, transparent);     color: var(--ok); }}
-.badge-warn   {{ background: color-mix(in srgb, var(--warn) 15%, transparent);   color: var(--warn); }}
-.badge-danger {{ background: color-mix(in srgb, var(--danger) 15%, transparent); color: var(--danger); }}
-
-/* ── Mobile responsive (UI-04) ───────────────────────────────────── */
-@media (max-width: 640px) {{
-  .topbar {{ padding: var(--space-2) var(--space-3); }}
-  .panel  {{ padding: var(--space-3); }}
-  .brand  {{ font-size: 16px; }}
-}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kaduveti Farm — Dashboard</title>
+  <link rel="stylesheet" href="../assets/css/tokens.css">
+  <link rel="stylesheet" href="../assets/css/components.css">
+  <link rel="stylesheet" href="../assets/css/print.css" media="print">
 </head>
-
-<body>
-
-<!-- ── Header ─────────────────────────────────────────────────────── -->
-<header>
-  <div class="topbar">
-    <div class="brand" data-i18n="brand.name">Kaduveti Farm</div>
-    <div class="lang-toggle" role="group" aria-label="Language toggle">
-      <button class="lang-btn" data-lang-switch="ta" aria-pressed="true">தமிழ்</button>
-      <button class="lang-btn" data-lang-switch="en" aria-pressed="false">EN</button>
+<body data-lang="ta">
+  <header class="topbar">
+    <span class="brand-mark">K</span>
+    <span style="font-weight: 600;">Kaduveti Farm</span>
+    <div style="flex: 1;"></div>
+    <div class="lang">
+      <button data-lang="ta">தமிழ்</button>
+      <button data-lang="en">English</button>
     </div>
-  </div>
+  </header>
 
-  <!-- Hash-route navigation (UI-01) -->
-  <nav class="nav-tabs" role="tablist">
-    <a href="#today"    class="nav-tab" role="tab" data-i18n="nav.today">Today</a>
-    <a href="#temporal" class="nav-tab" role="tab" data-i18n="nav.temporal">Trends</a>
-    <a href="#blocks"   class="nav-tab" role="tab" data-i18n="nav.blocks">Blocks</a>
-    <a href="#health"   class="nav-tab" role="tab" data-i18n="nav.health">Health</a>
+  <nav id="nav">
+    <button data-route="today" data-i18n="nav.today">Today</button>
+    <button data-route="temporal" data-i18n="nav.temporal">Temporal</button>
+    <button data-route="blocks" data-i18n="nav.blocks">Blocks</button>
+    <button data-route="health" data-i18n="nav.health">Health</button>
+    <button data-route="rules" data-i18n="nav.rules">Rules</button>
+    <button data-route="glossary" data-i18n="nav.glossary">Glossary</button>
   </nav>
-</header>
 
-<!-- ── Panels ─────────────────────────────────────────────────────── -->
+  <div class="diff-banner" id="diff-banner" hidden></div>
 
-<main>
+  <main>
+    <section class="page" data-route="today">
+      <h1 class="page-title" data-i18n="pages.today.title">Your farm today</h1>
+      <p class="label" data-i18n="pages.today.subtitle">Live conditions and recommended actions</p>
+      <div class="page-content"></div>
+    </section>
 
-  <!-- #today — action cards + current metrics (UI-07) -->
-  <section id="today" class="panel">
-    <h2 data-i18n="today.title">Today's Overview</h2>
-    <div class="action-cards" id="action-cards-container">
-      <!-- Populated by JS from window.__STATE__.env_profile -->
-      <div class="card">
-        <div class="card-title" data-i18n="today.loading">Loading...</div>
-      </div>
-    </div>
-  </section>
+    <section class="page" data-route="temporal">
+      <h1 class="page-title" data-i18n="pages.temporal.title">Temporal</h1>
+      <p class="label" data-i18n="pages.temporal.subtitle">Temporal data</p>
+      <div class="page-content"></div>
+    </section>
 
-  <!-- #temporal — NDVI/NDWI trajectories -->
-  <section id="temporal" class="panel">
-    <h2 data-i18n="temporal.title">Vegetation Trends</h2>
-    <div class="card" id="temporal-chart-container">
-      <div class="card-title" data-i18n="temporal.chart_label">NDVI Time Series</div>
-      <canvas id="temporal-chart" style="max-height:320px"></canvas>
-    </div>
-    <p class="muted" data-i18n="temporal.smoothing_note">
-      Solid line: Savitzky-Golay smoothed. Dots: raw observations. Rule engine uses raw only.
-    </p>
-  </section>
+    <section class="page" data-route="blocks">
+      <h1 class="page-title" data-i18n="pages.blocks.title">Blocks</h1>
+      <p class="label" data-i18n="pages.blocks.subtitle">Block details</p>
+      <div class="page-content"></div>
+    </section>
 
-  <!-- #blocks — per-block details -->
-  <section id="blocks" class="panel">
-    <h2 data-i18n="blocks.title">Block Details</h2>
-    <div id="blocks-container"></div>
-  </section>
+    <section class="page" data-route="health">
+      <h1 class="page-title" data-i18n="pages.health.title">Health</h1>
+      <p class="label" data-i18n="pages.health.subtitle">Farm health metrics</p>
+      <div class="page-content"></div>
+    </section>
 
-  <!-- #health — composite metric drill-down (METRIC-05) -->
-  <section id="health" class="panel">
-    <h2 data-i18n="health.title">Farm Health Scores</h2>
-    <div id="health-scores-container"></div>
-  </section>
+    <section class="page" data-route="rules">
+      <h1 class="page-title" data-i18n="pages.rules.title">Rules</h1>
+      <p class="label" data-i18n="pages.rules.subtitle">Rule dictionary</p>
+      <div class="page-content"></div>
+    </section>
 
-</main>
+    <section class="page" data-route="glossary">
+      <h1 class="page-title" data-i18n="pages.glossary.title">Glossary</h1>
+      <p class="label" data-i18n="pages.glossary.subtitle">Term definitions</p>
+      <div class="page-content"></div>
+    </section>
+  </main>
 
-<!-- ── State (inlined to work on file://) ─────────────────────────── -->
-<script>window.__STATE__ = {state_json};</script>
-<script>window.__I18N__ = {i18n_json};</script>
-
-<!-- ── Runtime JS ─────────────────────────────────────────────────── -->
-<script>
-// i18n runtime toggle (UI-03)
-(function() {{
-  const STORAGE_KEY = 'kaduveti_lang';
-  const DEFAULT_LANG = 'ta';
-
-  function getLang() {{
-    return localStorage.getItem(STORAGE_KEY) || DEFAULT_LANG;
-  }}
-
-  function applyLang(lang) {{
-    const translations = window.__I18N__[lang] || {{}};
-    document.documentElement.lang = lang;
-
-    // Flat key lookup (supports nested keys via dot notation)
-    function get(obj, keyPath) {{
-      return keyPath.split('.').reduce((o, k) => (o && o[k] !== undefined ? o[k] : null), obj);
-    }}
-
-    document.querySelectorAll('[data-i18n]').forEach(el => {{
-      const key = el.getAttribute('data-i18n');
-      const value = get(translations, key);
-      if (value) el.textContent = value;
-    }});
-
-    // Update toggle button states
-    document.querySelectorAll('[data-lang-switch]').forEach(btn => {{
-      btn.classList.toggle('active', btn.getAttribute('data-lang-switch') === lang);
-      btn.setAttribute('aria-pressed', btn.getAttribute('data-lang-switch') === lang);
-    }});
-
-    localStorage.setItem(STORAGE_KEY, lang);
-  }}
-
-  // Wire up toggle buttons
-  document.querySelectorAll('[data-lang-switch]').forEach(btn => {{
-    btn.addEventListener('click', () => applyLang(btn.getAttribute('data-lang-switch')));
-  }});
-
-  // Hash-route router (UI-01)
-  function route() {{
-    const hash = location.hash.split('/')[0] || '#today';
-    document.querySelectorAll('.panel').forEach(p => {{
-      p.classList.toggle('active', '#' + p.id === hash);
-    }});
-    document.querySelectorAll('.nav-tab').forEach(a => {{
-      a.classList.toggle('active', a.getAttribute('href').split('/')[0] === hash);
-    }});
-  }}
-
-  window.addEventListener('hashchange', route);
-
-  // Populate action cards from state
-  function renderActionCards() {{
-    const container = document.getElementById('action-cards-container');
-    if (!container) return;
-    const profile = (window.__STATE__ || {{}}).env_profile;
-    if (!profile) return;
-
-    const weather = (profile.data || {{}}).current_weather || {{}};
-    const cards = [
-      {{
-        severity: 'low',
-        title_key: 'today.weather',
-        detail: `${{weather.temperature_2m || '--'}}°C, RH ${{weather.relative_humidity_2m || '--'}}%`
-      }}
-    ];
-
-    container.innerHTML = cards.map(c => `
-      <div class="action-card ${{c.severity}}">
-        <div class="card-title" data-i18n="${{c.title_key}}">${{c.title_key}}</div>
-        <p>${{c.detail}}</p>
-      </div>
-    `).join('');
-  }}
-
-  // Init
-  document.addEventListener('DOMContentLoaded', () => {{
-    applyLang(getLang());
-    route();
-    renderActionCards();
-  }});
-}})();
-
-// Lazy-load Chart.js only on #temporal tab (PERF-02)
-let chartLoaded = false;
-window.addEventListener('hashchange', () => {{
-  if (location.hash === '#temporal' && !chartLoaded) {{
-    chartLoaded = true;
-    import('https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js')
-      .catch(() => console.warn('chart.js unavailable — offline mode'));
-  }}
-}});
-
-// Register service worker for offline tile cache (PERF-02)
-if ('serviceWorker' in navigator) {{
-  navigator.serviceWorker.register('../assets/js/sw.js')
-    .catch(() => {{}});  // silent fail on file://
-}}
-</script>
-
+  <script id="kaduveti-state" type="application/json">{state_json}</script>
+  <script>
+    (function () {{
+      var raw = document.getElementById('kaduveti-state').textContent;
+      var s = JSON.parse(raw);
+      window.__STATE__   = {{ actions: s.actions, runs: s.runs, farm_center: s.farm_center }};
+      window.__I18N__    = s.i18n;
+      window.__GLOSSARY__= s.glossary;
+      window.__RULES__   = s.rules;
+      window.__LANG_DEFAULT__ = s.lang_default || 'ta';
+    }})();
+  </script>
+  <script>{RUNTIME_JS}</script>
 </body>
 </html>
 """
 
-    out = OUTPUTS / "dashboard_v3.html"
-    out.write_text(html, encoding="utf-8")
-    print(f"✓ Built unified shell: {out} ({len(html):,} chars)")
+
+def main() -> int:
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    state = gather_state()
+    html = render(state)
+    OUT.write_text(html, encoding="utf-8")
+    print(f"✓ wrote {OUT.relative_to(ROOT)}  ({len(html)} bytes)")
+    return 0
 
 
 if __name__ == "__main__":
-    build()
+    raise SystemExit(main())
