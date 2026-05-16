@@ -1,0 +1,423 @@
+/**
+ * Kaduveti Farm — Component Tier CSS (UI-02)
+ *
+ * Structural dimensions, BEM-lite component classes, and responsive breakpoints.
+ * Consumes tokens from assets/css/tokens.css via var() references.
+ *
+ * NO hex literals (except inside rgba() for dim variants).
+ * NO spacing px values (only var(--space-N)).
+ * NO color declarations (only var(--token)).
+ */
+
+/* ── 1. Structural Dimensions (component-level, not spacing tokens) ─────── */
+:root {
+  --card-padding: 20px;
+  --card-padding-compact: 12px;
+  --topbar-h-padding: 28px;
+  --topbar-height: 52px;
+  --topbar-height-mobile: 48px;
+  --touch-target-min: 44px;
+}
+
+/* ── 2. Language-driven font switching ─────────────────────────────────── */
+:lang(ta) { font-family: "Noto Sans Tamil", system-ui, sans-serif; }
+:lang(en) { font-family: "IBM Plex Sans", system-ui, sans-serif; }
+
+/* ── 3. Hide scrollbar utility ────────────────────────────────────────── */
+nav#nav::-webkit-scrollbar { display: none; }
+
+/* ── 4. Base element styles ──────────────────────────────────────────── */
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  margin: 0;
+  line-height: 1.55;
+  font-size: 14px;
+}
+
+/* ── 5. Layout components ────────────────────────────────────────────── */
+.topbar {
+  position: sticky;
+  top: 0;
+  height: var(--topbar-height);
+  padding: 0 var(--topbar-h-padding);
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 10;
+}
+
+.brand-mark {
+  width: 24px;
+  height: 24px;
+  background: var(--accent);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+}
+
+nav#nav {
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0 var(--topbar-h-padding);
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+
+nav#nav button {
+  min-height: var(--touch-target-min);
+  padding: var(--space-2) var(--space-4);
+  background: transparent;
+  border: 0;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  cursor: pointer;
+  position: relative;
+  transition: color var(--transition-fast);
+}
+
+nav#nav button:hover {
+  color: var(--ink);
+}
+
+nav#nav button.active {
+  color: var(--ink);
+}
+
+nav#nav button.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--accent);
+}
+
+/* ── 6. Card component ──────────────────────────────────────────────── */
+.card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--card-padding);
+  box-shadow: var(--shadow-sm);
+}
+
+.card--compact {
+  padding: var(--card-padding-compact);
+}
+
+/* ── 7. KPI display ────────────────────────────────────────────────── */
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.kpi .value {
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-family: var(--mono);
+}
+
+.kpi .label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+/* ── 8. Pill badges ────────────────────────────────────────────────── */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+
+.pill-ok {
+  background: var(--ok-dim);
+  color: var(--ok);
+}
+
+.pill-warn {
+  background: var(--warn-dim);
+  color: var(--warn);
+}
+
+.pill-danger {
+  background: var(--danger-dim);
+  color: var(--danger);
+}
+
+/* ── 9. Badge component ────────────────────────────────────────────── */
+.badge-info {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--ok-dim);
+  color: var(--ok);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+
+.badge-advice {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--warn-dim);
+  color: var(--warn);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+
+.badge-warn {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--warn-dim);
+  color: var(--warn);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+
+.badge-alert {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--danger-dim);
+  color: var(--danger);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+
+/* ── 10. Action card ────────────────────────────────────────────────── */
+.action-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: var(--card-padding);
+  border-left: 4px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.action-card--alert {
+  border-left-color: var(--danger);
+}
+
+.action-card--warn {
+  border-left-color: var(--warn);
+}
+
+.action-card--advice {
+  border-left-color: var(--warn);
+}
+
+.action-card--info {
+  border-left-color: var(--ok);
+}
+
+/* ── 11. Diff banner ────────────────────────────────────────────────── */
+.diff-banner {
+  padding: var(--space-2) var(--topbar-h-padding);
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.diff-banner--new {
+  border-left: 4px solid var(--warn);
+}
+
+.diff-banner--cleared {
+  border-left: 4px solid var(--ok);
+}
+
+.diff-banner[hidden] {
+  display: none;
+}
+
+/* ── 12. Freshness indicator ────────────────────────────────────────── */
+.freshness {
+  font-size: 11px;
+  color: var(--muted);
+  font-family: var(--mono);
+}
+
+/* ── 13. Metric row ────────────────────────────────────────────────── */
+.metric {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+  align-items: baseline;
+}
+
+.metric > * {
+  flex: 1;
+}
+
+/* ── 14. Rule item ────────────────────────────────────────────────── */
+.rule-item {
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* ── 15. Glossary entry ──────────────────────────────────────────── */
+.glossary-entry {
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+/* ── 16. Language toggle ────────────────────────────────────────────── */
+.lang {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+.lang button {
+  min-height: var(--touch-target-min);
+  padding: var(--space-1) var(--space-4);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+}
+
+.lang button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.lang button.active {
+  background: var(--accent);
+  color: var(--paper);
+  border-color: var(--accent);
+}
+
+/* ── 17. Typography classes ─────────────────────────────────────────── */
+.page-title {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 0 0 var(--space-6) 0;
+}
+
+.section-heading {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+  margin: 0 0 var(--space-4) 0;
+}
+
+.label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+/* ── 18. Map container ──────────────────────────────────────────────── */
+#map {
+  position: relative;
+  min-height: 340px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.chart-wrap canvas {
+  width: 100% !important;
+  height: auto !important;
+}
+
+/* ── 19. Page routing visibility ────────────────────────────────────── */
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+}
+
+/* ── 20. Responsive contract ────────────────────────────────────────── */
+@media (max-width: 639px) {
+  .topbar {
+    height: var(--topbar-height-mobile);
+    padding: 0 var(--space-4);
+  }
+
+  nav#nav {
+    padding: 0 var(--space-4);
+  }
+
+  .grid-2, .grid-3 {
+    grid-template-columns: 1fr;
+  }
+
+  #map {
+    min-height: 260px;
+  }
+
+  body {
+    font-size: 14px;
+  }
+}
+
+@media (min-width: 640px) {
+  main {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 var(--topbar-h-padding);
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-6);
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-4);
+  }
+}
