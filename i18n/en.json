@@ -1,0 +1,501 @@
+{
+  "nav": {
+    "today": "Today",
+    "compare": "Compare",
+    "ndvi": "NDVI Analysis",
+    "climate": "Climate",
+    "land": "Land & Trees",
+    "benchmark": "Benchmark",
+    "reports": "Reports",
+    "help": "Help",
+    "temporal": "Temporal",
+    "rules": "Rules",
+    "glossary": "Glossary",
+    "health": "Health"
+  },
+  "actions": {
+    "irrigate_paddy": "Irrigate paddy fields",
+    "spray_mango": "Spray mango trees",
+    "harvest_ready": "Harvest window opening",
+    "no_action": "No action needed today"
+  },
+  "metrics": {
+    "farm_health": "Farm Health",
+    "ndvi": "Vegetation Index (NDVI)",
+    "ndwi": "Soil Moisture (NDWI)",
+    "rainfall_14d": "Rainfall (next 14 days)",
+    "et0_14d": "Water demand (next 14 days)",
+    "deficit": "Water deficit",
+    "tree_count": "Tree count"
+  },
+  "pages": {
+    "today": {
+      "title": "Your farm today",
+      "subtitle": "Live conditions and recommended actions"
+    },
+    "compare": {
+      "title": "Compare months and years",
+      "subtitle": "Spot seasonal shifts and long-term change"
+    },
+    "ndvi": {
+      "title": "Vegetation health over time",
+      "subtitle": "Farm and block NDVI trends"
+    },
+    "climate": {
+      "title": "Weather and climate",
+      "subtitle": "Rain, temperature, and evapotranspiration"
+    },
+    "land": {
+      "title": "Land & trees",
+      "subtitle": "Block health and canopy count"
+    },
+    "benchmark": {
+      "title": "Neighbour benchmark",
+      "subtitle": "How your farm compares nearby"
+    },
+    "reports": {
+      "title": "Reports",
+      "subtitle": "Printable farm health cards"
+    },
+    "help": {
+      "title": "Glossary",
+      "subtitle": "What each metric means"
+    },
+    "temporal": {
+      "title": "Temporal index",
+      "subtitle": "Per-block NDVI, NDWI, EVI over time with anomaly envelope"
+    },
+    "rules": {
+      "title": "Rule dictionary",
+      "subtitle": "Every rule the engine evaluates, sorted by priority"
+    },
+    "glossary": {
+      "title": "Glossary",
+      "subtitle": "Agronomic terms used across this dashboard"
+    },
+    "health": {
+      "title": "Score breakdown",
+      "subtitle": "Inputs, baselines, and the rules that fired"
+    }
+  },
+  "crops": {
+    "paddy": "Paddy",
+    "mango": "Mango",
+    "coconut": "Coconut",
+    "homestead": "Homestead",
+    "temple": "Temple grounds",
+    "banana": "Banana",
+    "orchard_mixed": "Mixed orchard",
+    "fallow": "Fallow",
+    "other": "Other"
+  },
+  "units": {
+    "acres": "acres",
+    "hectares": "ha",
+    "mm": "mm",
+    "celsius": "degC",
+    "percent": "%"
+  },
+  "messages": {
+    "loading": "Loading...",
+    "no_data": "No data available",
+    "updated": "Last updated",
+    "generate_pdf": "Generate latest health PDF",
+    "open_editor": "Open polygon editor"
+  },
+  "glossary": {
+    "ndvi": {
+      "name": "NDVI - Vegetation Index",
+      "short": "How green and healthy plants are.",
+      "long": "NDVI uses red and infrared light to estimate plant vigor. Healthy leaves reflect more infrared light than bare soil.",
+      "unit": "(no unit, -1 to 1)",
+      "buckets": [
+        {
+          "range": "0.0-0.2",
+          "label": "Bare",
+          "color_hex": "#b08968",
+          "meaning": "Bare soil, harvested field, or water.",
+          "action": "If crops are expected here, check water, seed, or weed stress."
+        },
+        {
+          "range": "0.2-0.4",
+          "label": "Sparse",
+          "color_hex": "#dda15e",
+          "meaning": "Young seedlings or stressed plants.",
+          "action": "Inspect irrigation and soil moisture."
+        },
+        {
+          "range": "0.4-0.6",
+          "label": "Healthy",
+          "color_hex": "#90a955",
+          "meaning": "Normal growth.",
+          "action": "Continue routine care."
+        },
+        {
+          "range": "0.6-0.8",
+          "label": "Lush",
+          "color_hex": "#4f772d",
+          "meaning": "Strong canopy, near peak growth.",
+          "action": "Monitor for pests in dense canopy."
+        },
+        {
+          "range": "0.8-1.0",
+          "label": "Very lush",
+          "color_hex": "#31572c",
+          "meaning": "Peak vegetation.",
+          "action": "Harvest readiness likely approaching."
+        }
+      ]
+    },
+    "ndwi": {
+      "name": "NDWI - Soil Moisture Proxy",
+      "short": "How wet the ground looks from space.",
+      "long": "NDWI uses green and infrared light. Higher values indicate wetter ground; lower values indicate drier soil.",
+      "unit": "(no unit, -1 to 1)",
+      "buckets": [
+        {
+          "range": "< -0.1",
+          "label": "Dry",
+          "color_hex": "#bb3e03",
+          "meaning": "Drying soil, irrigation may be needed.",
+          "action": "Check soil by hand. Irrigate if dry below 5 cm."
+        },
+        {
+          "range": "-0.1-0.1",
+          "label": "Moderate",
+          "color_hex": "#ee9b00",
+          "meaning": "Adequate moisture.",
+          "action": "No urgent action."
+        },
+        {
+          "range": "> 0.1",
+          "label": "Wet",
+          "color_hex": "#0a9396",
+          "meaning": "Wet field or flooded paddy.",
+          "action": "Skip irrigation and watch for fungal risk."
+        }
+      ]
+    },
+    "et0": {
+      "name": "ET0 - Reference Evapotranspiration",
+      "short": "How much water plants will lose today.",
+      "long": "ET0 is the water a reference crop loses through leaves and soil. High ET0 means hot, dry air pulling water out.",
+      "unit": "mm/day",
+      "buckets": [
+        {
+          "range": "< 3",
+          "label": "Low",
+          "color_hex": "#118ab2",
+          "meaning": "Cool or cloudy. Plants drink little.",
+          "action": "Reduce or skip irrigation."
+        },
+        {
+          "range": "3-5",
+          "label": "Moderate",
+          "color_hex": "#06d6a0",
+          "meaning": "Normal water demand.",
+          "action": "Maintain regular irrigation."
+        },
+        {
+          "range": "> 5",
+          "label": "High",
+          "color_hex": "#ef476f",
+          "meaning": "Hot dry day, plants stressed.",
+          "action": "Add water in the cool morning."
+        }
+      ]
+    },
+    "rainfall": {
+      "name": "Rainfall",
+      "short": "How much rain has fallen.",
+      "long": "Daily rainfall in millimetres. 1 mm = 1 litre per square metre.",
+      "unit": "mm",
+      "buckets": [
+        {
+          "range": "0",
+          "label": "Dry",
+          "color_hex": "#fdc500",
+          "meaning": "No rain.",
+          "action": "Plan irrigation if soil is dry."
+        },
+        {
+          "range": "1-10",
+          "label": "Light",
+          "color_hex": "#80b918",
+          "meaning": "Light shower.",
+          "action": "Some irrigation may still be needed."
+        },
+        {
+          "range": "10-30",
+          "label": "Moderate",
+          "color_hex": "#1982c4",
+          "meaning": "Useful rain for crops.",
+          "action": "Skip irrigation today."
+        },
+        {
+          "range": "> 30",
+          "label": "Heavy",
+          "color_hex": "#3a0ca3",
+          "meaning": "Heavy rain - drainage may matter.",
+          "action": "Check paddy bunds and mango drainage."
+        }
+      ]
+    },
+    "humidity": {
+      "name": "Humidity",
+      "short": "Moisture in the air.",
+      "long": "Relative humidity at 2 m above ground. High humidity raises fungal disease risk.",
+      "unit": "%",
+      "buckets": [
+        {
+          "range": "< 40",
+          "label": "Dry",
+          "color_hex": "#fb8500",
+          "meaning": "Low fungal risk, high water demand.",
+          "action": "Increase irrigation and watch for pests."
+        },
+        {
+          "range": "40-70",
+          "label": "Comfortable",
+          "color_hex": "#06a77d",
+          "meaning": "Normal range.",
+          "action": "No action."
+        },
+        {
+          "range": "> 70",
+          "label": "Humid",
+          "color_hex": "#b5179e",
+          "meaning": "High fungal risk.",
+          "action": "Inspect for blast and anthracnose."
+        }
+      ]
+    },
+    "temperature": {
+      "name": "Temperature",
+      "short": "Air temperature at 2 m.",
+      "long": "Daily mean air temperature affects flowering, ripening, and pest activity.",
+      "unit": "degC",
+      "buckets": [
+        {
+          "range": "< 25",
+          "label": "Cool",
+          "color_hex": "#3a86ff",
+          "meaning": "Slow growth.",
+          "action": "Normal."
+        },
+        {
+          "range": "25-32",
+          "label": "Warm",
+          "color_hex": "#06a77d",
+          "meaning": "Optimal for paddy and mango.",
+          "action": "Normal."
+        },
+        {
+          "range": "32-38",
+          "label": "Hot",
+          "color_hex": "#ef476f",
+          "meaning": "Stress range.",
+          "action": "Increase irrigation morning and evening."
+        },
+        {
+          "range": "> 38",
+          "label": "Heatwave",
+          "color_hex": "#9d0208",
+          "meaning": "Severe stress.",
+          "action": "Mulch mango basins and maintain paddy water."
+        }
+      ]
+    },
+    "tree_count": {
+      "name": "Tree count",
+      "short": "Estimated number of trees per block.",
+      "long": "Trees detected from canopy peaks in satellite images. Dense stands can be undercounted.",
+      "unit": "trees",
+      "buckets": [
+        {
+          "range": "0-10",
+          "label": "Few",
+          "color_hex": "#adb5bd",
+          "meaning": "Sparse canopy or young trees.",
+          "action": "Ground check for saplings."
+        },
+        {
+          "range": "10-50",
+          "label": "Moderate",
+          "color_hex": "#6c757d",
+          "meaning": "Normal density.",
+          "action": "Routine care."
+        },
+        {
+          "range": "> 50",
+          "label": "Dense",
+          "color_hex": "#343a40",
+          "meaning": "Dense canopy.",
+          "action": "Monitor for airflow and fungal risk."
+        }
+      ]
+    },
+    "farm_health_score": {
+      "name": "Farm Health Score",
+      "short": "Overall health from 0 to 100.",
+      "long": "Combines vegetation health, water deficit, and anomaly signals into one score.",
+      "unit": "/100",
+      "buckets": [
+        {
+          "range": "< 40",
+          "label": "Poor",
+          "color_hex": "#9d0208",
+          "meaning": "Multiple stress signals.",
+          "action": "Review actions on the Today page."
+        },
+        {
+          "range": "40-70",
+          "label": "Average",
+          "color_hex": "#fcbf49",
+          "meaning": "Normal range.",
+          "action": "Routine care."
+        },
+        {
+          "range": "> 70",
+          "label": "Good",
+          "color_hex": "#2d6a4f",
+          "meaning": "Above-average season.",
+          "action": "Maintain practices."
+        }
+      ]
+    },
+    "cloud_cover": {
+      "name": "Cloud cover",
+      "short": "Sky cloudiness in the scene.",
+      "long": "Percentage of sky covered by clouds in the satellite image used for analysis.",
+      "unit": "%",
+      "buckets": [
+        {
+          "range": "0-20",
+          "label": "Clear",
+          "color_hex": "#8ecae6",
+          "meaning": "Good visibility.",
+          "action": "Data is reliable."
+        },
+        {
+          "range": "20-60",
+          "label": "Mixed",
+          "color_hex": "#ffb703",
+          "meaning": "Some haze.",
+          "action": "Interpret with care."
+        },
+        {
+          "range": "> 60",
+          "label": "Cloudy",
+          "color_hex": "#adb5bd",
+          "meaning": "Heavy cloud cover.",
+          "action": "Wait for a clearer scene."
+        }
+      ]
+    },
+    "solar_radiation": {
+      "name": "Solar radiation",
+      "short": "Sunlight reaching the ground.",
+      "long": "Daily shortwave solar radiation at the surface, driving photosynthesis and ET0.",
+      "unit": "MJ/m2",
+      "buckets": [
+        {
+          "range": "< 12",
+          "label": "Low",
+          "color_hex": "#8ecae6",
+          "meaning": "Cloudy conditions.",
+          "action": "Growth may slow temporarily."
+        },
+        {
+          "range": "12-20",
+          "label": "Normal",
+          "color_hex": "#90be6d",
+          "meaning": "Healthy light for crops.",
+          "action": "Normal."
+        },
+        {
+          "range": "> 20",
+          "label": "High",
+          "color_hex": "#f8961e",
+          "meaning": "Strong sunlight.",
+          "action": "Check irrigation during hot days."
+        }
+      ]
+    },
+    "spi": {
+      "name": "SPI - Drought Index",
+      "short": "How dry the season is vs normal.",
+      "long": "Standardized Precipitation Index. Negative values are drier than normal; positive values are wetter.",
+      "unit": "(z-score)",
+      "buckets": [
+        {
+          "range": "< -1.5",
+          "label": "Drought",
+          "color_hex": "#9d0208",
+          "meaning": "Significantly drier than normal.",
+          "action": "Conserve water and prioritise paddy."
+        },
+        {
+          "range": "-1.5 to 1.5",
+          "label": "Normal",
+          "color_hex": "#06a77d",
+          "meaning": "Within normal range.",
+          "action": "Routine care."
+        },
+        {
+          "range": "> 1.5",
+          "label": "Wet",
+          "color_hex": "#1982c4",
+          "meaning": "Wetter than normal.",
+          "action": "Watch drainage and fungal risk."
+        }
+      ]
+    }
+  },
+  "empty": {
+    "today_no_actions": {
+      "heading": "No actions for today",
+      "body": "The rules engine found no alerts for the current data. Run `make rules` to refresh."
+    },
+    "temporal_no_trajectory": {
+      "heading": "No trajectory data",
+      "body": "Run `07b_fetch_temporal_s2.py` to load Sentinel-2 scenes."
+    },
+    "rules_no_yaml": {
+      "heading": "Rules unavailable",
+      "body": "Could not load rule files. Check `rules/*.yaml`."
+    },
+    "diff_no_diff": {
+      "heading": "Up to date",
+      "body": "No changes since the last pipeline run."
+    }
+  },
+  "diff": {
+    "new": "{count} new alerts since {date}",
+    "cleared": "{count} alerts cleared since {date}",
+    "up_to_date": "Up to date"
+  },
+  "cta": {
+    "show_why": "Show why",
+    "hide_details": "Hide details",
+    "print_health_card": "Print Health Card",
+    "language_toggle_ta": "தமிழ்",
+    "language_toggle_en": "English"
+  },
+  "severity": {
+    "info": "Info",
+    "advice": "Advice",
+    "warn": "Warning",
+    "alert": "Alert"
+  },
+  "error": {
+    "data_missing": "Data not available.",
+    "stale_data": "Data is {days} days old.",
+    "fallback_active": "Showing cached data from {date}. Live fetch failed.",
+    "font_load_failed": "System font in use."
+  },
+  "freshness": {
+    "template": "Sentinel-2 capture: {days} days ago",
+    "capture_days_ago": "{days} days ago"
+  }
+}
