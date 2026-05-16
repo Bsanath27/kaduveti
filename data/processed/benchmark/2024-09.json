@@ -1,0 +1,10 @@
+{
+  "month": "2024-09",
+  "status": "ok",
+  "farm_ndvi": 0.4946,
+  "neighbour_mean_ndvi": 0.4461,
+  "neighbour_median": 0.4114,
+  "neighbour_pixel_count": 82132,
+  "delta": 0.0485,
+  "percentile": 63.2
+}

@@ -1,0 +1,13 @@
+rules:
+  - id: paddy_nursery_window
+    priority: 60
+    severity: advice
+    scope: farm
+    when:
+      forecast.rainfall_14d_mm: { between: [15, 60] }
+      forecast.min_temp_c: { gt: 20 }
+    narrative_en: "Sowing window likely open — rainfall and temperature look suitable."
+    narrative_ta: "விதைப்பு நேரம் திறந்திருக்கும் — மழை மற்றும் வெப்பநிலை ஏற்றது."
+    action_en: "Prepare paddy nursery and seedbed this week."
+    action_ta: "இந்த வாரம் நெல் நாற்றுத் தளம் தயார் செய்யவும்."
+    evidence: ["forecast.rainfall_14d_mm", "forecast.min_temp_c"]

@@ -1,0 +1,50 @@
+{
+  "farm": "Kaduveti Farm",
+  "location": "Sirkazhi, Nagappattinam, Tamil Nadu",
+  "scene_date": "2025-12-15",
+  "generated": "2026-05-05T22:59:12.884845",
+  "mode": "live",
+  "block_stats": [
+    {
+      "block": 0,
+      "label": "Homestead / House",
+      "crop_type": "homestead",
+      "ndvi_mean": 0.771,
+      "ndvi_min": 0.202,
+      "ndvi_max": 0.9,
+      "ndvi_std": 0.104,
+      "pixel_count": 451,
+      "health": "Excellent"
+    },
+    {
+      "block": 1,
+      "label": "Temple Grounds",
+      "crop_type": "temple",
+      "ndvi_mean": 0.795,
+      "ndvi_min": 0.522,
+      "ndvi_max": 0.893,
+      "ndvi_std": 0.058,
+      "pixel_count": 478,
+      "health": "Excellent"
+    },
+    {
+      "block": 2,
+      "label": "Paddy Field",
+      "crop_type": "paddy_field",
+      "ndvi_mean": 0.454,
+      "ndvi_min": 0.139,
+      "ndvi_max": 0.845,
+      "ndvi_std": 0.183,
+      "pixel_count": 146,
+      "health": "Good"
+    }
+  ],
+  "farm_summary": {
+    "ndvi_mean": 0.687,
+    "ndvi_range": [
+      -0.196,
+      0.955
+    ],
+    "ndwi_mean": -0.63
+  }
+}

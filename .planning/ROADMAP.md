@@ -85,7 +85,13 @@ Plans:
   3. `data/processed/composite_metrics.json` exists after running `13b_compute_composite_metrics.py` and each block entry carries `score`, `inputs`, `rules_fired`, `formula_id`, and `lineage` fields
   4. Yield Outlook per block is rendered as a band `[min, max]`, never a point estimate, and the drill-down labels it as an index not a prediction
   5. The farm owner can submit a "this score disagreed with the field" feedback entry via the static form; the ground-truth count is visible in the drill-down for trust calibration
-**Plans**: TBD
+**Plans:** 2 plans
+Plans:
+**Wave 1** *(data layer: metrics computation)*
+- [ ] 03-01-PLAN.md — YAML metric formulas (PHI, Water Status, Yield Outlook) + Python compute engine (13b_compute_composite_metrics.py) + unit tests (METRIC-01, METRIC-02, METRIC-03, METRIC-04)
+
+**Wave 2** *(presentation layer: drill-down UI + feedback)*
+- [ ] 03-02-PLAN.md — Drill-down modal integration into dashboard_v3.html + feedback form + ground-truth counter (METRIC-05, METRIC-06)
 **Research flag**: YES — τ calibration for Yield Outlook in Tamil-Nadu paddy context; α-weight tuning per crop; NDWI-variant verification in existing `04_pixel_analysis.py`
 **UI hint**: yes
 
@@ -108,5 +114,5 @@ Plans:
 | 0. Reproducibility & Source Hardening | 0/4 | Not started | — |
 | 1. Temporal Sentinel-2 Pipeline | 0/? | Not started | — |
 | 2. Design System + Unified Shell | 0/? | Not started | — |
-| 3. Composite Metrics & Drill-Down | 0/? | Not started | — |
+| 3. Composite Metrics & Drill-Down | 0/2 | Planning complete | — |
 | 4. Performance, Smoke Tests & Polish | 0/? | Not started | — |

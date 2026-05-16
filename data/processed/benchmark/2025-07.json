@@ -1,0 +1,10 @@
+{
+  "month": "2025-07",
+  "status": "ok",
+  "farm_ndvi": 0.4992,
+  "neighbour_mean_ndvi": 0.4292,
+  "neighbour_median": 0.3827,
+  "neighbour_pixel_count": 107408,
+  "delta": 0.07,
+  "percentile": 68.2
+}

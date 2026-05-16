@@ -1,0 +1,12 @@
+rules:
+  - id: drought_spi_3m
+    priority: 95
+    severity: alert
+    scope: farm
+    when:
+      climate.spi_3m: { lt: -1.5 }
+    narrative_en: "Last 3 months are significantly drier than normal (SPI {spi})."
+    narrative_ta: "கடந்த 3 மாதங்கள் சாதாரணத்தைவிட மிகவும் வறண்டவை (SPI {spi})."
+    action_en: "Conserve tank water; prioritise irrigation for paddy over mango."
+    action_ta: "ஏரி நீரை சேமிக்கவும்; மா மரத்தைவிட நெல் வயலுக்கு முதன்மை."
+    evidence: ["climate.spi_3m"]

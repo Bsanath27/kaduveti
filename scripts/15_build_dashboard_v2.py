@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""15_build_dashboard_v2.py — emit outputs/dashboard.html."""
+"""15_build_dashboard_v2.py — emit outputs/dashboard.html (Swiss design)."""
 from __future__ import annotations
 
 import base64
@@ -55,14 +55,12 @@ def list_health_pdfs() -> list[dict]:
         return []
     items = []
     for p in sorted(pdf_dir.glob("*.pdf")):
-        items.append({
-            "name": p.name,
-            "path": f"outputs/health-cards/{p.name}",
-        })
+        items.append({"name": p.name, "path": f"outputs/health-cards/{p.name}"})
     return items
 
 
 def gather_data() -> dict:
+    esri_path = ROOT / "data" / "rasters" / "farm_esri.png"
     return {
         "farm_center": [FARM_LAT, FARM_LON],
         "lang_default": LANG_DEFAULT,
@@ -77,6 +75,7 @@ def gather_data() -> dict:
         "blocks": load_json(RAW / "crop_blocks.geojson"),
         "months": load_months_from_cache(),
         "thumbnails": {p.stem: b64_image(p) for p in sorted(THUMBS.glob("*.png"))},
+        "esri_base": b64_image(esri_path),
         "reports": list_health_pdfs(),
         "i18n": {
             "en": load_json(ROOT / "i18n" / "en.json"),
@@ -86,254 +85,330 @@ def gather_data() -> dict:
 
 
 CSS = """
+/* ── Tokens ─────────────────────────────────────────────────────────── */
 :root {
-  --ink: #0f172a;
-  --muted: #667085;
-  --line: #d0d5dd;
-  --paper: #ffffff;
-  --bg: #f5f6f7;
-  --accent: #0b61d6;
-  --accent-2: #0e3a7a;
-  --ok: #1b9c85;
-  --warn: #f4a259;
-  --danger: #d72638;
-  --mono: "IBM Plex Mono", ui-monospace, monospace;
-  --sans: "IBM Plex Sans", "Noto Sans Tamil", sans-serif;
+  --ink:        #0f172a;
+  --ink-2:      #334155;
+  --muted:      #64748b;
+  --faint:      #94a3b8;
+  --line:       #e2e8f0;
+  --line-2:     #cbd5e1;
+  --paper:      #ffffff;
+  --bg:         #f8fafc;
+  --accent:     #1d4ed8;
+  --accent-dim: rgba(29,78,216,0.08);
+  --ok:         #059669;
+  --ok-dim:     rgba(5,150,105,0.09);
+  --warn:       #d97706;
+  --warn-dim:   rgba(217,119,6,0.09);
+  --danger:     #dc2626;
+  --danger-dim: rgba(220,38,38,0.09);
+  --mono:  "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+  --sans:  "IBM Plex Sans", "Noto Sans Tamil", system-ui, sans-serif;
+  --shadow-sm: 0 1px 3px rgba(15,23,42,0.07), 0 1px 2px rgba(15,23,42,0.04);
+  --shadow-md: 0 4px 16px rgba(15,23,42,0.09);
 }
-* { box-sizing: border-box; }
+
+/* ── Reset ───────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
 body {
-  margin: 0;
   font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.55;
   color: var(--ink);
-  background:
-    linear-gradient(90deg, rgba(15, 23, 42, 0.03) 1px, transparent 1px) 0 0 / 32px 32px,
-    linear-gradient(0deg, rgba(15, 23, 42, 0.03) 1px, transparent 1px) 0 0 / 32px 32px,
-    var(--bg);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
 }
+
+/* ── Header ──────────────────────────────────────────────────────────── */
 header {
-  position: sticky;
-  top: 0;
-  z-index: 20;
+  position: sticky; top: 0; z-index: 30;
   background: var(--paper);
   border-bottom: 1px solid var(--line);
 }
 .topbar {
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  align-items: center;
-  gap: 16px;
-  padding: 14px 24px;
+  display: flex; align-items: center; gap: 16px;
+  padding: 0 28px; height: 52px;
 }
 .brand {
-  font-weight: 700;
-  font-size: 18px;
-  letter-spacing: -0.02em;
+  display: flex; align-items: center; gap: 10px;
+  font-weight: 700; font-size: 15px; letter-spacing: -0.025em;
+  color: var(--ink); text-decoration: none; flex-shrink: 0;
 }
-.brand span {
-  font-size: 11px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--muted);
-  display: block;
-}
-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-nav button {
-  border: 1px solid transparent;
-  border-radius: 999px;
-  background: transparent;
-  padding: 8px 14px;
-  font-size: 12px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  cursor: pointer;
-  color: var(--muted);
-}
-nav button.active {
-  border-color: var(--ink);
-  color: var(--ink);
-}
-.primary {
+.brand-mark {
+  width: 24px; height: 24px; border-radius: 6px;
   background: var(--accent);
-  color: #fff;
-  border: 1px solid var(--accent);
-  border-radius: 999px;
-  padding: 6px 12px;
-  font-size: 12px;
-  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
 }
-.ghost {
-  background: transparent;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 6px 12px;
-  font-size: 12px;
-  cursor: pointer;
+.brand-mark svg { display: block; }
+.brand-sub {
+  font-size: 10px; letter-spacing: 0.16em;
+  text-transform: uppercase; color: var(--muted);
+  font-weight: 400; margin-left: 6px;
 }
+.topbar-spacer { flex: 1; }
+.lang { display: flex; gap: 2px; }
 .lang button {
-  border: 1px solid var(--line);
-  background: var(--paper);
-  border-radius: 6px;
-  padding: 6px 10px;
-  font-size: 12px;
-  cursor: pointer;
+  border: 1px solid var(--line); background: transparent;
+  border-radius: 4px; padding: 4px 10px;
+  font-size: 12px; letter-spacing: 0.04em;
+  cursor: pointer; color: var(--muted); font-family: var(--sans);
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
 }
 .lang button.active {
+  background: var(--ink); color: var(--paper); border-color: var(--ink);
+}
+.lang button:hover:not(.active) { border-color: var(--line-2); color: var(--ink-2); }
+
+/* ── Tab Nav ─────────────────────────────────────────────────────────── */
+.nav-bar {
+  background: var(--paper); padding: 0 28px;
+  border-top: 1px solid var(--line);
+  display: flex; overflow-x: auto; scrollbar-width: none;
+}
+.nav-bar::-webkit-scrollbar { display: none; }
+nav#nav { display: flex; gap: 0; }
+nav#nav button {
+  border: none; background: transparent;
+  padding: 0 14px; height: 42px;
+  font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase;
+  font-weight: 600; cursor: pointer;
+  color: var(--muted); white-space: nowrap;
+  position: relative; font-family: var(--sans);
+  transition: color 0.12s;
+}
+nav#nav button::after {
+  content: ''; position: absolute;
+  bottom: 0; left: 14px; right: 14px; height: 2px;
   background: var(--accent);
-  color: #fff;
-  border-color: var(--accent);
+  transform: scaleX(0);
+  transition: transform 0.15s cubic-bezier(0.4,0,0.2,1);
+  border-radius: 2px 2px 0 0;
 }
-main {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 24px;
-}
+nav#nav button.active { color: var(--ink); }
+nav#nav button.active::after { transform: scaleX(1); }
+nav#nav button:hover:not(.active) { color: var(--ink-2); }
+
+/* ── Layout ──────────────────────────────────────────────────────────── */
+main { max-width: 1280px; margin: 0 auto; padding: 28px; }
+
+/* ── Page header ─────────────────────────────────────────────────────── */
+.page-header { margin-bottom: 22px; }
 .page-title {
-  font-size: 28px;
-  font-weight: 700;
-  margin: 0 0 6px;
+  font-size: 28px; font-weight: 700;
+  letter-spacing: -0.028em; line-height: 1.1;
 }
-.page-sub { color: var(--muted); margin: 0 0 18px; }
-.grid { display: grid; gap: 18px; }
+.page-sub { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+/* ── Grid ────────────────────────────────────────────────────────────── */
+.grid   { display: grid; gap: 16px; }
 .grid-2 { grid-template-columns: repeat(2, 1fr); }
 .grid-3 { grid-template-columns: repeat(3, 1fr); }
 .grid-4 { grid-template-columns: repeat(4, 1fr); }
+.mt     { margin-top: 16px; }
+
+/* ── Card ────────────────────────────────────────────────────────────── */
 .card {
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 18px;
-  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
-  animation: fadeUp 0.6s ease both;
+  border-radius: 8px; padding: 20px;
+  box-shadow: var(--shadow-sm);
 }
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
+.card-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--muted);
+  margin-bottom: 10px;
 }
-.kpi {
-  display: grid;
-  gap: 8px;
+
+/* ── KPI ─────────────────────────────────────────────────────────────── */
+.kpi { display: flex; flex-direction: column; gap: 6px; }
+.kpi .label {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--muted);
 }
 .kpi .value {
-  font-size: 44px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: 56px; font-weight: 700;
+  letter-spacing: -0.04em; line-height: 0.95;
+  font-variant-numeric: tabular-nums; color: var(--ink);
 }
-.kpi .label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
-.kpi .unit { font-size: 12px; color: var(--muted); }
-.actions {
-  background: #fef5ea;
-  border-left: 4px solid var(--warn);
+.kpi .unit {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 12px; color: var(--muted); margin-top: 4px;
 }
-.actions ol { margin: 0; padding-left: 16px; }
-.actions li { margin-bottom: 6px; }
+
+/* ── Status pill ─────────────────────────────────────────────────────── */
+.pill {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 3px 8px; border-radius: 4px;
+  font-size: 11px; font-weight: 600;
+  font-family: var(--mono); letter-spacing: 0.03em;
+}
+.pill::before {
+  content: ''; width: 6px; height: 6px;
+  border-radius: 50%; flex-shrink: 0;
+}
+.pill-ok     { background: var(--ok-dim);     color: var(--ok);     }
+.pill-ok::before { background: var(--ok); }
+.pill-warn   { background: var(--warn-dim);   color: var(--warn);   }
+.pill-warn::before { background: var(--warn); }
+.pill-danger { background: var(--danger-dim); color: var(--danger); }
+.pill-danger::before { background: var(--danger); }
+
+/* ── Actions card ────────────────────────────────────────────────────── */
+.actions { border-left: 3px solid var(--warn); background: var(--warn-dim); }
+.actions ol { padding-left: 18px; margin-top: 8px; }
+.actions li { margin-bottom: 6px; font-size: 14px; line-height: 1.5; }
+.actions .card-label { margin-bottom: 8px; }
+
+/* ── Metric row ──────────────────────────────────────────────────────── */
 .metric {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  display: flex; align-items: center;
+  justify-content: space-between; gap: 16px;
   padding: 10px 0;
-  border-bottom: 1px dashed var(--line);
+  border-bottom: 1px solid var(--line); font-size: 14px;
 }
 .metric:last-child { border-bottom: none; }
-.metric strong { font-weight: 600; }
+.metric strong { font-weight: 500; color: var(--ink-2); }
+.val { font-family: var(--mono); font-size: 13px; color: var(--ink); }
+
+/* ── Info button ─────────────────────────────────────────────────────── */
 .info {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  border: 1px solid var(--line);
-  font-size: 11px;
-  color: var(--muted);
-  cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 15px; height: 15px; border-radius: 50%;
+  border: 1px solid var(--line); font-size: 9px;
+  color: var(--faint); cursor: pointer;
+  vertical-align: middle; margin-left: 4px;
+  transition: background 0.1s, color 0.1s, border-color 0.1s;
 }
+.info:hover {
+  background: var(--accent-dim);
+  border-color: var(--accent); color: var(--accent);
+}
+
+/* ── Forecast strip ──────────────────────────────────────────────────── */
 .forecast {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+  gap: 6px; margin-top: 8px;
 }
 .forecast .day {
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 10px;
-  text-align: center;
-  font-size: 12px;
+  background: var(--bg); border: 1px solid var(--line);
+  border-radius: 6px; padding: 10px 8px; text-align: center;
 }
-.badge {
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--muted);
+.forecast .day .date {
+  font-family: var(--mono); font-size: 10px;
+  color: var(--muted); margin-bottom: 6px;
+  display: block;
 }
+.forecast .day .temp {
+  font-size: 22px; font-weight: 700;
+  letter-spacing: -0.03em; line-height: 1;
+}
+.forecast .day .rain {
+  font-size: 11px; color: var(--muted);
+  margin-top: 4px; font-family: var(--mono);
+}
+
+/* ── Thumbnail ───────────────────────────────────────────────────────── */
 .thumb {
-  width: 100%;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  background: #0f172a;
+  width: 100%; border-radius: 6px; border: 1px solid var(--line);
+  aspect-ratio: 4/3; object-fit: cover; background: var(--ink);
+  display: block; margin-top: 8px;
 }
-.tile {
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  overflow: hidden;
+
+/* ── Compare controls ────────────────────────────────────────────────── */
+.compare-controls { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+.primary {
+  background: var(--accent); color: #fff;
+  border: 1px solid var(--accent); border-radius: 5px;
+  padding: 6px 14px; font-size: 12px; cursor: pointer;
+  font-family: var(--sans);
 }
+.ghost {
+  background: transparent; border: 1px solid var(--line);
+  border-radius: 5px; padding: 6px 14px;
+  font-size: 12px; cursor: pointer; color: var(--ink-2);
+  font-family: var(--sans);
+}
+.ghost:hover { border-color: var(--line-2); }
+select {
+  border: 1px solid var(--line); border-radius: 5px;
+  padding: 5px 8px; font-size: 12px;
+  color: var(--ink); background: var(--paper);
+  font-family: var(--sans);
+}
+
+/* ── Tile grid ───────────────────────────────────────────────────────── */
+.tile { border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
 .tile img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
 .tile .meta { padding: 8px 10px; font-size: 12px; }
-.compare-controls { display: flex; gap: 12px; align-items: center; }
-select {
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  padding: 6px 8px;
-  font-size: 12px;
-}
-.chart { height: 320px; }
-#map { height: 360px; border-radius: 12px; border: 1px solid var(--line); }
+.tile .meta strong { display: block; font-weight: 500; color: var(--ink); }
+.tile .meta span { color: var(--muted); font-family: var(--mono); font-size: 11px; }
+
+/* ── Chart ───────────────────────────────────────────────────────────── */
+.chart { height: 300px; }
+
+/* ── Map ─────────────────────────────────────────────────────────────── */
+#map { height: 360px; border-radius: 8px; border: 1px solid var(--line); }
+
+/* ── Badge (inline mono) ─────────────────────────────────────────────── */
+.badge { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+/* ── Modal ───────────────────────────────────────────────────────────── */
 .modal {
-  position: fixed;
-  inset: 0;
-  background: rgba(15, 23, 42, 0.65);
-  display: none;
-  align-items: center;
-  justify-content: center;
-  padding: 24px;
-  z-index: 50;
+  position: fixed; inset: 0;
+  background: rgba(15,23,42,0.55);
+  display: none; align-items: center; justify-content: center;
+  padding: 24px; z-index: 50;
+  backdrop-filter: blur(3px);
 }
 .modal.show { display: flex; }
 .modal-card {
-  background: var(--paper);
-  border-radius: 12px;
-  max-width: 640px;
-  width: 100%;
-  padding: 20px;
+  background: var(--paper); border-radius: 10px;
+  max-width: 640px; width: 100%; padding: 24px;
+  box-shadow: var(--shadow-md); border: 1px solid var(--line);
 }
-.modal-card h3 { margin-top: 0; }
+.modal-card h3 {
+  font-size: 18px; font-weight: 700; letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+.modal-close-row {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin-bottom: 16px;
+}
+
+/* ── Bucket table ────────────────────────────────────────────────────── */
 .bucket {
   display: grid;
-  grid-template-columns: 80px 90px 1fr 1fr;
-  gap: 8px;
-  font-size: 12px;
-  padding: 6px 0;
-  border-bottom: 1px dashed var(--line);
+  grid-template-columns: 70px 88px 1fr 1fr;
+  gap: 8px; font-size: 12px; line-height: 1.4;
+  padding: 8px 0; border-bottom: 1px solid var(--line);
+  align-items: center;
 }
 .bucket:last-child { border-bottom: none; }
-.bucket .swatch { width: 24px; height: 10px; border-radius: 2px; }
+.bucket .swatch { width: 18px; height: 8px; border-radius: 2px; display: inline-block; }
+
+/* ── Report links ────────────────────────────────────────────────────── */
 .report-link {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line);
+  display: flex; justify-content: space-between; gap: 12px;
+  padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px;
 }
 .report-link:last-child { border-bottom: none; }
+.report-link a { color: var(--accent); text-decoration: none; font-size: 12px; }
+
+/* ── Responsive ──────────────────────────────────────────────────────── */
 @media (max-width: 900px) {
   .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
-  .topbar { grid-template-columns: 1fr; }
-  nav { justify-content: flex-start; }
+  .topbar { padding: 0 16px; }
+  .nav-bar { padding: 0 16px; }
+  main { padding: 16px; }
+  .kpi .value { font-size: 44px; }
+}
+@media (max-width: 480px) {
+  .brand-sub { display: none; }
+  .page-title { font-size: 22px; }
 }
 """
 
@@ -341,14 +416,14 @@ select {
 JS = """
 const DATA = FARM_DATA;
 const navItems = [
-  { id: "today", key: "today" },
-  { id: "compare", key: "compare" },
-  { id: "ndvi", key: "ndvi" },
-  { id: "climate", key: "climate" },
-  { id: "land", key: "land" },
+  { id: "today",     key: "today"     },
+  { id: "compare",   key: "compare"   },
+  { id: "ndvi",      key: "ndvi"      },
+  { id: "climate",   key: "climate"   },
+  { id: "land",      key: "land"      },
   { id: "benchmark", key: "benchmark" },
-  { id: "reports", key: "reports" },
-  { id: "help", key: "help" },
+  { id: "reports",   key: "reports"   },
+  { id: "help",      key: "help"      },
 ];
 
 const state = {
@@ -363,19 +438,10 @@ const t = (path) => {
   const bundle = DATA.i18n[state.lang] || {};
   return path.split(".").reduce((acc, key) => (acc ? acc[key] : null), bundle) || "";
 };
-
 const gloss = (key) => (DATA.i18n[state.lang]?.glossary || {})[key];
 
-function setLang(lang) {
-  state.lang = lang;
-  localStorage.setItem("lang", lang);
-  render();
-}
-
-function setPage(id) {
-  state.page = id;
-  render();
-}
+function setLang(lang) { state.lang = lang; localStorage.setItem("lang", lang); render(); }
+function setPage(id)   { state.page = id; render(); }
 
 function navBar() {
   const nav = document.getElementById("nav");
@@ -393,11 +459,11 @@ function navBar() {
 }
 
 function infoButton(metric) {
-  return `<span class=\"info\" data-metric=\"${metric}\">ⓘ</span>`;
+  return `<span class="info" data-metric="${metric}">ⓘ</span>`;
 }
 
 function formatNum(val, digits = 2) {
-  if (val === null || val === undefined || Number.isNaN(val)) return "-";
+  if (val === null || val === undefined || Number.isNaN(val)) return "—";
   return Number(val).toFixed(digits);
 }
 
@@ -406,114 +472,157 @@ function latestMonth() {
   return months.length ? months[months.length - 1] : null;
 }
 
+function healthPill(score) {
+  const n = parseFloat(String(score)) || 0;
+  const cls  = n >= 70 ? "ok"   : n >= 45 ? "warn"   : "danger";
+  const text = n >= 70 ? "Good" : n >= 45 ? "Fair"   : "Poor";
+  return `<span class="pill pill-${cls}">${text}</span>`;
+}
+
 function todayPage() {
-  const health = DATA.ndvi_analytics?.farm_health_score ?? "-";
+  const health  = DATA.ndvi_analytics?.farm_health_score ?? "—";
   const actions = DATA.actions?.top_3 || [];
-  const latest = latestMonth();
-  const thumbs = DATA.thumbnails || {};
-  const thumb = latest && thumbs[latest] ? thumbs[latest] : "";
+  const latest  = latestMonth();
+  const thumbs  = DATA.thumbnails || {};
+  const thumb   = latest && thumbs[latest] ? thumbs[latest] : "";
   const forecast = DATA.forecast?.daily || {};
-  const days = forecast?.time || [];
+  const days    = forecast?.time || [];
+
+  // T-000027: data age badges
+  const satAge      = DATA.ndvi_analytics?.latest_month || null;
+  const climateAge  = DATA.climate?.generated || null;
+  const now         = new Date();
+  const satStale    = satAge ? (now - new Date(satAge + "-01")) > 45 * 86400000 : false;
+  const ageHtml = `<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;">
+    ${satAge    ? `<span class="badge" style="${satStale ? 'color:var(--warn);' : ''}">Satellite: ${satAge}</span>` : ""}
+    ${climateAge ? `<span class="badge">Climate: ${climateAge}</span>` : ""}
+  </div>`;
 
   const forecastHtml = days.slice(0, 7).map((d, i) => {
     const tempMax = forecast?.temperature_2m_max?.[i];
-    const rain = forecast?.precipitation_sum?.[i];
-    return `<div class=\"day\"><div class=\"badge\">${d}</div><div><strong>${formatNum(tempMax, 0)}°C</strong></div><div>${formatNum(rain, 1)} mm</div></div>`;
-  }).join("") || `<div class=\"day\">${t("messages.no_data")}</div>`;
+    const rain    = forecast?.precipitation_sum?.[i];
+    return `<div class="day">
+      <span class="date">${d.slice(5)}</span>
+      <div class="temp">${formatNum(tempMax, 0)}°</div>
+      <div class="rain">${formatNum(rain, 1)} mm</div>
+    </div>`;
+  }).join("") || `<div class="day"><span class="date">${t("messages.no_data") || "No data"}</span></div>`;
 
   const actionsHtml = actions.length
     ? `<ol>${actions.map(a => `<li>${state.lang === "ta" ? a.action_ta : a.action_en}</li>`).join("")}</ol>`
-    : `<div>${t("actions.no_action")}</div>`;
+    : `<p style="color:var(--muted);font-size:13px;">${t("actions.no_action") || "No actions."}</p>`;
+
+  // T-000026: YoY block decline table
+  const yoy = DATA.ndvi_analytics?.yoy_comparison || [];
+  const yoyHtml = yoy.length ? `
+    <div class="card mt">
+      <div class="card-label">Block Trends — ${yoy[0]?.year || "2026"} vs ${yoy[0]?.prior_year || "2025"}</div>
+      ${yoy.map(b => {
+        const d  = b.delta || 0;
+        const arrow = d >= 0 ? "↑" : "↓";
+        const cls   = d >= 0.02 ? "ok" : d <= -0.05 ? "danger" : "warn";
+        return `<div class="metric">
+          <strong>${b.label}</strong>
+          <span class="val" style="display:flex;align-items:center;gap:8px;">
+            <span style="color:var(--${cls});font-weight:600;">${arrow} ${Math.abs(d * 100).toFixed(1)}%</span>
+            <span class="badge">${b.prior_mean.toFixed(3)} → ${b.mean.toFixed(3)}</span>
+          </span>
+        </div>`;
+      }).join("")}
+    </div>` : "";
 
   return `
-    <div>
-      <h1 class=\"page-title\">${t("pages.today.title")}</h1>
-      <p class=\"page-sub\">${t("pages.today.subtitle")}</p>
-      <div class=\"grid grid-3\">
-        <div class=\"card kpi\">
-          <div class=\"label\">${t("metrics.farm_health")}</div>
-          <div class=\"value\">${health}</div>
-          <div class=\"unit\">/100 ${infoButton("farm_health_score")}</div>
-        </div>
-        <div class=\"card actions\">
-          <h3>${t("nav.today")}</h3>
-          ${actionsHtml}
-        </div>
-        <div class=\"card\">
-          <h3>${t("messages.updated")}</h3>
-          <div class=\"badge\">${latest || "-"}</div>
-          ${thumb ? `<img class=\"thumb\" src=\"${thumb}\" alt=\"thumbnail\"/>` : `<div class=\"badge\">${t("messages.no_data")}</div>`}
-        </div>
+    <div class="page-header">
+      <h1 class="page-title">${t("pages.today.title") || "Today"}</h1>
+      <p class="page-sub">${t("pages.today.subtitle") || ""}</p>
+    </div>
+    ${ageHtml}
+    <div class="grid grid-3">
+      <div class="card kpi">
+        <div class="label">${t("metrics.farm_health") || "Farm Health"} ${infoButton("farm_health_score")}</div>
+        <div class="value">${health}</div>
+        <div class="unit">${healthPill(health)}<span>/ 100</span></div>
       </div>
-      <div class=\"card\" style=\"margin-top:18px;\">
-        <h3>${t("metrics.rainfall_14d")} ${infoButton("rainfall")}</h3>
-        <div class=\"forecast\">${forecastHtml}</div>
+      <div class="card actions">
+        <div class="card-label">${t("nav.today") || "Actions"}</div>
+        ${actionsHtml}
+      </div>
+      <div class="card">
+        <div class="card-label">${t("messages.updated") || "Last Update"}</div>
+        <div class="badge" style="margin-bottom:8px;">${latest || "—"}</div>
+        ${thumb ? `<img class="thumb" src="${thumb}" alt="${latest}"/>` : `<p class="badge" style="margin-top:8px;">${t("messages.no_data") || "No thumbnail yet"}</p>`}
       </div>
     </div>
+    <div class="card mt">
+      <div class="card-label">${t("metrics.rainfall_14d") || "14-Day Forecast"} ${infoButton("rainfall")}</div>
+      <div class="forecast">${forecastHtml}</div>
+    </div>
+    ${yoyHtml}
   `;
 }
 
 function comparePage() {
   const months = DATA.months || [];
-  const years = Array.from(new Set(months.map(m => m.month?.slice(0,4)).filter(Boolean))).sort();
+  const years  = Array.from(new Set(months.map(m => m.month?.slice(0,4)).filter(Boolean))).sort();
   if (!state.compareYear && years.length) state.compareYear = years[years.length - 1];
   const monthOptions = ["01","02","03","04","05","06","07","08","09","10","11","12"];
 
   const controls = `
-    <div class=\"compare-controls\">
-      <button class=\"${state.compareMode === "year" ? "primary" : "ghost"}\" id=\"mode-year\">Years</button>
-      <button class=\"${state.compareMode === "month" ? "primary" : "ghost"}\" id=\"mode-month\">Months</button>
-      ${state.compareMode === "year" ? `
-        <select id=\"month-picker\">${monthOptions.map(m => `<option value=\"${m}\" ${m === state.compareMonth ? "selected" : ""}>${m}</option>`).join("")}</select>
-      ` : `
-        <select id=\"year-picker\">${years.map(y => `<option value=\"${y}\" ${y === state.compareYear ? "selected" : ""}>${y}</option>`).join("")}</select>
-      `}
+    <div class="compare-controls">
+      <button class="${state.compareMode === "year" ? "primary" : "ghost"}" id="mode-year">Years</button>
+      <button class="${state.compareMode === "month" ? "primary" : "ghost"}" id="mode-month">Months</button>
+      ${state.compareMode === "year"
+        ? `<select id="month-picker">${monthOptions.map(m => `<option value="${m}" ${m === state.compareMonth ? "selected" : ""}>${m}</option>`).join("")}</select>`
+        : `<select id="year-picker">${years.map(y => `<option value="${y}" ${y === state.compareYear ? "selected" : ""}>${y}</option>`).join("")}</select>`}
     </div>
   `;
 
-  let tiles = [];
-  if (state.compareMode === "year") {
-    tiles = years.map(y => months.find(m => m.month === `${y}-${state.compareMonth}`)).filter(Boolean);
-  } else {
-    tiles = monthOptions.map(m => months.find(mm => mm.month === `${state.compareYear}-${m}`)).filter(Boolean);
-  }
+  let tiles = state.compareMode === "year"
+    ? years.map(y => months.find(m => m.month === `${y}-${state.compareMonth}`)).filter(Boolean)
+    : monthOptions.map(m => months.find(mm => mm.month === `${state.compareYear}-${m}`)).filter(Boolean);
 
+  const esri = DATA.esri_base || "";
   const tileHtml = tiles.length
-    ? tiles.map(m => `
-        <div class=\"tile\">
-          ${m.thumb_b64 ? `<img src=\"${m.thumb_b64}\" alt=\"${m.month}\"/>` : ""}
-          <div class=\"meta\"><strong>${m.month}</strong><div>NDVI ${formatNum(m.farm_ndvi)}</div></div>
-        </div>
-      `).join("")
-    : `<div class=\"card\">${t("messages.no_data")}</div>`;
+    ? tiles.map(m => {
+        const ndvi = m.farm_ndvi;
+        const cls  = ndvi >= 0.6 ? "#059669" : ndvi >= 0.4 ? "#d97706" : "#dc2626";
+        const bg   = esri
+          ? `<img src="${esri}" alt="farm" style="width:100%;aspect-ratio:1;object-fit:cover;display:block;"/>`
+          : (m.thumb_b64 ? `<img src="${m.thumb_b64}" alt="${m.month}" style="width:100%;aspect-ratio:1;object-fit:cover;display:block;"/>` : "");
+        return `<div class="tile" style="position:relative;">
+          ${bg}
+          <div style="position:absolute;top:6px;right:6px;background:rgba(15,23,42,0.72);color:#fff;font-family:var(--mono);font-size:11px;padding:3px 7px;border-radius:4px;">NDVI ${formatNum(ndvi)}</div>
+          <div style="position:absolute;bottom:0;left:0;right:0;height:4px;background:${cls};"></div>
+          <div class="meta"><strong>${m.month}</strong><span style="color:${cls};font-weight:600;">▰ ${formatNum(ndvi)}</span></div>
+        </div>`;
+      }).join("")
+    : `<div class="card">${t("messages.no_data") || "No data"}</div>`;
 
   return `
-    <div>
-      <h1 class=\"page-title\">${t("pages.compare.title")}</h1>
-      <p class=\"page-sub\">${t("pages.compare.subtitle")}</p>
-      ${controls}
-      <div class=\"grid grid-4\" style=\"margin-top:16px;\">${tileHtml}</div>
+    <div class="page-header">
+      <h1 class="page-title">${t("pages.compare.title") || "Compare"}</h1>
+      <p class="page-sub">${t("pages.compare.subtitle") || ""}</p>
     </div>
+    ${controls}
+    <div class="grid grid-4">${tileHtml}</div>
   `;
 }
 
 function ndviPage() {
   return `
-    <div>
-      <h1 class=\"page-title\">${t("pages.ndvi.title")}</h1>
-      <p class=\"page-sub\">${t("pages.ndvi.subtitle")}</p>
-      <div class=\"card\">
-        <canvas id=\"ndvi-chart\" class=\"chart\"></canvas>
+    <div class="page-header">
+      <h1 class="page-title">${t("pages.ndvi.title") || "NDVI"}</h1>
+      <p class="page-sub">${t("pages.ndvi.subtitle") || ""}</p>
+    </div>
+    <div class="card"><canvas id="ndvi-chart" class="chart"></canvas></div>
+    <div class="grid grid-2 mt">
+      <div class="card">
+        <div class="card-label">Seasonal Heatmap</div>
+        <div id="heatmap"></div>
       </div>
-      <div class=\"grid grid-2\" style=\"margin-top:18px;\">
-        <div class=\"card\">
-          <h3>Seasonal heatmap</h3>
-          <div id=\"heatmap\"></div>
-        </div>
-        <div class=\"card\">
-          <h3>Distribution</h3>
-          <canvas id=\"dist-chart\" class=\"chart\"></canvas>
-        </div>
+      <div class="card">
+        <div class="card-label">Distribution</div>
+        <canvas id="dist-chart" class="chart"></canvas>
       </div>
     </div>
   `;
@@ -521,17 +630,19 @@ function ndviPage() {
 
 function climatePage() {
   return `
-    <div>
-      <h1 class=\"page-title\">${t("pages.climate.title")}</h1>
-      <p class=\"page-sub\">${t("pages.climate.subtitle")}</p>
-      <div class=\"grid grid-2\">
-        <div class=\"card\"><canvas id=\"climate-chart\" class=\"chart\"></canvas></div>
-        <div class=\"card\">
-          <div class=\"metric\"><strong>${t("metrics.rainfall_14d")}</strong><span>${formatNum(DATA.climate?.recent?.rainfall_mm || 0)} mm ${infoButton("rainfall")}</span></div>
-          <div class=\"metric\"><strong>${t("metrics.et0_14d")}</strong><span>${formatNum(DATA.climate?.recent?.et0_mm || 0)} mm ${infoButton("et0")}</span></div>
-          <div class=\"metric\"><strong>${t("metrics.ndwi")}</strong><span>${formatNum(DATA.climate?.recent?.ndwi || 0)} ${infoButton("ndwi")}</span></div>
-          <div class=\"metric\"><strong>${t("metrics.ndvi")}</strong><span>${formatNum(DATA.climate?.recent?.ndvi || 0)} ${infoButton("ndvi")}</span></div>
-        </div>
+    <div class="page-header">
+      <h1 class="page-title">${t("pages.climate.title") || "Climate"}</h1>
+      <p class="page-sub">${t("pages.climate.subtitle") || ""}</p>
+    </div>
+    <div class="grid grid-2">
+      <div class="card"><canvas id="climate-chart" class="chart"></canvas></div>
+      <div class="card">
+        <div class="card-label">Last 30 Days</div>
+        <div class="metric"><strong>Rainfall ${infoButton("rainfall")}</strong><span class="val">${formatNum(DATA.climate?.recent?.precipitation_sum, 1)} mm</span></div>
+        <div class="metric"><strong>ET₀ ${infoButton("et0")}</strong><span class="val">${formatNum(DATA.climate?.recent?.et0_fao_evapotranspiration, 1)} mm</span></div>
+        <div class="metric"><strong>Soil moisture</strong><span class="val">${formatNum(DATA.climate?.recent?.soil_moisture_0_to_10cm_mean != null ? DATA.climate.recent.soil_moisture_0_to_10cm_mean * 100 : null, 1)} %</span></div>
+        <div class="metric"><strong>Wind max</strong><span class="val">${formatNum(DATA.climate?.recent?.wind_speed_10m_max, 1)} km/h</span></div>
+        <div class="metric"><strong>Mean temp</strong><span class="val">${formatNum(DATA.climate?.recent?.temperature_2m_mean, 1)} °C</span></div>
       </div>
     </div>
   `;
@@ -539,17 +650,17 @@ function climatePage() {
 
 function landPage() {
   return `
-    <div>
-      <h1 class=\"page-title\">${t("pages.land.title")}</h1>
-      <p class=\"page-sub\">${t("pages.land.subtitle")}</p>
-      <div class=\"grid grid-2\">
-        <div class=\"card\"><div id=\"map\"></div></div>
-        <div class=\"card\">
-          <h3>${t("metrics.tree_count")} ${infoButton("tree_count")}</h3>
-          <div id=\"trees-list\"></div>
-          <div style=\"margin-top:12px;\">
-            <a href=\"../dashboard/editor.html\" target=\"_blank\">${t("messages.open_editor")}</a>
-          </div>
+    <div class="page-header">
+      <h1 class="page-title">${t("pages.land.title") || "Land & Trees"}</h1>
+      <p class="page-sub">${t("pages.land.subtitle") || ""}</p>
+    </div>
+    <div class="grid grid-2">
+      <div class="card"><div id="map"></div></div>
+      <div class="card">
+        <div class="card-label">${t("metrics.tree_count") || "Tree Count"} ${infoButton("tree_count")}</div>
+        <div id="trees-list" style="margin-top:4px;"></div>
+        <div style="margin-top:16px; padding-top:12px; border-top:1px solid var(--line);">
+          <a href="../dashboard/editor.html" target="_blank" style="color:var(--accent);font-size:13px;">${t("messages.open_editor") || "Open polygon editor →"}</a>
         </div>
       </div>
     </div>
@@ -557,17 +668,60 @@ function landPage() {
 }
 
 function benchmarkPage() {
-  return `
-    <div>
-      <h1 class=\"page-title\">${t("pages.benchmark.title")}</h1>
-      <p class=\"page-sub\">${t("pages.benchmark.subtitle")}</p>
-      <div class=\"grid grid-2\">
-        <div class=\"card\"><canvas id=\"bench-chart\" class=\"chart\"></canvas></div>
-        <div class=\"card\">
-          <div class=\"metric\"><strong>Latest percentile</strong><span>${formatNum(DATA.benchmark?.latest_percentile || 0, 1)}% ${infoButton("ndvi")}</span></div>
-          <div class=\"metric\"><strong>Latest delta</strong><span>${formatNum(DATA.benchmark?.latest_delta || 0)} ${infoButton("ndvi")}</span></div>
-          <div class=\"badge\">${DATA.benchmark?.latest_month || "-"}</div>
+  const hasBenchmark = (DATA.benchmark?.series?.length || 0) > 0;
+
+  // T-000029: seasonal-position fallback when neighbour data unavailable
+  if (!hasBenchmark) {
+    const bl    = DATA.ndvi_analytics?.seasonal_baseline?.farm || {};
+    const fseries = DATA.ndvi_analytics?.farm_series || { month: [], ndvi: [] };
+    const curNDVI = fseries.ndvi.length ? fseries.ndvi[fseries.ndvi.length - 1] : null;
+    const curMo   = fseries.month.length ? fseries.month[fseries.month.length - 1] : null;
+    const mo      = curMo ? curMo.slice(5, 7) : null;
+    const b       = mo ? bl[mo] : null;
+
+    let statsHtml = "";
+    if (b && curNDVI !== null) {
+      const z   = (curNDVI - b.mean) / (b.std || 0.001);
+      const pct = Math.round(Math.min(99, Math.max(1, 50 + z * 34)));
+      const cls = pct >= 70 ? "ok" : pct >= 40 ? "warn" : "danger";
+      statsHtml = `
+        <div class="metric"><strong>Current NDVI (${curMo})</strong><span class="val">${curNDVI.toFixed(4)}</span></div>
+        <div class="metric"><strong>${mo} 5yr mean</strong><span class="val">${b.mean.toFixed(3)} ± ${b.std.toFixed(3)}</span></div>
+        <div class="metric"><strong>Z-score vs season</strong><span class="val">${z >= 0 ? "+" : ""}${z.toFixed(2)}</span></div>
+        <div class="metric"><strong>Historical percentile</strong><span class="val"><span class="pill pill-${cls}">${pct}th pct</span></span></div>`;
+    } else {
+      statsHtml = `<p class="badge">No baseline data</p>`;
+    }
+
+    return `
+      <div class="page-header">
+        <h1 class="page-title">${t("pages.benchmark.title") || "Benchmark"}</h1>
+        <p class="page-sub">Neighbour scenes unavailable — showing farm position vs its own 5-year seasonal baseline.</p>
+      </div>
+      <div class="grid grid-2">
+        <div class="card"><canvas id="bench-chart" class="chart"></canvas></div>
+        <div class="card">
+          <div class="card-label">Seasonal Position</div>
+          ${statsHtml}
         </div>
+      </div>`;
+  }
+
+  const pct   = formatNum(DATA.benchmark?.latest_percentile, 1);
+  const delta = formatNum(DATA.benchmark?.latest_delta);
+  const month = DATA.benchmark?.latest_month || "—";
+  return `
+    <div class="page-header">
+      <h1 class="page-title">${t("pages.benchmark.title") || "Benchmark"}</h1>
+      <p class="page-sub">${t("pages.benchmark.subtitle") || ""}</p>
+    </div>
+    <div class="grid grid-2">
+      <div class="card"><canvas id="bench-chart" class="chart"></canvas></div>
+      <div class="card">
+        <div class="card-label">vs. 2 km Neighbour</div>
+        <div class="metric"><strong>Latest percentile ${infoButton("ndvi")}</strong><span class="val">${pct}%</span></div>
+        <div class="metric"><strong>NDVI delta ${infoButton("ndvi")}</strong><span class="val">${delta}</span></div>
+        <div class="metric"><strong>Month</strong><span class="badge">${month}</span></div>
       </div>
     </div>
   `;
@@ -576,19 +730,18 @@ function benchmarkPage() {
 function reportsPage() {
   const reports = DATA.reports || [];
   const reportHtml = reports.length
-    ? reports.map(r => `<div class=\"report-link\"><span>${r.name}</span><a href=\"${r.path}\">Download</a></div>`).join("")
-    : `<div>${t("messages.no_data")}</div>`;
+    ? reports.map(r => `<div class="report-link"><span>${r.name}</span><a href="${r.path}">Download</a></div>`).join("")
+    : `<p style="color:var(--muted);font-size:13px;">${t("messages.no_data") || "No reports yet."}</p>`;
   return `
-    <div>
-      <h1 class=\"page-title\">${t("pages.reports.title")}</h1>
-      <p class=\"page-sub\">${t("pages.reports.subtitle")}</p>
-      <div class=\"card\">
-        <div class=\"metric\"><strong>${t("messages.generate_pdf")}</strong><span><code>python3 scripts/14_generate_health_pdf.py</code></span></div>
-      </div>
-      <div class=\"card\" style=\"margin-top:18px;\">
-        ${reportHtml}
-      </div>
+    <div class="page-header">
+      <h1 class="page-title">${t("pages.reports.title") || "Reports"}</h1>
+      <p class="page-sub">${t("pages.reports.subtitle") || ""}</p>
     </div>
+    <div class="card">
+      <div class="card-label">Generate PDF</div>
+      <div class="metric"><strong>${t("messages.generate_pdf") || "Run"}</strong><span class="val" style="font-size:12px;">python3 scripts/14_generate_health_pdf.py</span></div>
+    </div>
+    <div class="card mt">${reportHtml}</div>
   `;
 }
 
@@ -597,35 +750,34 @@ function helpPage() {
   const cards = Object.keys(glossary).map((key) => {
     const g = glossary[key];
     const buckets = g.buckets.map(b => `
-      <div class=\"bucket\">
+      <div class="bucket">
         <div>${b.range}</div>
-        <div><span class=\"swatch\" style=\"background:${b.color_hex}\"></span> ${b.label}</div>
+        <div><span class="swatch" style="background:${b.color_hex}"></span> ${b.label}</div>
         <div>${b.meaning}</div>
         <div>${b.action}</div>
-      </div>
-    `).join("");
-    return `<div class=\"card\"><h3>${g.name}</h3><p>${g.long}</p>${buckets}</div>`;
+      </div>`).join("");
+    return `<div class="card"><div class="card-label">${g.name}</div><p style="color:var(--ink-2);font-size:13px;margin-bottom:14px;">${g.long}</p>${buckets}</div>`;
   }).join("");
   return `
-    <div>
-      <h1 class=\"page-title\">${t("pages.help.title")}</h1>
-      <p class=\"page-sub\">${t("pages.help.subtitle")}</p>
-      <div class=\"grid grid-2\">${cards}</div>
+    <div class="page-header">
+      <h1 class="page-title">${t("pages.help.title") || "Help"}</h1>
+      <p class="page-sub">${t("pages.help.subtitle") || ""}</p>
     </div>
+    <div class="grid grid-2">${cards}</div>
   `;
 }
 
 function renderPage() {
   switch (state.page) {
-    case "today": return todayPage();
-    case "compare": return comparePage();
-    case "ndvi": return ndviPage();
-    case "climate": return climatePage();
-    case "land": return landPage();
+    case "today":     return todayPage();
+    case "compare":   return comparePage();
+    case "ndvi":      return ndviPage();
+    case "climate":   return climatePage();
+    case "land":      return landPage();
     case "benchmark": return benchmarkPage();
-    case "reports": return reportsPage();
-    case "help": return helpPage();
-    default: return todayPage();
+    case "reports":   return reportsPage();
+    case "help":      return helpPage();
+    default:          return todayPage();
   }
 }
 
@@ -634,53 +786,65 @@ function render() {
   const page = document.getElementById("page");
   page.innerHTML = renderPage();
 
-  const modeYear = document.getElementById("mode-year");
+  const modeYear  = document.getElementById("mode-year");
   const modeMonth = document.getElementById("mode-month");
-  if (modeYear) modeYear.onclick = () => { state.compareMode = "year"; render(); };
+  if (modeYear)  modeYear.onclick  = () => { state.compareMode = "year";  render(); };
   if (modeMonth) modeMonth.onclick = () => { state.compareMode = "month"; render(); };
 
   const monthPicker = document.getElementById("month-picker");
   if (monthPicker) monthPicker.onchange = (e) => { state.compareMonth = e.target.value; render(); };
+  const yearPicker  = document.getElementById("year-picker");
+  if (yearPicker)  yearPicker.onchange  = (e) => { state.compareYear  = e.target.value; render(); };
 
-  const yearPicker = document.getElementById("year-picker");
-  if (yearPicker) yearPicker.onchange = (e) => { state.compareYear = e.target.value; render(); };
-
-  if (state.page === "ndvi") {
-    renderNdviCharts();
-  }
-  if (state.page === "climate") {
-    renderClimateChart();
-  }
-  if (state.page === "land") {
-    renderLandMap();
-  }
-  if (state.page === "benchmark") {
-    renderBenchmarkChart();
-  }
+  if (state.page === "ndvi")      renderNdviCharts();
+  if (state.page === "climate")   renderClimateChart();
+  if (state.page === "land")      renderLandMap();
+  if (state.page === "benchmark") renderBenchmarkChart();
 }
 
+/* ── Chart renderers ──────────────────────────────────────────────── */
+const CHART_DEFAULTS = {
+  responsive: true,
+  plugins: { legend: { position: "bottom", labels: { font: { size: 11 }, usePointStyle: true } } },
+  scales: { x: { ticks: { font: { size: 10 } } }, y: { ticks: { font: { size: 10 } } } }
+};
+
 function renderNdviCharts() {
-  const ctx = document.getElementById("ndvi-chart");
+  const ctx  = document.getElementById("ndvi-chart");
   if (!ctx) return;
   const farm = DATA.ndvi_analytics?.farm_series || { month: [], ndvi: [] };
   const datasets = [
-    { label: "Farm", data: farm.ndvi, borderColor: "#0b61d6", backgroundColor: "rgba(11,97,214,0.2)", tension: 0.3 }
+    { label: "Farm", data: farm.ndvi, borderColor: "#1d4ed8", backgroundColor: "rgba(29,78,216,0.12)", tension: 0.35, borderWidth: 2, pointRadius: 3 }
   ];
   const blocks = DATA.ndvi_analytics?.block_series || {};
-  Object.values(blocks).forEach((b) => {
+  Object.values(blocks).forEach((b, i) => {
+    const hue = (i * 60 + 160) % 360;
     datasets.push({
       label: b.label || b.crop_type || "Block",
       data: b.ndvi,
-      borderColor: "rgba(15, 23, 42, 0.3)",
-      backgroundColor: "rgba(15, 23, 42, 0.08)",
-      tension: 0.3,
+      borderColor: `hsl(${hue},50%,50%)`,
+      backgroundColor: `hsla(${hue},50%,50%,0.1)`,
+      tension: 0.35, borderWidth: 1.5, pointRadius: 2,
     });
   });
-  new Chart(ctx, {
-    type: "line",
-    data: { labels: farm.month, datasets },
-    options: { responsive: true, plugins: { legend: { position: "bottom" } } }
-  });
+
+  // T-000028: seasonal baseline dashed line
+  const baseline = DATA.ndvi_analytics?.seasonal_baseline?.farm || {};
+  const baselineMeans = farm.month.map(m => baseline[m.slice(5, 7)]?.mean ?? null);
+  if (baselineMeans.some(v => v !== null)) {
+    datasets.push({
+      label: "5yr seasonal avg",
+      data: baselineMeans,
+      borderColor: "rgba(15,23,42,0.30)",
+      borderDash: [5, 3],
+      borderWidth: 1.5,
+      pointRadius: 0,
+      fill: false,
+      tension: 0.3,
+    });
+  }
+
+  new Chart(ctx, { type: "line", data: { labels: farm.month, datasets }, options: CHART_DEFAULTS });
 
   const dist = document.getElementById("dist-chart");
   if (dist && DATA.ndvi_analytics?.distribution) {
@@ -688,8 +852,8 @@ function renderNdviCharts() {
     if (first) {
       new Chart(dist, {
         type: "bar",
-        data: { labels: first.bins || [], datasets: [{ label: "NDVI", data: first.counts || [], backgroundColor: "#0e3a7a" }] },
-        options: { responsive: true, plugins: { legend: { display: false } } }
+        data: { labels: first.bins || [], datasets: [{ label: "NDVI", data: first.counts || [], backgroundColor: "rgba(29,78,216,0.6)", borderColor: "#1d4ed8", borderWidth: 1 }] },
+        options: { ...CHART_DEFAULTS, plugins: { legend: { display: false } } }
       });
     }
   }
@@ -699,42 +863,47 @@ function renderNdviCharts() {
     const months = DATA.months || [];
     const byYear = {};
     months.forEach(m => {
-      const y = m.month.slice(0,4);
-      const mo = m.month.slice(5,7);
+      const y = m.month.slice(0,4), mo = m.month.slice(5,7);
       byYear[y] = byYear[y] || {};
       byYear[y][mo] = m.farm_ndvi;
     });
-    const years = Object.keys(byYear).sort();
+    const years  = Object.keys(byYear).sort();
     const moList = ["01","02","03","04","05","06","07","08","09","10","11","12"];
-    let html = "";
+    let html = `<div style="display:grid;grid-template-columns:36px repeat(12,1fr);gap:2px;margin-bottom:6px;">
+      <div></div>${moList.map(m => `<div style="font-size:9px;font-family:var(--mono);color:var(--muted);text-align:center;">${m}</div>`).join("")}
+    </div>`;
     years.forEach(y => {
-      html += `<div style=\"display:grid;grid-template-columns:40px repeat(12,1fr);gap:2px;margin-bottom:4px;\">`;
-      html += `<div class=\"badge\">${y}</div>`;
+      html += `<div style="display:grid;grid-template-columns:36px repeat(12,1fr);gap:2px;margin-bottom:2px;">`;
+      html += `<div style="font-size:10px;font-family:var(--mono);color:var(--muted);line-height:18px;">${y}</div>`;
       moList.forEach(mo => {
         const v = byYear[y][mo];
-        const color = v === undefined ? "#e2e8f0" : `rgba(11,97,214,${0.2 + Math.min(0.8, Math.max(0, v))})`;
-        html += `<div class=\"bucket\" style=\"background:${color};height:18px;border-radius:3px;\"></div>`;
+        const bg = v === undefined ? "#f1f5f9" : `rgba(29,78,216,${0.1 + Math.min(0.85, Math.max(0, v * 0.85))})`;
+        html += `<div style="background:${bg};height:18px;border-radius:2px;" title="${y}-${mo}: ${v !== undefined ? v.toFixed(3) : 'n/a'}"></div>`;
       });
       html += "</div>";
     });
-    heat.innerHTML = html || "<div>No heatmap data.</div>";
+    heat.innerHTML = html || `<p class="badge">No data</p>`;
   }
 }
 
 function renderClimateChart() {
   const ctx = document.getElementById("climate-chart");
   if (!ctx) return;
-  const monthly = DATA.climate?.monthly || {};
-  const labels = Object.keys(monthly).sort();
+  const monthly  = DATA.climate?.monthly || {};
+  const labels   = Object.keys(monthly).sort();
   const rainfall = labels.map(k => monthly[k]?.precipitation_sum || 0);
-  const temp = labels.map(k => monthly[k]?.temperature_2m_mean || 0);
+  const temp     = labels.map(k => monthly[k]?.temperature_2m_mean || 0);
   new Chart(ctx, {
     type: "line",
     data: { labels, datasets: [
-      { label: "Rainfall", data: rainfall, borderColor: "#0b61d6", yAxisID: "y" },
-      { label: "Temp", data: temp, borderColor: "#f4a259", yAxisID: "y1" },
+      { label: "Rainfall (mm)", data: rainfall, borderColor: "#1d4ed8", backgroundColor: "rgba(29,78,216,0.1)", yAxisID: "y", tension: 0.3, borderWidth: 2 },
+      { label: "Temp (°C)",     data: temp,     borderColor: "#d97706", backgroundColor: "rgba(217,119,6,0.1)",  yAxisID: "y1", tension: 0.3, borderWidth: 2 },
     ]},
-    options: { responsive: true, scales: { y: { position: "left" }, y1: { position: "right" } } }
+    options: { ...CHART_DEFAULTS, scales: {
+      x:  { ticks: { font: { size: 10 } } },
+      y:  { position: "left",  ticks: { font: { size: 10 } } },
+      y1: { position: "right", ticks: { font: { size: 10 } }, grid: { drawOnChartArea: false } }
+    }}
   });
 }
 
@@ -742,41 +911,33 @@ function renderLandMap() {
   const mapEl = document.getElementById("map");
   if (!mapEl) return;
   const map = L.map(mapEl).setView(DATA.farm_center, 17);
-  L.tileLayer(
-    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-    { maxZoom: 22, attribution: "Esri World Imagery" }
-  ).addTo(map);
-
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+    maxZoom: 22, attribution: "Esri World Imagery"
+  }).addTo(map);
   if (DATA.boundary?.features) {
-    L.geoJSON(DATA.boundary, { style: { color: "#0b61d6", weight: 2, fillOpacity: 0.05 } }).addTo(map);
+    L.geoJSON(DATA.boundary, { style: { color: "#1d4ed8", weight: 2, fillOpacity: 0.05 } }).addTo(map);
   }
   if (DATA.blocks?.features) {
     L.geoJSON(DATA.blocks, { style: { color: "#0e3a7a", weight: 1, fillOpacity: 0.12 } }).addTo(map);
   }
-  // Tree markers — hidden by default, toggled via layer control
   const treesLayer = DATA.trees_geojson?.features
     ? L.geoJSON(DATA.trees_geojson, {
         pointToLayer: (_, latlng) => L.circleMarker(latlng, {
-          radius: 4, color: "#1b9c85", fillColor: "#1b9c85",
-          fillOpacity: 0.6, weight: 1
+          radius: 4, color: "#059669", fillColor: "#059669", fillOpacity: 0.6, weight: 1
         })
       })
     : null;
-
-  // Layer control (satellite base is already added; overlays are optional)
   const overlays = {};
   if (treesLayer) overlays[`🌴 Tree peaks (${DATA.trees_geojson.features.length})`] = treesLayer;
   L.control.layers(null, overlays, { collapsed: false }).addTo(map);
-  // treesLayer intentionally NOT added to map — user enables via layer control
 
   const list = document.getElementById("trees-list");
   if (list) {
-    const blocks = DATA.trees?.blocks || DATA.trees || {};
+    const blocks  = DATA.trees?.blocks || DATA.trees || {};
     const entries = Object.entries(blocks);
-    const items = entries.map(([id, b]) => {
-      return `<div class=\"metric\"><strong>${b.label || `Block ${id}`}</strong><span>${b.count || 0} trees</span></div>`;
-    }).join("");
-    list.innerHTML = items || `<div>${t("messages.no_data")}</div>`;
+    list.innerHTML = entries.length
+      ? entries.map(([id, b]) => `<div class="metric"><strong>${b.label || `Block ${id}`}</strong><span class="val">${b.count || 0} trees</span></div>`).join("")
+      : `<p class="badge">${t("messages.no_data") || "No data"}</p>`;
   }
 }
 
@@ -784,42 +945,66 @@ function renderBenchmarkChart() {
   const ctx = document.getElementById("bench-chart");
   if (!ctx) return;
   const series = DATA.benchmark?.series || [];
+
+  if (!series.length) {
+    // T-000029 fallback: farm NDVI vs 5yr seasonal average (last 24 months)
+    const fseries = DATA.ndvi_analytics?.farm_series || { month: [], ndvi: [] };
+    const baseline = DATA.ndvi_analytics?.seasonal_baseline?.farm || {};
+    const n = Math.min(24, fseries.month.length);
+    const recentMonths = fseries.month.slice(-n);
+    const recentNDVI   = fseries.ndvi.slice(-n);
+    const avgLine      = recentMonths.map(m => baseline[m.slice(5, 7)]?.mean ?? null);
+    new Chart(ctx, {
+      type: "line",
+      data: { labels: recentMonths, datasets: [
+        { label: "Farm NDVI",       data: recentNDVI, borderColor: "#1d4ed8", backgroundColor: "rgba(29,78,216,0.1)", tension: 0.3, borderWidth: 2, pointRadius: 3 },
+        { label: "5yr seasonal avg", data: avgLine,   borderColor: "rgba(15,23,42,0.30)", borderDash: [5,3], tension: 0.3, borderWidth: 1.5, pointRadius: 0, fill: false },
+      ]},
+      options: CHART_DEFAULTS
+    });
+    return;
+  }
+
   const labels = series.map(s => s.month);
-  const farm = series.map(s => s.farm_ndvi);
-  const neigh = series.map(s => s.neighbour_mean_ndvi);
+  const farm   = series.map(s => s.farm_ndvi);
+  const neigh  = series.map(s => s.neighbour_mean_ndvi);
   new Chart(ctx, {
     type: "line",
     data: { labels, datasets: [
-      { label: "Farm", data: farm, borderColor: "#0b61d6", tension: 0.3 },
-      { label: "Neighbour", data: neigh, borderColor: "#1b9c85", tension: 0.3 },
+      { label: "Farm",      data: farm,  borderColor: "#1d4ed8", backgroundColor: "rgba(29,78,216,0.1)", tension: 0.3, borderWidth: 2 },
+      { label: "Neighbour", data: neigh, borderColor: "#059669", backgroundColor: "rgba(5,150,105,0.1)",  tension: 0.3, borderWidth: 2 },
     ]},
-    options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+    options: CHART_DEFAULTS
   });
 }
 
+/* ── Modal ─────────────────────────────────────────────────────────── */
 function openGlossary(metric) {
   const g = gloss(metric);
   if (!g) return;
   const modal = document.getElementById("modal");
-  const body = document.getElementById("modal-body");
+  const body  = document.getElementById("modal-body");
   const buckets = g.buckets.map(b => `
-    <div class=\"bucket\">
+    <div class="bucket">
       <div>${b.range}</div>
-      <div><span class=\"swatch\" style=\"background:${b.color_hex}\"></span> ${b.label}</div>
+      <div><span class="swatch" style="background:${b.color_hex}"></span> ${b.label}</div>
       <div>${b.meaning}</div>
       <div>${b.action}</div>
+    </div>`).join("");
+  body.innerHTML = `
+    <div class="modal-close-row">
+      <div><h3>${g.name}</h3><p style="color:var(--muted);font-size:13px;margin-top:2px;">${g.long}</p></div>
+      <button id="modal-close" class="ghost" style="flex-shrink:0;margin-left:16px;">Close</button>
     </div>
-  `).join("");
-  body.innerHTML = `<h3>${g.name}</h3><p>${g.long}</p>${buckets}`;
+    <div style="border-top:1px solid var(--line);padding-top:12px;">${buckets}</div>
+  `;
   modal.classList.add("show");
 }
 
 function setupModal() {
   document.body.addEventListener("click", (e) => {
     const target = e.target.closest(".info");
-    if (target) {
-      openGlossary(target.dataset.metric);
-    }
+    if (target) openGlossary(target.dataset.metric);
     if (e.target.id === "modal" || e.target.id === "modal-close") {
       document.getElementById("modal").classList.remove("show");
     }
@@ -842,39 +1027,49 @@ def main() -> int:
     data = gather_data()
     data_json = json.dumps(data, ensure_ascii=False)
 
+    brand_svg = (
+        '<svg width="12" height="12" viewBox="0 0 12 12" fill="none">'
+        '<rect x="1" y="1" width="4" height="4" fill="white" opacity="0.9"/>'
+        '<rect x="7" y="1" width="4" height="4" fill="white" opacity="0.6"/>'
+        '<rect x="1" y="7" width="4" height="4" fill="white" opacity="0.6"/>'
+        '<rect x="7" y="7" width="4" height="4" fill="white" opacity="0.9"/>'
+        '</svg>'
+    )
+
     html = f"""<!doctype html>
-<html lang=\"{LANG_DEFAULT}\">
+<html lang="{LANG_DEFAULT}">
 <head>
-<meta charset=\"utf-8\" />
-<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\" />
-<title>Kaduveti Farm - Dashboard</title>
-<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">
-<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>
-<link href=\"https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap\" rel=\"stylesheet\">
-<link rel=\"stylesheet\" href=\"https://unpkg.com/leaflet@1.9.4/dist/leaflet.css\" crossorigin=\"\" />
-<script src=\"https://cdn.jsdelivr.net/npm/chart.js@4.4.4\"></script>
-<script src=\"https://unpkg.com/leaflet@1.9.4/dist/leaflet.js\" crossorigin=\"\"></script>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Kaduveti Farm — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <style>{CSS}</style>
 </head>
 <body>
 <header>
-  <div class=\"topbar\">
-    <div class=\"brand\">Kaduveti<span>Farm Intelligence</span></div>
-    <nav id=\"nav\"></nav>
-    <div class=\"lang\">
-      <button data-lang=\"en\">EN</button>
-      <button data-lang=\"ta\">தமிழ்</button>
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-mark">{brand_svg}</span>
+      Kaduveti
+      <span class="brand-sub">Farm Intelligence</span>
+    </div>
+    <div class="topbar-spacer"></div>
+    <div class="lang">
+      <button data-lang="en">EN</button>
+      <button data-lang="ta">தமிழ்</button>
     </div>
   </div>
+  <div class="nav-bar"><nav id="nav"></nav></div>
 </header>
-<main id=\"page\"></main>
-<div id=\"modal\" class=\"modal\">
-  <div class=\"modal-card\">
-    <div style=\"display:flex;justify-content:space-between;align-items:center;\">
-      <strong>Info</strong>
-      <button id=\"modal-close\" class=\"ghost\" style=\"border:1px solid var(--line);padding:6px 8px;border-radius:6px;cursor:pointer;\">Close</button>
-    </div>
-    <div id=\"modal-body\" style=\"margin-top:12px;\"></div>
+<main id="page"></main>
+<div id="modal" class="modal">
+  <div class="modal-card">
+    <div id="modal-body"></div>
   </div>
 </div>
 <script>const FARM_DATA = {data_json};</script>
@@ -884,7 +1079,7 @@ def main() -> int:
 
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(html, encoding="utf-8")
-    print(f"Wrote {OUT}")
+    print(f"✓ Built {OUT} ({len(html):,} chars)")
     return 0
 
 

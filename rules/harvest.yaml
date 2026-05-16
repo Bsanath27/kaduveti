@@ -1,0 +1,14 @@
+rules:
+  - id: harvest_ready_decline
+    priority: 65
+    severity: advice
+    scope: block
+    when:
+      crop_is: paddy
+      block.ndvi_trend: { lt: -0.08 }
+      block.ndvi: { gt: 0.45 }
+    narrative_en: "{label}: NDVI has begun to decline after a strong peak."
+    narrative_ta: "{label}: NDVI உச்சத்திற்குப் பிறகு குறைய தொடங்கியுள்ளது."
+    action_en: "Check panicle maturity; plan harvest window."
+    action_ta: "தானிய முதிர்ச்சி பார்க்கவும்; அறுவடை நேரம் திட்டமிடவும்."
+    evidence: ["block.ndvi_trend", "block.ndvi"]

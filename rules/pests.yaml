@@ -1,0 +1,28 @@
+rules:
+  - id: paddy_blast_risk
+    priority: 80
+    severity: warn
+    scope: block
+    when:
+      crop_is: paddy
+      forecast.max_humidity_pct: { gt: 85 }
+      forecast.min_temp_c: { between: [22, 28] }
+    narrative_en: "{label}: paddy blast risk — humid and mild night temperatures."
+    narrative_ta: "{label}: நெல் blast நோய் ஆபத்து — அதிக ஈரப்பதம் மற்றும் மிதமான இரவு வெப்பநிலை."
+    action_en: "Inspect paddy leaves; spray tricyclazole if lesions appear."
+    action_ta: "நெல் இலைகளை பார்க்கவும்; இருந்தால் tricyclazole தெளிக்கவும்."
+    evidence: ["forecast.max_humidity_pct", "forecast.min_temp_c"]
+
+  - id: mango_anthracnose_risk
+    priority: 70
+    severity: advice
+    scope: block
+    when:
+      crop_is: mango
+      forecast.max_humidity_pct: { gt: 80 }
+      forecast.rainfall_14d_mm: { gt: 30 }
+    narrative_en: "{label}: anthracnose risk on mango — humid wet fortnight."
+    narrative_ta: "{label}: மா மரங்களில் anthracnose ஆபத்து — ஈரப்பதம் + மழை."
+    action_en: "Apply copper-oxychloride spray on mango canopy."
+    action_ta: "மா மரங்களில் copper-oxychloride தெளிக்கவும்."
+    evidence: ["forecast.max_humidity_pct", "forecast.rainfall_14d_mm"]

@@ -1,0 +1,12 @@
+{
+  "minMcX": 0,
+  "maxMcX": 423,
+  "minMcZ": 0,
+  "maxMcZ": 517,
+  "minGeoLat": 11.312084,
+  "maxGeoLat": 11.316734,
+  "minGeoLon": 79.785676,
+  "maxGeoLon": 79.78956,
+  "format": "bedrock-mcworld",
+  "chunk_count": 891
+}

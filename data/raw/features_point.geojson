@@ -1,0 +1,17 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [79.787184, 11.315678]
+      },
+      "properties": {
+        "feat_type": "farmhouse",
+        "name": "Farmhouse",
+        "notes": ""
+      }
+    }
+  ]
+}

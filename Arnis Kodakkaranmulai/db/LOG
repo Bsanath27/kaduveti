@@ -1,0 +1,5 @@
+Recovered manifest with next_file=3 manifest_num=2 log_num=0 prev_log_num=0 last_seq=0
+reusing manifest "/Users/sanathbs/Desktop/Arnis Kodakkaranmulai/db/MANIFEST-000001"
+Start write of L0 table 000005
+L0 table 000005 has 573114 bytes
+Deleting file type=Log num=3

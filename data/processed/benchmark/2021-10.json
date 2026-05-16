@@ -1,0 +1,10 @@
+{
+  "month": "2021-10",
+  "status": "ok",
+  "farm_ndvi": 0.4849,
+  "neighbour_mean_ndvi": 0.4353,
+  "neighbour_median": 0.3965,
+  "neighbour_pixel_count": 78524,
+  "delta": 0.0496,
+  "percentile": 63.8
+}

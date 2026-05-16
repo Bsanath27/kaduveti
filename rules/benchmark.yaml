@@ -1,0 +1,24 @@
+rules:
+  - id: benchmark_low
+    priority: 70
+    severity: warn
+    scope: farm
+    when:
+      benchmark.latest_percentile: { lt: 25 }
+    narrative_en: "Farm NDVI is below nearby fields this month (bottom quartile)."
+    narrative_ta: "இந்த மாதம் அருகிலுள்ள வயல்களைவிட உங்கள் பண்ணை NDVI குறைவாக உள்ளது."
+    action_en: "Inspect water distribution and crop stress in low blocks."
+    action_ta: "குறைந்த பகுதிகளில் நீர் விநியோகம் மற்றும் அழுத்தத்தை சரிபார்க்கவும்."
+    evidence: ["benchmark.latest_percentile"]
+
+  - id: benchmark_high
+    priority: 40
+    severity: info
+    scope: farm
+    when:
+      benchmark.latest_percentile: { gt: 75 }
+    narrative_en: "Farm NDVI is above nearby fields this month."
+    narrative_ta: "இந்த மாதம் அருகிலுள்ள வயல்களைவிட உங்கள் பண்ணை NDVI உயர்ந்துள்ளது."
+    action_en: "Maintain current practices."
+    action_ta: "நடப்பு நடைமுறைகளை தொடரவும்."
+    evidence: ["benchmark.latest_percentile"]

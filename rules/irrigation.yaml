@@ -1,0 +1,39 @@
+rules:
+  - id: paddy_irrigation_deficit
+    priority: 90
+    severity: warn
+    scope: block
+    when:
+      crop_is: paddy
+      forecast.water_deficit_mm_14d: { gt: 30 }
+    narrative_en: "Paddy field {label}: ~{deficit}mm rain shortfall in the next 14 days."
+    narrative_ta: "{label} நெல் வயலில்: அடுத்த 14 நாட்களில் சுமார் {deficit}மிமீ மழைப் பற்றாக்குறை."
+    action_en: "Irrigate {label}: top up {deficit}mm over the next 2 weeks"
+    action_ta: "{label}-க்கு நீர்: 2 வாரங்களில் {deficit}மிமீ தேவை"
+    evidence: ["forecast.rainfall_14d_mm", "forecast.et0_14d_mm"]
+
+  - id: mango_water_stress
+    priority: 70
+    severity: advice
+    scope: block
+    when:
+      crop_is: mango
+      forecast.et0_14d_mm: { gt: 75 }
+      forecast.rainfall_14d_mm: { lt: 20 }
+    narrative_en: "Mango orchard {label}: hot dry fortnight forecast ({et0}mm ET0, {rain}mm rain)."
+    narrative_ta: "{label} மா தோட்டம்: வெப்பமான வறண்ட பருவம் ({et0}மிமீ ET0, {rain}மிமீ மழை)."
+    action_en: "Deep-water mango basins twice over the next 14 days."
+    action_ta: "மா மரங்களின் பாத்திகளை 14 நாட்களில் 2 முறை ஆழமாக நீர் பாய்ச்சவும்."
+    evidence: ["forecast.et0_14d_mm", "forecast.rainfall_14d_mm"]
+
+  - id: skip_irrigation_wet
+    priority: 30
+    severity: info
+    scope: farm
+    when:
+      forecast.rainfall_14d_mm: { gt: 80 }
+    narrative_en: "Wet fortnight expected ({rain}mm rain). No supplementary irrigation needed."
+    narrative_ta: "ஈரமான பருவம் எதிர்பார்க்கப்படுகிறது ({rain}மிமீ மழை). கூடுதல் நீர்ப்பாசனம் தேவையில்லை."
+    action_en: "Skip irrigation; ensure paddy bunds and mango drains are clear."
+    action_ta: "நீர்ப்பாசனம் வேண்டாம்; வடிகால் சரிபார்க்கவும்."
+    evidence: ["forecast.rainfall_14d_mm"]

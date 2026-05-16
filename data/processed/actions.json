@@ -1,0 +1,67 @@
+{
+  "generated": "2026-05-06",
+  "top_3": [
+    {
+      "id": "paddy_blast_risk",
+      "priority": 80,
+      "severity": "warn",
+      "scope": "2",
+      "narrative_en": "Paddy Field: paddy blast risk — humid and mild night temperatures.",
+      "narrative_ta": "Paddy Field: நெல் blast நோய் ஆபத்து — அதிக ஈரப்பதம் மற்றும் மிதமான இரவு வெப்பநிலை.",
+      "action_en": "Inspect paddy leaves; spray tricyclazole if lesions appear.",
+      "action_ta": "நெல் இலைகளை பார்க்கவும்; இருந்தால் tricyclazole தெளிக்கவும்.",
+      "evidence": [
+        "forecast.max_humidity_pct",
+        "forecast.min_temp_c"
+      ]
+    },
+    {
+      "id": "skip_irrigation_wet",
+      "priority": 30,
+      "severity": "info",
+      "scope": "farm",
+      "narrative_en": "Wet fortnight expected (134.5mm rain). No supplementary irrigation needed.",
+      "narrative_ta": "ஈரமான பருவம் எதிர்பார்க்கப்படுகிறது (134.5மிமீ மழை). கூடுதல் நீர்ப்பாசனம் தேவையில்லை.",
+      "action_en": "Skip irrigation; ensure paddy bunds and mango drains are clear.",
+      "action_ta": "நீர்ப்பாசனம் வேண்டாம்; வடிகால் சரிபார்க்கவும்.",
+      "evidence": [
+        "forecast.rainfall_14d_mm"
+      ]
+    }
+  ],
+  "all_fired": [
+    {
+      "id": "paddy_blast_risk",
+      "priority": 80,
+      "severity": "warn",
+      "scope": "2",
+      "narrative_en": "Paddy Field: paddy blast risk — humid and mild night temperatures.",
+      "narrative_ta": "Paddy Field: நெல் blast நோய் ஆபத்து — அதிக ஈரப்பதம் மற்றும் மிதமான இரவு வெப்பநிலை.",
+      "action_en": "Inspect paddy leaves; spray tricyclazole if lesions appear.",
+      "action_ta": "நெல் இலைகளை பார்க்கவும்; இருந்தால் tricyclazole தெளிக்கவும்.",
+      "evidence": [
+        "forecast.max_humidity_pct",
+        "forecast.min_temp_c"
+      ]
+    },
+    {
+      "id": "skip_irrigation_wet",
+      "priority": 30,
+      "severity": "info",
+      "scope": "farm",
+      "narrative_en": "Wet fortnight expected (134.5mm rain). No supplementary irrigation needed.",
+      "narrative_ta": "ஈரமான பருவம் எதிர்பார்க்கப்படுகிறது (134.5மிமீ மழை). கூடுதல் நீர்ப்பாசனம் தேவையில்லை.",
+      "action_en": "Skip irrigation; ensure paddy bunds and mango drains are clear.",
+      "action_ta": "நீர்ப்பாசனம் வேண்டாம்; வடிகால் சரிபார்க்கவும்.",
+      "evidence": [
+        "forecast.rainfall_14d_mm"
+      ]
+    }
+  ],
+  "narratives_by_block": {
+    "2": {
+      "en": "Paddy Field: paddy blast risk — humid and mild night temperatures.",
+      "ta": "Paddy Field: நெல் blast நோய் ஆபத்து — அதிக ஈரப்பதம் மற்றும் மிதமான இரவு வெப்பநிலை."
+    }
+  }
+}

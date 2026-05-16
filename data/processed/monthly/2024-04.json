@@ -1,0 +1,49 @@
+{
+  "month": "2024-04",
+  "scene_date": "2024-04-19",
+  "scene_id": "S2B_44PLT_20240419_0_L2A",
+  "cloud_cover": 18.35,
+  "status": "ok",
+  "farm_ndvi": 0.4233,
+  "farm_ndwi": -0.4663,
+  "ndvi_range": [
+    -0.071,
+    0.841
+  ],
+  "block_stats": [
+    {
+      "block": 0,
+      "label": "Homestead / House",
+      "crop_type": "homestead",
+      "mean": 0.5988,
+      "median": 0.6103,
+      "std": 0.1228,
+      "min": 0.1854,
+      "max": 0.8227,
+      "pixel_count": 451
+    },
+    {
+      "block": 1,
+      "label": "Temple Grounds",
+      "crop_type": "temple",
+      "mean": 0.6014,
+      "median": 0.6447,
+      "std": 0.115,
+      "min": 0.1712,
+      "max": 0.7683,
+      "pixel_count": 478
+    },
+    {
+      "block": 2,
+      "label": "Paddy Field",
+      "crop_type": "paddy_field",
+      "mean": 0.2512,
+      "median": 0.2081,
+      "std": 0.107,
+      "min": 0.1349,
+      "max": 0.5879,
+      "pixel_count": 146
+    }
+  ],
+  "has_thumbnail": true
+}

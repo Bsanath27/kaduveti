@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8" />
+  <title>Farm Health Card</title>
+  <style>{{ css }}</style>
+</head>
+<body>
+  <div class="header">
+    <div class="title">Kaduveti Farm Health</div>
+    <div class="meta">
+      <div>{{ location }}</div>
+      <div>{{ generated }}</div>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-card">
+      <h1>{{ headline }}</h1>
+      <div class="subtitle">{{ subhead }}</div>
+      <div class="score">
+        <div class="value">{{ health_score }}</div>
+        <div class="unit">/100</div>
+      </div>
+      <div class="small">Latest month: {{ latest_month }}</div>
+      {% if banner %}
+        <div class="banner">{{ banner }}</div>
+      {% endif %}
+    </div>
+    {% if thumbnail %}
+      <img class="thumb" src="{{ thumbnail }}" alt="thumbnail" />
+    {% else %}
+      <div class="hero-card">No satellite thumbnail available.</div>
+    {% endif %}
+  </div>
+
+  <div class="grid">
+    <div class="section">
+      <h3>Blocks</h3>
+      {% for block in blocks %}
+      <div class="block-row">
+        <div>
+          <span class="dot" style="background: {{ block.color }}"></span>
+          <strong>{{ block.label }}</strong>
+          <div class="tag">{{ block.crop_type }}</div>
+        </div>
+        <div>{{ block.ndvi }}</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="section actions">
+      <h3>Top Actions</h3>
+      <ol>
+        {% for action in actions %}
+          <li>{{ action }}</li>
+        {% endfor %}
+      </ol>
+      <div class="small">ET0: {{ et0_14d }} mm | Rain: {{ rain_14d }} mm</div>
+    </div>
+  </div>
+
+  <div class="section" style="margin-top: 14px;">
+    <h3>Weather (next 4 days)</h3>
+    <div class="weather">
+      {% for w in weather %}
+      <div class="day">
+        <div>{{ w.date }}</div>
+        <div><strong>{{ w.temp }}°C</strong></div>
+        <div>{{ w.rain }} mm</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="narrative">
+    <div>{{ narrative }}</div>
+  </div>
+
+  {% if narrative_alt %}
+  <div class="narrative" style="border-left-color:#475569;">
+    <div>{{ narrative_alt }}</div>
+  </div>
+  {% endif %}
+
+  {% if observations %}
+  <div class="section" style="margin-top: 12px;">
+    <h3>Key observations</h3>
+    <ul>
+      {% for obs in observations %}
+        <li>{{ obs }}</li>
+      {% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+</body>
+</html>

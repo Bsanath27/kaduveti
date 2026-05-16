@@ -1,0 +1,12 @@
+rules:
+  - id: ndvi_anomaly_low
+    priority: 80
+    severity: warn
+    scope: farm
+    when:
+      anomalies.latest_kind: { eq: low }
+    narrative_en: "Latest NDVI is significantly lower than normal."
+    narrative_ta: "சமீபத்திய NDVI சாதாரணத்தைவிட குறைந்துள்ளது."
+    action_en: "Review irrigation and pest risk this week."
+    action_ta: "இந்த வாரம் நீர்ப்பாசனம் மற்றும் பூச்சி அபாயத்தை பார்க்கவும்."
+    evidence: ["anomalies.latest_kind"]

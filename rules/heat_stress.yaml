@@ -1,0 +1,12 @@
+rules:
+  - id: heatwave_warning
+    priority: 90
+    severity: warn
+    scope: farm
+    when:
+      forecast.max_temp_c: { gt: 38 }
+    narrative_en: "Heatwave forecast — peak {max_temp} degC."
+    narrative_ta: "வெப்ப அலை: உச்சம் {max_temp} degC."
+    action_en: "Mulch mango basins; increase paddy water depth."
+    action_ta: "மா பாத்திகளில் மல்சிங் செய்யவும்; நெல் வயல் நீர்மட்டத்தை உயர்த்தவும்."
+    evidence: ["forecast.max_temp_c"]
