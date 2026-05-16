@@ -64,7 +64,14 @@ Plans:
   3. Opening the dashboard on a mobile viewport (≤ 375 px wide) in a sunlight-readable single-column layout shows the map and chart without horizontal scrolling, and Lighthouse Slow-4G + 4× CPU emulation reports ≤ 2 MB initial JS+CSS transfer
   4. With all network requests blocked, Tamil text renders in Noto Sans Tamil (no `▯` tofu glyphs) and Latin text renders in IBM Plex Sans using the self-hosted WOFF2 files in `assets/fonts/`
   5. `assets/css/tokens.css` is the only file declaring color, spacing, and type-scale values; `templates/health_card.css` imports it and contains no duplicate token declarations
-**Plans**: TBD
+**Plans:** 3 plans
+Plans:
+**Wave 1**
+- [ ] 02-01-PLAN.md — Tokens + fonts + components.css + print.css; refactor health_card.css to import tokens.css (UI-02, UI-05)
+- [ ] 02-02-PLAN.md — i18n key extensions for Phase 2 surfaces + glossary.yaml authoring (UI-03, UI-06)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 02-03-PLAN.md — Unified shell scripts/15_build_dashboard_v3.py: hash routing, language toggle, action cards, diff banner, rule dictionary, glossary, mobile responsive (UI-01, UI-03, UI-04, UI-07, UI-08)
 **Research flag**: YES — Tamil agronomy glossary content requires Tamil-fluent agronomist review; real-device WOFF2 testing protocol
 **UI hint**: yes
 
