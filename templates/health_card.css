@@ -1,0 +1,132 @@
+@import url("../assets/css/tokens.css");
+
+@page { size: A4 portrait; margin: 12mm; }
+* { box-sizing: border-box; }
+body {
+  font-family: var(--sans);
+  color: var(--ink);
+}
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 2px solid var(--accent);
+  padding-bottom: 8px;
+}
+.header .title {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+.header .meta {
+  font-size: 11px;
+  color: var(--muted);
+  text-align: right;
+}
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 180px;
+  gap: 16px;
+  margin-top: 12px;
+}
+.hero-card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+  background: var(--bg);
+}
+.hero-card h1 {
+  margin: 0 0 6px;
+  font-size: 20px;
+}
+.hero-card .subtitle {
+  font-size: 12px;
+  color: var(--muted);
+}
+.score {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-top: 8px;
+}
+.score .value { font-size: 40px; font-weight: 700; }
+.score .unit { font-size: 12px; color: var(--muted); }
+.thumb {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--ink);
+}
+.grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 14px;
+}
+.section {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.section h3 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+.block-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px dashed var(--line);
+}
+.block-row:last-child { border-bottom: none; }
+.tag {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 6px;
+}
+.actions ol { margin: 0; padding-left: 16px; }
+.actions li { margin-bottom: 6px; font-size: 12px; }
+.weather {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  font-size: 11px;
+}
+.weather .day {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px;
+  text-align: center;
+}
+.narrative {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-left: 4px solid var(--accent);
+  background: var(--bg);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.small {
+  font-size: 10px;
+  color: var(--muted);
+}
+.banner {
+  background: var(--warn-dim);
+  border: 1px solid var(--warn);
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  margin-top: 8px;
+}

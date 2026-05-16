@@ -1,0 +1,22 @@
+/*
+ * print.css — overrides only.
+ * Color, spacing, and type-scale live in tokens.css.
+ * This file declares page-size, page-break, and screen-only/print-only utility classes.
+ */
+
+@page {
+  size: A4;
+  margin: 12mm;
+}
+
+@media print {
+  .no-print, nav#nav, .lang, .diff-banner { display: none !important; }
+  .card { box-shadow: none; border: 1px solid var(--line); page-break-inside: avoid; }
+  .page { display: block !important; page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  a { color: var(--ink); text-decoration: none; }
+}
+
+@media screen {
+  .print-only { display: none !important; }
+}
