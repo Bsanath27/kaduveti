@@ -87,6 +87,23 @@ def gather_data() -> dict:
 CSS = """
 /* ── Tokens ─────────────────────────────────────────────────────────── */
 :root {
+  /* Colors — semantic palette */
+  --primary:    #1d4ed8;
+  --primary-dk: #1e40af;
+  --success:    #059669;
+  --success-dk: #047857;
+  --warning:    #d97706;
+  --warning-dk: #b45309;
+  --danger:     #dc2626;
+  --danger-dk:  #b91c1c;
+  --neutral-bg: #f8fafc;
+  --neutral-bg-dark: #1f2937;
+  --neutral-text: #0f172a;
+  --neutral-text-dark: #f0f0f0;
+  --neutral-muted: #64748b;
+  --neutral-border: #e2e8f0;
+
+  /* Legacy aliases (for compatibility) */
   --ink:        #0f172a;
   --ink-2:      #334155;
   --muted:      #64748b;
@@ -103,10 +120,46 @@ CSS = """
   --warn-dim:   rgba(217,119,6,0.09);
   --danger:     #dc2626;
   --danger-dim: rgba(220,38,38,0.09);
+
+  /* Typography scale (6-tier) */
+  --font-display: 56px;
+  --font-heading-xl: 28px;
+  --font-heading: 20px;
+  --font-subheading: 16px;
+  --font-body: 14px;
+  --font-caption: 12px;
+
+  /* Line heights */
+  --lh-display: 1.2;
+  --lh-heading: 1.3;
+  --lh-body: 1.6;
+  --lh-caption: 1.4;
+
+  /* Letter spacing */
+  --ls-tight: -0.02em;
+  --ls-normal: 0px;
+  --ls-wide: 0.05em;
+
+  /* Spacing scale (4px baseline grid) */
+  --space-xs:  4px;
+  --space-sm:  8px;
+  --space-md:  12px;
+  --space-lg:  16px;
+  --space-xl:  20px;
+  --space-2xl: 24px;
+  --space-3xl: 32px;
+  --space-4xl: 40px;
+  --space-5xl: 48px;
+
+  /* Font families */
   --mono:  "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
   --sans:  "IBM Plex Sans", "Noto Sans Tamil", system-ui, sans-serif;
-  --shadow-sm: 0 1px 3px rgba(15,23,42,0.07), 0 1px 2px rgba(15,23,42,0.04);
-  --shadow-md: 0 4px 16px rgba(15,23,42,0.09);
+  --sans-tamil: "Noto Sans Tamil", "IBM Plex Sans", system-ui, sans-serif;
+
+  /* Shadows */
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.08);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.12);
+  --shadow-lg: 0 10px 24px rgba(15, 23, 42, 0.06);
 }
 
 /* ── Reset ───────────────────────────────────────────────────────────── */
@@ -424,6 +477,13 @@ select {
   font-size: 12px;
   position: relative;
 }
+.camera-preview img,
+.camera-preview iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: cover;
+}
 .camera-preview::before {
   content: "";
   width: 54px;
@@ -507,6 +567,7 @@ select {
 }
 .status-dot.saved { background: var(--ok); }
 .status-dot.pending { background: var(--warn); }
+.status-dot.live { background: var(--accent); }
 .warning-row {
   border: 1px solid rgba(217,119,6,0.22);
   background: var(--warn-dim);
@@ -533,7 +594,15 @@ select {
 
 JS = """
 const DATA = FARM_DATA;
+const CCTV_STORAGE_KEY = "kaduveti_cctv_setup_v1";
+const CCTV_DEFAULTS = [
+  { id: "front_gate", label: "Front Gate", location: "Front gate" },
+  { id: "house_entrance", label: "House Entrance", location: "Main door" },
+  { id: "back_side", label: "Back Side", location: "Back side" },
+  { id: "hall_monitor", label: "Hall / Monitor", location: "Hall monitor" },
+];
 const navItems = [
+  { id: "cctv",      key: "cctv"      },
   { id: "today",     key: "today"     },
   { id: "compare",   key: "compare"   },
   { id: "ndvi",      key: "ndvi"      },
@@ -546,7 +615,7 @@ const navItems = [
 
 const state = {
   lang: localStorage.getItem("lang") || DATA.lang_default || "en",
-  page: "today",
+  page: "cctv",
   compareMode: "year",
   compareMonth: "01",
   compareYear: null,
@@ -580,9 +649,82 @@ function infoButton(metric) {
   return `<span class="info" data-metric="${metric}">ⓘ</span>`;
 }
 
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[ch]);
+}
+
 function formatNum(val, digits = 2) {
   if (val === null || val === undefined || Number.isNaN(val)) return "—";
   return Number(val).toFixed(digits);
+}
+
+function cctvText(key, fallback) {
+  return t(`cctv.${key}`) || fallback;
+}
+
+function emptyCctvCamera(seed) {
+  return {
+    id: seed.id,
+    label: seed.label,
+    location: seed.location,
+    brandModel: "",
+    cameraIp: "",
+    nvrChannel: "",
+    rtspAvailable: "unknown",
+    onvifAvailable: "unknown",
+    substreamAvailable: "unknown",
+    notes: "",
+  };
+}
+
+function loadCctvSetup() {
+  let saved = [];
+  try {
+    saved = JSON.parse(localStorage.getItem(CCTV_STORAGE_KEY) || "[]");
+  } catch (_) {
+    saved = [];
+  }
+  return CCTV_DEFAULTS.map((seed) => ({
+    ...emptyCctvCamera(seed),
+    ...(saved.find((item) => item.id === seed.id) || {}),
+  }));
+}
+
+function saveCctvSetup(cameras) {
+  localStorage.setItem(CCTV_STORAGE_KEY, JSON.stringify(cameras));
+}
+
+function saveCctvField(id, field, value) {
+  const cameras = loadCctvSetup();
+  const camera = cameras.find((item) => item.id === id);
+  if (!camera) return;
+  camera[field] = value;
+  saveCctvSetup(cameras);
+}
+
+function isCctvConfigured(camera) {
+  return Boolean(camera.label && camera.location && camera.brandModel && camera.cameraIp && camera.nvrChannel);
+}
+
+function isCctvReady(camera) {
+  return isCctvConfigured(camera) && camera.rtspAvailable === "yes" && camera.substreamAvailable === "yes";
+}
+
+function cctvSelect(id, field, value) {
+  const opts = [
+    ["unknown", cctvText("unknown", "Unknown")],
+    ["yes", cctvText("yes", "Yes")],
+    ["no", cctvText("no", "No")],
+  ];
+  return `<select data-cctv-id="${id}" data-cctv-field="${field}">
+    ${opts.map(([val, label]) => `<option value="${val}" ${value === val ? "selected" : ""}>${label}</option>`).join("")}
+  </select>`;
 }
 
 function latestMonth() {
@@ -595,6 +737,105 @@ function healthPill(score) {
   const cls  = n >= 70 ? "ok"   : n >= 45 ? "warn"   : "danger";
   const text = n >= 70 ? "Good" : n >= 45 ? "Fair"   : "Poor";
   return `<span class="pill pill-${cls}">${text}</span>`;
+}
+
+function cctvStatCard(label, value, status) {
+  const cls = status === "ok" ? "ok" : status === "warn" ? "warn" : "danger";
+  return `<div class="card kpi">
+    <div class="label">${label}</div>
+    <div class="value">${value}</div>
+    <div class="unit"><span class="pill pill-${cls}">${status}</span></div>
+  </div>`;
+}
+
+function cctvPage() {
+  const cameras = loadCctvSetup();
+  const planned = cameras.length;
+  const configured = cameras.filter(isCctvConfigured).length;
+  const ready = cameras.filter(isCctvReady).length;
+  const pending = Math.max(0, planned - configured);
+  const checklist = [
+    "check_rtsp",
+    "check_nvr",
+    "check_static_ip",
+    "check_substream",
+    "check_viewer",
+    "check_power",
+    "check_remote",
+  ];
+
+  const cameraTiles = cameras.map((camera) => {
+    const configuredNow = isCctvConfigured(camera);
+    const readyNow = isCctvReady(camera);
+    const statusText = readyNow
+      ? cctvText("waiting_backend", "Waiting for backend")
+      : configuredNow
+        ? cctvText("details_saved", "Details saved")
+        : cctvText("not_configured", "Not configured");
+    const dotClass = readyNow || configuredNow ? "saved" : "pending";
+    const safeId = escapeHtml(camera.id);
+    return `<section class="camera-tile">
+      <div class="camera-preview">
+        <span>${cctvText("mock_preview", "Live preview placeholder")}</span>
+      </div>
+      <div style="padding:14px 14px 0;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+          <strong>${escapeHtml(camera.label || "Camera")}</strong>
+          <span class="badge"><span class="status-dot ${dotClass}"></span>${statusText}</span>
+        </div>
+      </div>
+      <div class="camera-form">
+        <label>${cctvText("camera_label", "Camera label")}
+          <input data-cctv-id="${safeId}" data-cctv-field="label" value="${escapeHtml(camera.label)}">
+        </label>
+        <label>${cctvText("location", "Location")}
+          <input data-cctv-id="${safeId}" data-cctv-field="location" value="${escapeHtml(camera.location)}">
+        </label>
+        <label>${cctvText("brand_model", "Brand / model")}
+          <input data-cctv-id="${safeId}" data-cctv-field="brandModel" value="${escapeHtml(camera.brandModel)}">
+        </label>
+        <label>${cctvText("camera_ip", "Camera IP")}
+          <input data-cctv-id="${safeId}" data-cctv-field="cameraIp" value="${escapeHtml(camera.cameraIp)}" placeholder="192.168.1.50">
+        </label>
+        <label>${cctvText("nvr_channel", "NVR channel")}
+          <input data-cctv-id="${safeId}" data-cctv-field="nvrChannel" value="${escapeHtml(camera.nvrChannel)}" placeholder="CH1">
+        </label>
+        <label>${cctvText("rtsp_available", "RTSP available")}
+          ${cctvSelect(safeId, "rtspAvailable", camera.rtspAvailable)}
+        </label>
+        <label>${cctvText("onvif_available", "ONVIF available")}
+          ${cctvSelect(safeId, "onvifAvailable", camera.onvifAvailable)}
+        </label>
+        <label>${cctvText("substream_available", "Substream available")}
+          ${cctvSelect(safeId, "substreamAvailable", camera.substreamAvailable)}
+        </label>
+        <label class="wide">${cctvText("notes", "Notes")}
+          <textarea data-cctv-id="${safeId}" data-cctv-field="notes">${escapeHtml(camera.notes)}</textarea>
+        </label>
+      </div>
+    </section>`;
+  }).join("");
+
+  return `
+    <div class="page-header">
+      <h1 class="page-title">${t("pages.cctv.title") || "Home CCTV Setup"}</h1>
+      <p class="page-sub">${t("pages.cctv.subtitle") || "Prepare camera details for live viewing from this dashboard"}</p>
+    </div>
+    <div class="grid grid-4">
+      ${cctvStatCard(cctvText("planned", "Cameras Planned"), planned, "ok")}
+      ${cctvStatCard(cctvText("configured", "Configured"), configured, configured ? "ok" : "warn")}
+      ${cctvStatCard(cctvText("pending", "Pending Details"), pending, pending ? "warn" : "ok")}
+      ${cctvStatCard(cctvText("ready", "Ready for Live Feed"), ready, ready ? "ok" : "warn")}
+    </div>
+    <div class="warning-row mt">${cctvText("credentials_warning", "Do not store camera passwords or admin credentials here.")}</div>
+    <div class="camera-grid mt">${cameraTiles}</div>
+    <div class="card mt">
+      <div class="card-label">${cctvText("installer_checklist", "Installer Checklist")}</div>
+      <ol class="setup-checklist">
+        ${checklist.map((key) => `<li>${cctvText(key, key)}</li>`).join("")}
+      </ol>
+    </div>
+  `;
 }
 
 function todayPage() {
@@ -887,6 +1128,7 @@ function helpPage() {
 
 function renderPage() {
   switch (state.page) {
+    case "cctv":      return cctvPage();
     case "today":     return todayPage();
     case "compare":   return comparePage();
     case "ndvi":      return ndviPage();
@@ -895,8 +1137,23 @@ function renderPage() {
     case "benchmark": return benchmarkPage();
     case "reports":   return reportsPage();
     case "help":      return helpPage();
-    default:          return todayPage();
+    default:          return cctvPage();
   }
+}
+
+function setupCctvInputs() {
+  document.querySelectorAll("[data-cctv-field]").forEach((el) => {
+    const save = () => {
+      saveCctvField(el.dataset.cctvId, el.dataset.cctvField, el.value);
+      const tile = el.closest(".camera-tile");
+      const badge = tile?.querySelector(".badge");
+      if (badge) {
+        badge.innerHTML = `<span class="status-dot saved"></span>${cctvText("details_saved", "Details saved")}`;
+      }
+    };
+    el.onchange = save;
+    if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") el.oninput = save;
+  });
 }
 
 function render() {
@@ -918,6 +1175,7 @@ function render() {
   if (state.page === "climate")   renderClimateChart();
   if (state.page === "land")      renderLandMap();
   if (state.page === "benchmark") renderBenchmarkChart();
+  if (state.page === "cctv")      setupCctvInputs();
 }
 
 /* ── Chart renderers ──────────────────────────────────────────────── */
