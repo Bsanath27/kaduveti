@@ -17,7 +17,7 @@
             <meta name="viewport" content="width=device-width,
                 initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
             <style>
-                #map_ccb5ae23b2d414b46711a3ed7a80ee3d {
+                #map_bb59bcfc6346404adce22cd133ca7c4d {
                     position: relative;
                     width: 100.0%;
                     height: 100.0%;
@@ -54,7 +54,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/ljagis/leaflet-measure@2.1.7/dist/leaflet-measure.min.css"/>
     
                 <style>
-                    #float_image_b11ad233dd5fa7a86a81bfab215dce51 {
+                    #float_image_0ad3862968cad9ad81b81c6f6199263b {
                         position: absolute;
                         bottom: 50%;
                         left: 75%;
@@ -66,10 +66,10 @@
 <body>
     
     
-            <div class="folium-map" id="map_ccb5ae23b2d414b46711a3ed7a80ee3d" ></div>
+            <div class="folium-map" id="map_bb59bcfc6346404adce22cd133ca7c4d" ></div>
         
     
-            <img id="float_image_b11ad233dd5fa7a86a81bfab215dce51" alt="float_image"
+            <img id="float_image_0ad3862968cad9ad81b81c6f6199263b" alt="float_image"
                  src="data:image/svg+xml;utf8,<svg width='40' height='40' xmlns='http://www.w3.org/2000/svg'><path d='M20,5 L20,35 M15,25 L20,35 L25,25' stroke='black' fill='none' stroke-width='2'/></svg>"
                  style="z-index: 999999">
             </img>
@@ -78,8 +78,8 @@
 <script>
     
     
-            var map_ccb5ae23b2d414b46711a3ed7a80ee3d = L.map(
-                "map_ccb5ae23b2d414b46711a3ed7a80ee3d",
+            var map_bb59bcfc6346404adce22cd133ca7c4d = L.map(
+                "map_bb59bcfc6346404adce22cd133ca7c4d",
                 {
                     center: [11.31500883974163, 79.7868891322801],
                     crs: L.CRS.EPSG3857,
@@ -96,7 +96,7 @@
 
         
     
-            var tile_layer_d26071aabbd54d0349fe588ac4d99061 = L.tileLayer(
+            var tile_layer_348b23c2821f465d9c5c5c213d4b6556 = L.tileLayer(
                 "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
                 {
   "minZoom": 0,
@@ -113,10 +113,10 @@
             );
         
     
-            tile_layer_d26071aabbd54d0349fe588ac4d99061.addTo(map_ccb5ae23b2d414b46711a3ed7a80ee3d);
+            tile_layer_348b23c2821f465d9c5c5c213d4b6556.addTo(map_bb59bcfc6346404adce22cd133ca7c4d);
         
     
-            var tile_layer_791bb9a9b62006c2e3bd7227a085da7c = L.tileLayer(
+            var tile_layer_12a3980f0b7150889ba6bf3d28343040 = L.tileLayer(
                 "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
                 {
   "minZoom": 0,
@@ -133,44 +133,44 @@
             );
         
     
-            tile_layer_791bb9a9b62006c2e3bd7227a085da7c.addTo(map_ccb5ae23b2d414b46711a3ed7a80ee3d);
+            tile_layer_12a3980f0b7150889ba6bf3d28343040.addTo(map_bb59bcfc6346404adce22cd133ca7c4d);
         
     
-            var feature_group_04db58c5d53577b7361bcac3374d3890 = L.featureGroup(
+            var feature_group_a13376583a7c37bd278ef2f7e9f484ac = L.featureGroup(
                 {
 }
             );
         
     
-        function geo_json_49f6a162c4ce0e738f912b82878f8398_styler(feature) {
+        function geo_json_87a453b768c7db5dd4e446f82d18ebb4_styler(feature) {
             switch(feature.properties.name) {
                 default:
                     return {"color": "#2c3e50", "fillColor": "#95a5a6", "fillOpacity": 0.6, "opacity": 0.8, "weight": 2};
             }
         }
 
-        function geo_json_49f6a162c4ce0e738f912b82878f8398_onEachFeature(feature, layer) {
+        function geo_json_87a453b768c7db5dd4e446f82d18ebb4_onEachFeature(feature, layer) {
 
             layer.on({
             });
         };
-        var geo_json_49f6a162c4ce0e738f912b82878f8398 = L.geoJson(null, {
-                onEachFeature: geo_json_49f6a162c4ce0e738f912b82878f8398_onEachFeature,
+        var geo_json_87a453b768c7db5dd4e446f82d18ebb4 = L.geoJson(null, {
+                onEachFeature: geo_json_87a453b768c7db5dd4e446f82d18ebb4_onEachFeature,
             
-                style: geo_json_49f6a162c4ce0e738f912b82878f8398_styler,
+                style: geo_json_87a453b768c7db5dd4e446f82d18ebb4_styler,
             ...{
 }
         });
 
-        function geo_json_49f6a162c4ce0e738f912b82878f8398_add (data) {
-            geo_json_49f6a162c4ce0e738f912b82878f8398
+        function geo_json_87a453b768c7db5dd4e446f82d18ebb4_add (data) {
+            geo_json_87a453b768c7db5dd4e446f82d18ebb4
                 .addData(data);
         }
-            geo_json_49f6a162c4ce0e738f912b82878f8398_add({"features": [{"geometry": {"coordinates": [[[[79.7865904826339, 11.315091376419227], [79.78656244726983, 11.314926433725393], [79.78734042862217, 11.31485083495897], [79.78741752587331, 11.314679019506507], [79.78749462312443, 11.312761552062343], [79.78651338538276, 11.312775297394365], [79.78638722624453, 11.312411045872878], [79.78631713783443, 11.31204679388814], [79.78565129793829, 11.312060539254462], [79.78569335098436, 11.312589735356397], [79.78578829854908, 11.313256001035679], [79.78469809556064, 11.313242638290637], [79.7847331397657, 11.314321643035155], [79.7859087950844, 11.314175043234263], [79.78610687260405, 11.315139484687023], [79.7865904826339, 11.315091376419227]]], [[[79.78714418107384, 11.314912688496618], [79.78703904845864, 11.314919561111084], [79.78693391584346, 11.314919561111084], [79.78682177438726, 11.314926433725393], [79.78674467713617, 11.314926433725393], [79.78666757988502, 11.314967669407755], [79.786660571044, 11.315050140754673], [79.78673065945414, 11.31541438891942], [79.78677972134122, 11.315723655865387], [79.78687784511538, 11.316026049889565], [79.7868918627974, 11.316273462944523], [79.78691288932043, 11.316486512903868], [79.78694092468447, 11.316816396399096], [79.78703203961763, 11.317373073935384], [79.7870670838227, 11.317641103474209], [79.78707409266373, 11.317867897503362], [79.78707409266373, 11.317977858180093], [79.78751564964747, 11.317991603261719], [79.78783805633404, 11.318005348342679], [79.78809738345149, 11.317998475802282], [79.78872817914257, 11.318025965962885], [79.788973488578, 11.318019093422983], [79.7888613471218, 11.317682338765598], [79.78895246205495, 11.317613613276645], [79.78898750626001, 11.317551760322482], [79.78893844437292, 11.317036318518085], [79.78888938248583, 11.31678890612234], [79.78889639132686, 11.316623964406405], [79.78752265848848, 11.316568983813307], [79.7873544463042, 11.316026049889565], [79.78734743746318, 11.314919561111084], [79.78722828716597, 11.314919561111084], [79.78714418107384, 11.314912688496618]]]], "type": "MultiPolygon"}, "properties": {"area_acres": 26.21, "area_m2": 106056, "name": "Kaduveti Farm", "notes": "Sirkazhi, Nagappattinam, Tamil Nadu"}, "type": "Feature"}], "type": "FeatureCollection"});
+            geo_json_87a453b768c7db5dd4e446f82d18ebb4_add({"features": [{"geometry": {"coordinates": [[[[79.7865904826339, 11.315091376419227], [79.78656244726983, 11.314926433725393], [79.78734042862217, 11.31485083495897], [79.78741752587331, 11.314679019506507], [79.78749462312443, 11.312761552062343], [79.78651338538276, 11.312775297394365], [79.78638722624453, 11.312411045872878], [79.78631713783443, 11.31204679388814], [79.78565129793829, 11.312060539254462], [79.78569335098436, 11.312589735356397], [79.78578829854908, 11.313256001035679], [79.78469809556064, 11.313242638290637], [79.7847331397657, 11.314321643035155], [79.7859087950844, 11.314175043234263], [79.78610687260405, 11.315139484687023], [79.7865904826339, 11.315091376419227]]], [[[79.78714418107384, 11.314912688496618], [79.78703904845864, 11.314919561111084], [79.78693391584346, 11.314919561111084], [79.78682177438726, 11.314926433725393], [79.78674467713617, 11.314926433725393], [79.78666757988502, 11.314967669407755], [79.786660571044, 11.315050140754673], [79.78673065945414, 11.31541438891942], [79.78677972134122, 11.315723655865387], [79.78687784511538, 11.316026049889565], [79.7868918627974, 11.316273462944523], [79.78691288932043, 11.316486512903868], [79.78694092468447, 11.316816396399096], [79.78703203961763, 11.317373073935384], [79.7870670838227, 11.317641103474209], [79.78707409266373, 11.317867897503362], [79.78707409266373, 11.317977858180093], [79.78751564964747, 11.317991603261719], [79.78783805633404, 11.318005348342679], [79.78809738345149, 11.317998475802282], [79.78872817914257, 11.318025965962885], [79.788973488578, 11.318019093422983], [79.7888613471218, 11.317682338765598], [79.78895246205495, 11.317613613276645], [79.78898750626001, 11.317551760322482], [79.78893844437292, 11.317036318518085], [79.78888938248583, 11.31678890612234], [79.78889639132686, 11.316623964406405], [79.78752265848848, 11.316568983813307], [79.7873544463042, 11.316026049889565], [79.78734743746318, 11.314919561111084], [79.78722828716597, 11.314919561111084], [79.78714418107384, 11.314912688496618]]]], "type": "MultiPolygon"}, "properties": {"area_acres": 26.21, "area_m2": 106056, "name": "Kaduveti Farm", "notes": "Sirkazhi, Nagappattinam, Tamil Nadu"}, "type": "Feature"}], "type": "FeatureCollection"});
 
         
     
-            geo_json_49f6a162c4ce0e738f912b82878f8398.bindTooltip(
+            geo_json_87a453b768c7db5dd4e446f82d18ebb4.bindTooltip(
                 `<div>
                      Kaduveti Farm
                  </div>`,
@@ -180,64 +180,64 @@
             );
         
     
-        var popup_68395e7924fc1f7dc0f8ee30a599d187 = L.popup({
+        var popup_1dc8e87b50bc5140024cd305ce3dfb0c = L.popup({
   "maxWidth": 250,
 });
 
         
             
-                var html_2b79ee1e391d566663de31d568ea54a1 = $(`<div id="html_2b79ee1e391d566663de31d568ea54a1" style="width: 100.0%; height: 100.0%;">     <div style="font-family: sans-serif; width: 200px;">         <h4 style="margin: 5px 0; color: #2c3e50;">Kaduveti Farm</h4>         <hr style="margin: 8px 0;">         <table style="width: 100%; font-size: 12px;">             <tr><td><b>Crop Type:</b></td><td>Unknown</td></tr>             <tr><td><b>Area:</b></td><td>26.21 acres</td></tr>             <tr><td><b>Layer:</b></td><td>—</td></tr>         </table>     </div>     </div>`)[0];
-                popup_68395e7924fc1f7dc0f8ee30a599d187.setContent(html_2b79ee1e391d566663de31d568ea54a1);
+                var html_1f761c50dc16230a7726b49b0e86b102 = $(`<div id="html_1f761c50dc16230a7726b49b0e86b102" style="width: 100.0%; height: 100.0%;">     <div style="font-family: sans-serif; width: 200px;">         <h4 style="margin: 5px 0; color: #2c3e50;">Kaduveti Farm</h4>         <hr style="margin: 8px 0;">         <table style="width: 100%; font-size: 12px;">             <tr><td><b>Crop Type:</b></td><td>Unknown</td></tr>             <tr><td><b>Area:</b></td><td>26.21 acres</td></tr>             <tr><td><b>Layer:</b></td><td>—</td></tr>         </table>     </div>     </div>`)[0];
+                popup_1dc8e87b50bc5140024cd305ce3dfb0c.setContent(html_1f761c50dc16230a7726b49b0e86b102);
             
         
 
-        geo_json_49f6a162c4ce0e738f912b82878f8398.bindPopup(popup_68395e7924fc1f7dc0f8ee30a599d187)
+        geo_json_87a453b768c7db5dd4e446f82d18ebb4.bindPopup(popup_1dc8e87b50bc5140024cd305ce3dfb0c)
         ;
 
         
     
     
-            geo_json_49f6a162c4ce0e738f912b82878f8398.addTo(feature_group_04db58c5d53577b7361bcac3374d3890);
+            geo_json_87a453b768c7db5dd4e446f82d18ebb4.addTo(feature_group_a13376583a7c37bd278ef2f7e9f484ac);
         
     
-            feature_group_04db58c5d53577b7361bcac3374d3890.addTo(map_ccb5ae23b2d414b46711a3ed7a80ee3d);
+            feature_group_a13376583a7c37bd278ef2f7e9f484ac.addTo(map_bb59bcfc6346404adce22cd133ca7c4d);
         
     
-            var feature_group_b57c8d3b858af29705c7eb96a882806a = L.featureGroup(
+            var feature_group_a44485a9dcf436a586059760ae1e7cac = L.featureGroup(
                 {
 }
             );
         
     
-        function geo_json_806114e09107c620e8658333d852c767_styler(feature) {
+        function geo_json_bcba470497b33cbedf6cb1d5b1c40092_styler(feature) {
             switch(feature.properties.crop_type) {
                 default:
                     return {"color": "#2c3e50", "fillColor": "#9b59b6", "fillOpacity": 0.6, "opacity": 0.8, "weight": 2};
             }
         }
 
-        function geo_json_806114e09107c620e8658333d852c767_onEachFeature(feature, layer) {
+        function geo_json_bcba470497b33cbedf6cb1d5b1c40092_onEachFeature(feature, layer) {
 
             layer.on({
             });
         };
-        var geo_json_806114e09107c620e8658333d852c767 = L.geoJson(null, {
-                onEachFeature: geo_json_806114e09107c620e8658333d852c767_onEachFeature,
+        var geo_json_bcba470497b33cbedf6cb1d5b1c40092 = L.geoJson(null, {
+                onEachFeature: geo_json_bcba470497b33cbedf6cb1d5b1c40092_onEachFeature,
             
-                style: geo_json_806114e09107c620e8658333d852c767_styler,
+                style: geo_json_bcba470497b33cbedf6cb1d5b1c40092_styler,
             ...{
 }
         });
 
-        function geo_json_806114e09107c620e8658333d852c767_add (data) {
-            geo_json_806114e09107c620e8658333d852c767
+        function geo_json_bcba470497b33cbedf6cb1d5b1c40092_add (data) {
+            geo_json_bcba470497b33cbedf6cb1d5b1c40092
                 .addData(data);
         }
-            geo_json_806114e09107c620e8658333d852c767_add({"features": [{"geometry": {"coordinates": [[[79.78722828716597, 11.314919561111084], [79.78714418107384, 11.314912688496618], [79.78703904845864, 11.314919561111083], [79.78693391584346, 11.314919561111083], [79.78682177438726, 11.314926433725395], [79.78674467713617, 11.314926433725395], [79.78666757988503, 11.314967669407755], [79.786660571044, 11.315050140754675], [79.78673065945414, 11.315414388919418], [79.78677972134122, 11.315723655865387], [79.78687784511538, 11.316026049889564], [79.7868918627974, 11.31627346294452], [79.78691288932043, 11.316486512903868], [79.78694092468449, 11.316816396399098], [79.78703203961763, 11.317373073935384], [79.7870670838227, 11.317641103474209], [79.78707409266374, 11.317867897503362], [79.78707409266374, 11.317977858180093], [79.78751564964747, 11.317991603261717], [79.78783805633404, 11.31800534834268], [79.78809738345149, 11.31799847580228], [79.78872817914258, 11.318025965962883], [79.788973488578, 11.318019093422981], [79.7888613471218, 11.317682338765598], [79.78895246205495, 11.317613613276643], [79.78898750626003, 11.317551760322479], [79.78893844437292, 11.317036318518085], [79.78888938248585, 11.31678890612234], [79.78889639132686, 11.316623964406404], [79.78752265848848, 11.316568983813307], [79.7873544463042, 11.316026049889565], [79.78734743746318, 11.314919561111083], [79.78722828716597, 11.314919561111084]]], "type": "Polygon"}, "properties": {"area_acres": 10.98, "area_m2": 44416, "crop_type": "homestead", "label": "Homestead / House", "notes": "", "variety": ""}, "type": "Feature"}], "type": "FeatureCollection"});
+            geo_json_bcba470497b33cbedf6cb1d5b1c40092_add({"features": [{"geometry": {"coordinates": [[[79.78722828716597, 11.314919561111084], [79.78714418107384, 11.314912688496618], [79.78703904845864, 11.314919561111083], [79.78693391584346, 11.314919561111083], [79.78682177438726, 11.314926433725395], [79.78674467713617, 11.314926433725395], [79.78666757988503, 11.314967669407755], [79.786660571044, 11.315050140754675], [79.78673065945414, 11.315414388919418], [79.78677972134122, 11.315723655865387], [79.78687784511538, 11.316026049889564], [79.7868918627974, 11.31627346294452], [79.78691288932043, 11.316486512903868], [79.78694092468449, 11.316816396399098], [79.78703203961763, 11.317373073935384], [79.7870670838227, 11.317641103474209], [79.78707409266374, 11.317867897503362], [79.78707409266374, 11.317977858180093], [79.78751564964747, 11.317991603261717], [79.78783805633404, 11.31800534834268], [79.78809738345149, 11.31799847580228], [79.78872817914258, 11.318025965962883], [79.788973488578, 11.318019093422981], [79.7888613471218, 11.317682338765598], [79.78895246205495, 11.317613613276643], [79.78898750626003, 11.317551760322479], [79.78893844437292, 11.317036318518085], [79.78888938248585, 11.31678890612234], [79.78889639132686, 11.316623964406404], [79.78752265848848, 11.316568983813307], [79.7873544463042, 11.316026049889565], [79.78734743746318, 11.314919561111083], [79.78722828716597, 11.314919561111084]]], "type": "Polygon"}, "properties": {"area_acres": 10.98, "area_m2": 44416, "crop_type": "homestead", "label": "Homestead / House", "notes": "", "variety": ""}, "type": "Feature"}], "type": "FeatureCollection"});
 
         
     
-            geo_json_806114e09107c620e8658333d852c767.bindTooltip(
+            geo_json_bcba470497b33cbedf6cb1d5b1c40092.bindTooltip(
                 `<div>
                      Homestead / House
                  </div>`,
@@ -247,55 +247,55 @@
             );
         
     
-        var popup_87e598d9170e64081c3fe38ef5c0dc7a = L.popup({
+        var popup_2f41f2605c2341a1f7caae15400ea10f = L.popup({
   "maxWidth": 250,
 });
 
         
             
-                var html_93a3ae2c48d48a756e03aac85582b30c = $(`<div id="html_93a3ae2c48d48a756e03aac85582b30c" style="width: 100.0%; height: 100.0%;">     <div style="font-family: sans-serif; width: 200px;">         <h4 style="margin: 5px 0; color: #2c3e50;">Homestead / House</h4>         <hr style="margin: 8px 0;">         <table style="width: 100%; font-size: 12px;">             <tr><td><b>Crop Type:</b></td><td>homestead</td></tr>             <tr><td><b>Area:</b></td><td>10.98 acres</td></tr>             <tr><td><b>Layer:</b></td><td>—</td></tr>         </table>     </div>     </div>`)[0];
-                popup_87e598d9170e64081c3fe38ef5c0dc7a.setContent(html_93a3ae2c48d48a756e03aac85582b30c);
+                var html_120d79a3276673222c2a456617caf031 = $(`<div id="html_120d79a3276673222c2a456617caf031" style="width: 100.0%; height: 100.0%;">     <div style="font-family: sans-serif; width: 200px;">         <h4 style="margin: 5px 0; color: #2c3e50;">Homestead / House</h4>         <hr style="margin: 8px 0;">         <table style="width: 100%; font-size: 12px;">             <tr><td><b>Crop Type:</b></td><td>homestead</td></tr>             <tr><td><b>Area:</b></td><td>10.98 acres</td></tr>             <tr><td><b>Layer:</b></td><td>—</td></tr>         </table>     </div>     </div>`)[0];
+                popup_2f41f2605c2341a1f7caae15400ea10f.setContent(html_120d79a3276673222c2a456617caf031);
             
         
 
-        geo_json_806114e09107c620e8658333d852c767.bindPopup(popup_87e598d9170e64081c3fe38ef5c0dc7a)
+        geo_json_bcba470497b33cbedf6cb1d5b1c40092.bindPopup(popup_2f41f2605c2341a1f7caae15400ea10f)
         ;
 
         
     
     
-            geo_json_806114e09107c620e8658333d852c767.addTo(feature_group_b57c8d3b858af29705c7eb96a882806a);
+            geo_json_bcba470497b33cbedf6cb1d5b1c40092.addTo(feature_group_a44485a9dcf436a586059760ae1e7cac);
         
     
-        function geo_json_274d5c58ad333b4e9de11fe9074aa687_styler(feature) {
+        function geo_json_62e9ccf5975232f578903f40ddd0d514_styler(feature) {
             switch(feature.properties.crop_type) {
                 default:
                     return {"color": "#2c3e50", "fillColor": "#3498db", "fillOpacity": 0.6, "opacity": 0.8, "weight": 2};
             }
         }
 
-        function geo_json_274d5c58ad333b4e9de11fe9074aa687_onEachFeature(feature, layer) {
+        function geo_json_62e9ccf5975232f578903f40ddd0d514_onEachFeature(feature, layer) {
 
             layer.on({
             });
         };
-        var geo_json_274d5c58ad333b4e9de11fe9074aa687 = L.geoJson(null, {
-                onEachFeature: geo_json_274d5c58ad333b4e9de11fe9074aa687_onEachFeature,
+        var geo_json_62e9ccf5975232f578903f40ddd0d514 = L.geoJson(null, {
+                onEachFeature: geo_json_62e9ccf5975232f578903f40ddd0d514_onEachFeature,
             
-                style: geo_json_274d5c58ad333b4e9de11fe9074aa687_styler,
+                style: geo_json_62e9ccf5975232f578903f40ddd0d514_styler,
             ...{
 }
         });
 
-        function geo_json_274d5c58ad333b4e9de11fe9074aa687_add (data) {
-            geo_json_274d5c58ad333b4e9de11fe9074aa687
+        function geo_json_62e9ccf5975232f578903f40ddd0d514_add (data) {
+            geo_json_62e9ccf5975232f578903f40ddd0d514
                 .addData(data);
         }
-            geo_json_274d5c58ad333b4e9de11fe9074aa687_add({"features": [{"geometry": {"coordinates": [[[79.78656244726983, 11.314926433725391], [79.78734042862217, 11.31485083495897], [79.78741752587331, 11.314679019506508], [79.78749462312443, 11.312761552062344], [79.78651338538276, 11.312775297394364], [79.78638722624453, 11.312411045872878], [79.78631713783443, 11.31204679388814], [79.78565129793829, 11.312060539254464], [79.78569335098436, 11.312589735356395], [79.78578829854908, 11.31325600103568], [79.78578829835719, 11.313256001033327], [79.78591763389673, 11.314163572530568], [79.7858405366456, 11.313840558619438], [79.78590361621471, 11.314149827265174], [79.78590879507152, 11.314175043235867], [79.7859087950844, 11.314175043234261], [79.78610687260405, 11.315139484687025], [79.7865904826339, 11.315091376419229], [79.78656244726983, 11.314926433725391]]], "type": "Polygon"}, "properties": {"area_acres": 11.83, "area_m2": 47879, "crop_type": "temple", "label": "Temple Grounds", "notes": "", "variety": ""}, "type": "Feature"}], "type": "FeatureCollection"});
+            geo_json_62e9ccf5975232f578903f40ddd0d514_add({"features": [{"geometry": {"coordinates": [[[79.78656244726983, 11.314926433725391], [79.78734042862217, 11.31485083495897], [79.78741752587331, 11.314679019506508], [79.78749462312443, 11.312761552062344], [79.78651338538276, 11.312775297394364], [79.78638722624453, 11.312411045872878], [79.78631713783443, 11.31204679388814], [79.78565129793829, 11.312060539254464], [79.78569335098436, 11.312589735356395], [79.78578829854908, 11.31325600103568], [79.78578829835719, 11.313256001033327], [79.78591763389673, 11.314163572530568], [79.7858405366456, 11.313840558619438], [79.78590361621471, 11.314149827265174], [79.78590879507152, 11.314175043235867], [79.7859087950844, 11.314175043234261], [79.78610687260405, 11.315139484687025], [79.7865904826339, 11.315091376419229], [79.78656244726983, 11.314926433725391]]], "type": "Polygon"}, "properties": {"area_acres": 11.83, "area_m2": 47879, "crop_type": "temple", "label": "Temple Grounds", "notes": "", "variety": ""}, "type": "Feature"}], "type": "FeatureCollection"});
 
         
     
-            geo_json_274d5c58ad333b4e9de11fe9074aa687.bindTooltip(
+            geo_json_62e9ccf5975232f578903f40ddd0d514.bindTooltip(
                 `<div>
                      Temple Grounds
                  </div>`,
@@ -305,55 +305,55 @@
             );
         
     
-        var popup_00963f59764b8f6e8bbdb341542ad61b = L.popup({
+        var popup_03b2b0747422769addf5bb417c875331 = L.popup({
   "maxWidth": 250,
 });
 
         
             
-                var html_d6e355375f14683cf1d7ec9e41a5442f = $(`<div id="html_d6e355375f14683cf1d7ec9e41a5442f" style="width: 100.0%; height: 100.0%;">     <div style="font-family: sans-serif; width: 200px;">         <h4 style="margin: 5px 0; color: #2c3e50;">Temple Grounds</h4>         <hr style="margin: 8px 0;">         <table style="width: 100%; font-size: 12px;">             <tr><td><b>Crop Type:</b></td><td>temple</td></tr>             <tr><td><b>Area:</b></td><td>11.83 acres</td></tr>             <tr><td><b>Layer:</b></td><td>—</td></tr>         </table>     </div>     </div>`)[0];
-                popup_00963f59764b8f6e8bbdb341542ad61b.setContent(html_d6e355375f14683cf1d7ec9e41a5442f);
+                var html_3519eff00de04ea7263f291ae95895af = $(`<div id="html_3519eff00de04ea7263f291ae95895af" style="width: 100.0%; height: 100.0%;">     <div style="font-family: sans-serif; width: 200px;">         <h4 style="margin: 5px 0; color: #2c3e50;">Temple Grounds</h4>         <hr style="margin: 8px 0;">         <table style="width: 100%; font-size: 12px;">             <tr><td><b>Crop Type:</b></td><td>temple</td></tr>             <tr><td><b>Area:</b></td><td>11.83 acres</td></tr>             <tr><td><b>Layer:</b></td><td>—</td></tr>         </table>     </div>     </div>`)[0];
+                popup_03b2b0747422769addf5bb417c875331.setContent(html_3519eff00de04ea7263f291ae95895af);
             
         
 
-        geo_json_274d5c58ad333b4e9de11fe9074aa687.bindPopup(popup_00963f59764b8f6e8bbdb341542ad61b)
+        geo_json_62e9ccf5975232f578903f40ddd0d514.bindPopup(popup_03b2b0747422769addf5bb417c875331)
         ;
 
         
     
     
-            geo_json_274d5c58ad333b4e9de11fe9074aa687.addTo(feature_group_b57c8d3b858af29705c7eb96a882806a);
+            geo_json_62e9ccf5975232f578903f40ddd0d514.addTo(feature_group_a44485a9dcf436a586059760ae1e7cac);
         
     
-        function geo_json_ed1bb5388c916a029a12c8b104931fbd_styler(feature) {
+        function geo_json_51a1aaa41a87b8a8e9071a9742825a04_styler(feature) {
             switch(feature.properties.crop_type) {
                 default:
                     return {"color": "#2c3e50", "fillColor": "#2ecc71", "fillOpacity": 0.6, "opacity": 0.8, "weight": 2};
             }
         }
 
-        function geo_json_ed1bb5388c916a029a12c8b104931fbd_onEachFeature(feature, layer) {
+        function geo_json_51a1aaa41a87b8a8e9071a9742825a04_onEachFeature(feature, layer) {
 
             layer.on({
             });
         };
-        var geo_json_ed1bb5388c916a029a12c8b104931fbd = L.geoJson(null, {
-                onEachFeature: geo_json_ed1bb5388c916a029a12c8b104931fbd_onEachFeature,
+        var geo_json_51a1aaa41a87b8a8e9071a9742825a04 = L.geoJson(null, {
+                onEachFeature: geo_json_51a1aaa41a87b8a8e9071a9742825a04_onEachFeature,
             
-                style: geo_json_ed1bb5388c916a029a12c8b104931fbd_styler,
+                style: geo_json_51a1aaa41a87b8a8e9071a9742825a04_styler,
             ...{
 }
         });
 
-        function geo_json_ed1bb5388c916a029a12c8b104931fbd_add (data) {
-            geo_json_ed1bb5388c916a029a12c8b104931fbd
+        function geo_json_51a1aaa41a87b8a8e9071a9742825a04_add (data) {
+            geo_json_51a1aaa41a87b8a8e9071a9742825a04
                 .addData(data);
         }
-            geo_json_ed1bb5388c916a029a12c8b104931fbd_add({"features": [{"geometry": {"coordinates": [[[79.78469809556064, 11.313242638290637], [79.7847331397657, 11.31432164303515], [79.78590879507152, 11.314175043235867], [79.78590361621471, 11.314149827265174], [79.7858405366456, 11.313840558619438], [79.78591763389673, 11.314163572530568], [79.78578829836539, 11.31325600109089], [79.78469809556064, 11.313242638290637]]], "type": "Polygon"}, "properties": {"area_acres": 3.4, "area_m2": 13760, "crop_type": "paddy_field", "label": "Paddy Field", "notes": "", "variety": ""}, "type": "Feature"}], "type": "FeatureCollection"});
+            geo_json_51a1aaa41a87b8a8e9071a9742825a04_add({"features": [{"geometry": {"coordinates": [[[79.78469809556064, 11.313242638290637], [79.7847331397657, 11.31432164303515], [79.78590879507152, 11.314175043235867], [79.78590361621471, 11.314149827265174], [79.7858405366456, 11.313840558619438], [79.78591763389673, 11.314163572530568], [79.78578829836539, 11.31325600109089], [79.78469809556064, 11.313242638290637]]], "type": "Polygon"}, "properties": {"area_acres": 3.4, "area_m2": 13760, "crop_type": "paddy_field", "label": "Paddy Field", "notes": "", "variety": ""}, "type": "Feature"}], "type": "FeatureCollection"});
 
         
     
-            geo_json_ed1bb5388c916a029a12c8b104931fbd.bindTooltip(
+            geo_json_51a1aaa41a87b8a8e9071a9742825a04.bindTooltip(
                 `<div>
                      Paddy Field
                  </div>`,
@@ -363,85 +363,85 @@
             );
         
     
-        var popup_4bd404c18f78cf196bf97a34df5ed9d9 = L.popup({
+        var popup_b06616f49272b68a8f0b094a44aa3c29 = L.popup({
   "maxWidth": 250,
 });
 
         
             
-                var html_a9d6639cfd60bb9e5c390e5dde5a8e04 = $(`<div id="html_a9d6639cfd60bb9e5c390e5dde5a8e04" style="width: 100.0%; height: 100.0%;">     <div style="font-family: sans-serif; width: 200px;">         <h4 style="margin: 5px 0; color: #2c3e50;">Paddy Field</h4>         <hr style="margin: 8px 0;">         <table style="width: 100%; font-size: 12px;">             <tr><td><b>Crop Type:</b></td><td>paddy_field</td></tr>             <tr><td><b>Area:</b></td><td>3.4 acres</td></tr>             <tr><td><b>Layer:</b></td><td>—</td></tr>         </table>     </div>     </div>`)[0];
-                popup_4bd404c18f78cf196bf97a34df5ed9d9.setContent(html_a9d6639cfd60bb9e5c390e5dde5a8e04);
+                var html_b8e063b8e660ff2cab66ce94dc813d16 = $(`<div id="html_b8e063b8e660ff2cab66ce94dc813d16" style="width: 100.0%; height: 100.0%;">     <div style="font-family: sans-serif; width: 200px;">         <h4 style="margin: 5px 0; color: #2c3e50;">Paddy Field</h4>         <hr style="margin: 8px 0;">         <table style="width: 100%; font-size: 12px;">             <tr><td><b>Crop Type:</b></td><td>paddy_field</td></tr>             <tr><td><b>Area:</b></td><td>3.4 acres</td></tr>             <tr><td><b>Layer:</b></td><td>—</td></tr>         </table>     </div>     </div>`)[0];
+                popup_b06616f49272b68a8f0b094a44aa3c29.setContent(html_b8e063b8e660ff2cab66ce94dc813d16);
             
         
 
-        geo_json_ed1bb5388c916a029a12c8b104931fbd.bindPopup(popup_4bd404c18f78cf196bf97a34df5ed9d9)
+        geo_json_51a1aaa41a87b8a8e9071a9742825a04.bindPopup(popup_b06616f49272b68a8f0b094a44aa3c29)
         ;
 
         
     
     
-            geo_json_ed1bb5388c916a029a12c8b104931fbd.addTo(feature_group_b57c8d3b858af29705c7eb96a882806a);
+            geo_json_51a1aaa41a87b8a8e9071a9742825a04.addTo(feature_group_a44485a9dcf436a586059760ae1e7cac);
         
     
-            feature_group_b57c8d3b858af29705c7eb96a882806a.addTo(map_ccb5ae23b2d414b46711a3ed7a80ee3d);
+            feature_group_a44485a9dcf436a586059760ae1e7cac.addTo(map_bb59bcfc6346404adce22cd133ca7c4d);
         
     
-            var feature_group_691fd9439fb3b5ca4a33dac042e8abf1 = L.featureGroup(
+            var feature_group_b99c4b4be972132c60924571c4815456 = L.featureGroup(
                 {
 }
             );
         
     
-            var circle_marker_6152db93a5ea7e71368f0302c6b0950f = L.circleMarker(
+            var circle_marker_8cf813a0014ff87dcda5fdd4b383cda6 = L.circleMarker(
                 [11.315678, 79.787184],
                 {"bubblingMouseEvents": true, "color": "#e74c3c", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#e74c3c", "fillOpacity": 0.7, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 3}
-            ).addTo(feature_group_691fd9439fb3b5ca4a33dac042e8abf1);
+            ).addTo(feature_group_b99c4b4be972132c60924571c4815456);
         
     
-        var popup_6bdd0486bb88b6682ecf1515fa30c557 = L.popup({
+        var popup_1f6423ad9ac55a8ce743c64cebd135dd = L.popup({
   "maxWidth": 150,
 });
 
         
             
-                var html_5602438a4771fe0d60f4a0fbe6b2f590 = $(`<div id="html_5602438a4771fe0d60f4a0fbe6b2f590" style="width: 100.0%; height: 100.0%;"><b>Farmhouse</b><br>farmhouse</div>`)[0];
-                popup_6bdd0486bb88b6682ecf1515fa30c557.setContent(html_5602438a4771fe0d60f4a0fbe6b2f590);
+                var html_79a4e000229640fdd61b698f3fd74a50 = $(`<div id="html_79a4e000229640fdd61b698f3fd74a50" style="width: 100.0%; height: 100.0%;"><b>Farmhouse</b><br>farmhouse</div>`)[0];
+                popup_1f6423ad9ac55a8ce743c64cebd135dd.setContent(html_79a4e000229640fdd61b698f3fd74a50);
             
         
 
-        circle_marker_6152db93a5ea7e71368f0302c6b0950f.bindPopup(popup_6bdd0486bb88b6682ecf1515fa30c557)
+        circle_marker_8cf813a0014ff87dcda5fdd4b383cda6.bindPopup(popup_1f6423ad9ac55a8ce743c64cebd135dd)
         ;
 
         
     
     
-            feature_group_691fd9439fb3b5ca4a33dac042e8abf1.addTo(map_ccb5ae23b2d414b46711a3ed7a80ee3d);
+            feature_group_b99c4b4be972132c60924571c4815456.addTo(map_bb59bcfc6346404adce22cd133ca7c4d);
         
     
-            var layer_control_bbe97f0724719de786a06faccc97e82e_layers = {
+            var layer_control_e3264198b7a2c132d7b3960fcb06c6c3_layers = {
                 base_layers : {
-                    "openstreetmap" : tile_layer_d26071aabbd54d0349fe588ac4d99061,
-                    "Satellite" : tile_layer_791bb9a9b62006c2e3bd7227a085da7c,
+                    "openstreetmap" : tile_layer_348b23c2821f465d9c5c5c213d4b6556,
+                    "Satellite" : tile_layer_12a3980f0b7150889ba6bf3d28343040,
                 },
                 overlays :  {
-                    "Farm Boundary" : feature_group_04db58c5d53577b7361bcac3374d3890,
-                    "Crop Blocks" : feature_group_b57c8d3b858af29705c7eb96a882806a,
-                    "Points of Interest" : feature_group_691fd9439fb3b5ca4a33dac042e8abf1,
+                    "Farm Boundary" : feature_group_a13376583a7c37bd278ef2f7e9f484ac,
+                    "Crop Blocks" : feature_group_a44485a9dcf436a586059760ae1e7cac,
+                    "Points of Interest" : feature_group_b99c4b4be972132c60924571c4815456,
                 },
             };
-            let layer_control_bbe97f0724719de786a06faccc97e82e = L.control.layers(
-                layer_control_bbe97f0724719de786a06faccc97e82e_layers.base_layers,
-                layer_control_bbe97f0724719de786a06faccc97e82e_layers.overlays,
+            let layer_control_e3264198b7a2c132d7b3960fcb06c6c3 = L.control.layers(
+                layer_control_e3264198b7a2c132d7b3960fcb06c6c3_layers.base_layers,
+                layer_control_e3264198b7a2c132d7b3960fcb06c6c3_layers.overlays,
                 {
   "position": "topright",
   "collapsed": false,
   "autoZIndex": true,
 }
-            ).addTo(map_ccb5ae23b2d414b46711a3ed7a80ee3d);
+            ).addTo(map_bb59bcfc6346404adce22cd133ca7c4d);
 
         
     
-            var measure_control_29418a69cf2643f9aff0b59c74c42fbe = new L.Control.Measure(
+            var measure_control_c2f1e9eb0139815434a684ea6eb06c86 = new L.Control.Measure(
                 {
   "position": "topright",
   "primaryLengthUnit": "meters",
@@ -449,7 +449,7 @@
   "primaryAreaUnit": "sqmeters",
   "secondaryAreaUnit": "acres",
 });
-            map_ccb5ae23b2d414b46711a3ed7a80ee3d.addControl(measure_control_29418a69cf2643f9aff0b59c74c42fbe);
+            map_bb59bcfc6346404adce22cd133ca7c4d.addControl(measure_control_c2f1e9eb0139815434a684ea6eb06c86);
 
             // Workaround for using this plugin with Leaflet>=1.8.0
             // https://github.com/ljagis/leaflet-measure/issues/171

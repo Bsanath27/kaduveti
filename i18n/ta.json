@@ -1,5 +1,6 @@
 {
   "nav": {
+    "cctv": "CCTV",
     "today": "இன்று",
     "compare": "ஒப்பிடு",
     "ndvi": "NDVI பகுப்பாய்வு",
@@ -29,6 +30,10 @@
     "tree_count": "மர எண்ணிக்கை"
   },
   "pages": {
+    "cctv": {
+      "title": "வீட்டு CCTV அமைப்பு",
+      "subtitle": "இந்த பலகையில் நேரடி பார்வைக்கு கேமரா விவரங்களை தயார் செய்யவும்"
+    },
     "today": {
       "title": "இன்றைய பண்ணை நிலை",
       "subtitle": "நேரடி நிலைமைகள் மற்றும் பரிந்துரைகள்"
@@ -102,6 +107,41 @@
     "updated": "கடைசியாக புதுப்பிப்பு",
     "generate_pdf": "சமீபத்திய நலம் PDF உருவாக்கு",
     "open_editor": "பாலிகான் திருத்தியைத் திற"
+  },
+  "cctv": {
+    "planned": "திட்டமிட்ட கேமராக்கள்",
+    "configured": "விவரம் நிரப்பியது",
+    "pending": "மீதமுள்ள விவரங்கள்",
+    "ready": "நேரடி பார்வைக்கு தயார்",
+    "not_configured": "இன்னும் அமைக்கவில்லை",
+    "details_saved": "விவரங்கள் சேமிக்கப்பட்டன",
+    "preview_saved": "Preview இணைப்பு அமைக்கப்பட்டது",
+    "waiting_backend": "பின்புற சேவை காத்திருக்கிறது",
+    "credentials_warning": "கேமரா கடவுச்சொல் அல்லது நிர்வாக விவரங்களை இங்கே சேமிக்க வேண்டாம். பாதுகாப்பான பின்புற சேவை வரும் வரை அவற்றை தனியாக வைத்திருங்கள்.",
+    "url_warning": "பயனர் பெயர்/கடவுச்சொல் உள்ள URL-ஐ இங்கே ஒட்ட வேண்டாம். credentials இல்லாத viewer link மட்டும் பயன்படுத்தவும்.",
+    "camera_label": "கேமரா பெயர்",
+    "location": "இடம்",
+    "brand_model": "பிராண்ட் / மாடல்",
+    "camera_ip": "கேமரா IP",
+    "nvr_channel": "NVR சேனல்",
+    "rtsp_available": "RTSP இருக்கிறதா",
+    "onvif_available": "ONVIF இருக்கிறதா",
+    "substream_available": "Substream இருக்கிறதா",
+    "browser_preview_url": "Browser preview URL (http/https மட்டும்)",
+    "snapshot_url": "Snapshot image URL (விருப்பம்)",
+    "notes": "குறிப்புகள்",
+    "unknown": "தெரியவில்லை",
+    "yes": "ஆம்",
+    "no": "இல்லை",
+    "installer_checklist": "நிறுவுநர் சரிபார்ப்பு",
+    "check_rtsp": "ஒவ்வொரு கேமரா அல்லது NVR சேனலுக்கும் RTSP URL வடிவத்தை கேளுங்கள்.",
+    "check_nvr": "NVR மாடல், admin முகவரி, சேனல் எண்களை கேளுங்கள்.",
+    "check_static_ip": "NVR மற்றும் கேமராக்களுக்கு static IP அமைக்க சொல்லுங்கள்.",
+    "check_substream": "தொலைதூர வலை பார்வைக்கு குறைந்த தரவு substream அமைப்பை கேளுங்கள்.",
+    "check_viewer": "பின்னர் dashboard அணுகலுக்கு read-only viewer account உருவாக்க சொல்லுங்கள்.",
+    "check_power": "Router, NVR, PoE switch-க்கு UPS backup இருப்பதை உறுதி செய்யுங்கள்.",
+    "check_remote": "கேமரா ports திறக்காமல் remote access எப்படி செய்வது என்று கேளுங்கள்.",
+    "mock_preview": "நேரடி preview இடம்"
   },
   "glossary": {
     "ndvi": {

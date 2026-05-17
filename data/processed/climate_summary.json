@@ -1,8 +1,12 @@
 {
-  "generated": "2026-05-06",
+  "source": "live_api",
+  "fetched_at": "2026-05-17",
+  "schema_version": "1.0",
+  "api_version": "open-meteo-archive",
+  "generated": "2026-05-17",
   "range": {
     "start": "2015-01-01",
-    "end": "2026-05-06"
+    "end": "2026-05-17"
   },
   "daily_variables": [
     "temperature_2m_max",
@@ -3154,15 +3158,15 @@
   },
   "recent": {
     "window_days": 30,
-    "row_count": 31,
-    "temperature_2m_max": 34.403,
-    "temperature_2m_min": 27.213,
-    "temperature_2m_mean": 30.487,
-    "relative_humidity_2m_mean": 73.452,
-    "precipitation_sum": 10.1,
-    "et0_fao_evapotranspiration": 178.9,
-    "shortwave_radiation_sum": 738.37,
-    "wind_speed_10m_max": 17.971
+    "row_count": 20,
+    "temperature_2m_max": 34.705,
+    "temperature_2m_min": 27.515,
+    "temperature_2m_mean": 30.765,
+    "relative_humidity_2m_mean": 71.65,
+    "precipitation_sum": 5.0,
+    "et0_fao_evapotranspiration": 117.37,
+    "shortwave_radiation_sum": 469.68,
+    "wind_speed_10m_max": 18.43
   },
   "cache_hits": 12,
   "network_fetches": 0

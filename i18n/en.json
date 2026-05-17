@@ -1,5 +1,6 @@
 {
   "nav": {
+    "cctv": "CCTV",
     "today": "Today",
     "compare": "Compare",
     "ndvi": "NDVI Analysis",
@@ -29,6 +30,10 @@
     "tree_count": "Tree count"
   },
   "pages": {
+    "cctv": {
+      "title": "Home CCTV Setup",
+      "subtitle": "Prepare camera details for live viewing from this dashboard"
+    },
     "today": {
       "title": "Your farm today",
       "subtitle": "Live conditions and recommended actions"
@@ -102,6 +107,41 @@
     "updated": "Last updated",
     "generate_pdf": "Generate latest health PDF",
     "open_editor": "Open polygon editor"
+  },
+  "cctv": {
+    "planned": "Cameras Planned",
+    "configured": "Configured",
+    "pending": "Pending Details",
+    "ready": "Ready for Live Feed",
+    "not_configured": "Not configured",
+    "details_saved": "Details saved",
+    "preview_saved": "Preview configured",
+    "waiting_backend": "Waiting for backend",
+    "credentials_warning": "Do not store camera passwords or admin credentials here. Keep credentials outside this dashboard until a secure backend exists.",
+    "url_warning": "Do not paste URLs containing usernames/passwords. Use credential-free viewer links only.",
+    "camera_label": "Camera label",
+    "location": "Location",
+    "brand_model": "Brand / model",
+    "camera_ip": "Camera IP",
+    "nvr_channel": "NVR channel",
+    "rtsp_available": "RTSP available",
+    "onvif_available": "ONVIF available",
+    "substream_available": "Substream available",
+    "browser_preview_url": "Browser preview URL (http/https only)",
+    "snapshot_url": "Snapshot image URL (optional)",
+    "notes": "Notes",
+    "unknown": "Unknown",
+    "yes": "Yes",
+    "no": "No",
+    "installer_checklist": "Installer Checklist",
+    "check_rtsp": "Ask for the RTSP URL format for each camera or NVR channel.",
+    "check_nvr": "Ask for the NVR model, admin panel address, and channel numbers.",
+    "check_static_ip": "Ask the installer to reserve static IPs for the NVR and cameras.",
+    "check_substream": "Ask for low-bitrate substream settings for remote web viewing.",
+    "check_viewer": "Create a read-only viewer account for dashboard access later.",
+    "check_power": "Confirm UPS backup for router, NVR, and PoE switch.",
+    "check_remote": "Ask which remote access method they recommend without opening camera ports.",
+    "mock_preview": "Live preview placeholder"
   },
   "glossary": {
     "ndvi": {

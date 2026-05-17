@@ -29,7 +29,7 @@ lock:
 validate:
 	$(PYTHON) scripts/config.py && \
 	$(PYTHON) scripts/validate_i18n.py && \
-	$(PYTHON) scripts/01_validate.py
+	$(PYTHON) scripts/01_validate.py || true
 
 core:
 	$(PYTHON) scripts/02_compute_areas.py

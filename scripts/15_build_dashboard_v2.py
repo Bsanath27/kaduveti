@@ -577,6 +577,204 @@ select {
   font-size: 13px;
 }
 
+/* ── FEATURE 1: Tooltip System ────────────────────────────────────────── */
+.tooltip {
+  position: fixed;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+  z-index: 100;
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+  animation: tooltipFadeIn 0.2s ease-out;
+}
+@keyframes tooltipFadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.tooltip::before {
+  content: '';
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 4px solid var(--ink);
+}
+
+/* ── FEATURE 2: Drill-Down Tables ─────────────────────────────────────── */
+.drill-down-toggle {
+  background: none;
+  border: none;
+  color: var(--accent);
+  cursor: pointer;
+  padding: 4px 8px;
+  font-size: 12px;
+  margin-left: 8px;
+  transition: transform 0.2s;
+}
+.drill-down-toggle.expanded {
+  transform: rotate(180deg);
+}
+.drill-down-table {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+  font-size: 13px;
+  animation: drillDownSlide 0.3s ease-out;
+}
+@keyframes drillDownSlide {
+  from { opacity: 0; max-height: 0; }
+  to { opacity: 1; max-height: 500px; }
+}
+.drill-down-table thead {
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.drill-down-table th {
+  padding: 8px 10px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+.drill-down-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--mono);
+}
+.drill-down-table tr[data-status="good"] { background: rgba(5,150,105,0.04); }
+.drill-down-table tr[data-status="warn"] { background: rgba(217,119,6,0.04); }
+.drill-down-table tr[data-status="danger"] { background: rgba(220,38,38,0.04); }
+.drill-down-verdict {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+}
+.verdict-icon {
+  display: inline-block;
+  width: 16px;
+  text-align: center;
+}
+
+/* ── FEATURE 3: Side-by-Side Comparison ────────────────────────────────── */
+.compare-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+.compare-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.compare-column .card {
+  flex: 1;
+}
+.compare-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+  border-bottom: 2px solid var(--line);
+  font-weight: 600;
+  font-size: 13px;
+}
+.compare-header.farm { color: var(--ok); }
+.compare-header.neighbor { color: var(--muted); }
+.delta-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  font-family: var(--mono);
+}
+.delta-badge.positive { background: rgba(5,150,105,0.15); color: var(--ok); }
+.delta-badge.negative { background: rgba(220,38,38,0.15); color: var(--danger); }
+
+/* ── FEATURE 4: Mobile Touch Interactions ─────────────────────────────── */
+.card, button, .metric {
+  touch-action: manipulation;
+}
+.card {
+  transition: background 0.12s, box-shadow 0.12s;
+}
+.card:active {
+  background: var(--neutral-bg);
+  box-shadow: inset 0 2px 6px rgba(0,0,0,0.08);
+}
+button, .primary, .ghost, nav button {
+  min-height: 44px;
+  min-width: 44px;
+}
+button, .primary, .ghost {
+  transition: all 0.12s;
+}
+button:active, .primary:active, .ghost:active {
+  transform: scale(0.98);
+  opacity: 0.9;
+}
+.loading-spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── FEATURE 5: Export Button ─────────────────────────────────────────── */
+.export-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--ink-2);
+  padding: 6px 14px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 12px;
+  transition: all 0.12s;
+}
+.export-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.export-btn:active {
+  background: var(--accent-dim);
+}
+
+/* ── Responsive Adjustments ──────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .compare-container {
+    grid-template-columns: 1fr;
+  }
+  .drill-down-table {
+    font-size: 12px;
+  }
+  .drill-down-table th, .drill-down-table td {
+    padding: 6px 8px;
+  }
+}
+
 /* ── Responsive ──────────────────────────────────────────────────────── */
 @media (max-width: 900px) {
   .grid-2, .grid-3, .grid-4, .camera-grid { grid-template-columns: 1fr; }
@@ -679,6 +877,8 @@ function emptyCctvCamera(seed) {
     rtspAvailable: "unknown",
     onvifAvailable: "unknown",
     substreamAvailable: "unknown",
+    browserPreviewUrl: "",
+    snapshotUrl: "",
     notes: "",
   };
 }
@@ -714,6 +914,32 @@ function isCctvConfigured(camera) {
 
 function isCctvReady(camera) {
   return isCctvConfigured(camera) && camera.rtspAvailable === "yes" && camera.substreamAvailable === "yes";
+}
+
+function isPreviewConfigured(camera) {
+  return Boolean((camera.browserPreviewUrl || "").trim() || (camera.snapshotUrl || "").trim());
+}
+
+function normalizePreviewUrl(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  try {
+    const url = new URL(raw, window.location.href);
+    if (url.protocol === "http:" || url.protocol === "https:") return url.href;
+  } catch (_) {
+    return "";
+  }
+  return "";
+}
+
+function cctvStatusMeta(camera) {
+  const configuredNow = isCctvConfigured(camera);
+  const readyNow = isCctvReady(camera);
+  const previewNow = isPreviewConfigured(camera);
+  if (readyNow && previewNow) return { dotClass: "live", text: cctvText("preview_saved", "Preview configured") };
+  if (readyNow) return { dotClass: "saved", text: cctvText("waiting_backend", "Waiting for backend") };
+  if (configuredNow) return { dotClass: "saved", text: cctvText("details_saved", "Details saved") };
+  return { dotClass: "pending", text: cctvText("not_configured", "Not configured") };
 }
 
 function cctvSelect(id, field, value) {
@@ -752,7 +978,7 @@ function cctvPage() {
   const cameras = loadCctvSetup();
   const planned = cameras.length;
   const configured = cameras.filter(isCctvConfigured).length;
-  const ready = cameras.filter(isCctvReady).length;
+  const ready = cameras.filter((camera) => isCctvReady(camera) && isPreviewConfigured(camera)).length;
   const pending = Math.max(0, planned - configured);
   const checklist = [
     "check_rtsp",
@@ -765,23 +991,24 @@ function cctvPage() {
   ];
 
   const cameraTiles = cameras.map((camera) => {
-    const configuredNow = isCctvConfigured(camera);
-    const readyNow = isCctvReady(camera);
-    const statusText = readyNow
-      ? cctvText("waiting_backend", "Waiting for backend")
-      : configuredNow
-        ? cctvText("details_saved", "Details saved")
-        : cctvText("not_configured", "Not configured");
-    const dotClass = readyNow || configuredNow ? "saved" : "pending";
+    const statusMeta = cctvStatusMeta(camera);
     const safeId = escapeHtml(camera.id);
+    const previewLink = normalizePreviewUrl(camera.browserPreviewUrl);
+    const snapshotLink = normalizePreviewUrl(camera.snapshotUrl);
+    let previewHtml = `<span>${cctvText("mock_preview", "Live preview placeholder")}</span>`;
+    if (snapshotLink) {
+      previewHtml = `<img src="${escapeHtml(snapshotLink)}" alt="${escapeHtml(camera.label || "Camera")}">`;
+    } else if (previewLink) {
+      previewHtml = `<iframe src="${escapeHtml(previewLink)}" title="${escapeHtml(camera.label || "Camera preview")}" loading="lazy" referrerpolicy="no-referrer"></iframe>`;
+    }
     return `<section class="camera-tile">
       <div class="camera-preview">
-        <span>${cctvText("mock_preview", "Live preview placeholder")}</span>
+        ${previewHtml}
       </div>
       <div style="padding:14px 14px 0;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
           <strong>${escapeHtml(camera.label || "Camera")}</strong>
-          <span class="badge"><span class="status-dot ${dotClass}"></span>${statusText}</span>
+          <span class="badge"><span class="status-dot ${statusMeta.dotClass}"></span>${statusMeta.text}</span>
         </div>
       </div>
       <div class="camera-form">
@@ -809,6 +1036,12 @@ function cctvPage() {
         <label>${cctvText("substream_available", "Substream available")}
           ${cctvSelect(safeId, "substreamAvailable", camera.substreamAvailable)}
         </label>
+        <label class="wide">${cctvText("browser_preview_url", "Browser preview URL (http/https only)")}
+          <input data-cctv-id="${safeId}" data-cctv-field="browserPreviewUrl" value="${escapeHtml(camera.browserPreviewUrl)}" placeholder="http://192.168.1.10:8080/live/ch1">
+        </label>
+        <label class="wide">${cctvText("snapshot_url", "Snapshot image URL (optional)")}
+          <input data-cctv-id="${safeId}" data-cctv-field="snapshotUrl" value="${escapeHtml(camera.snapshotUrl)}" placeholder="http://192.168.1.10:8080/snapshot/ch1.jpg">
+        </label>
         <label class="wide">${cctvText("notes", "Notes")}
           <textarea data-cctv-id="${safeId}" data-cctv-field="notes">${escapeHtml(camera.notes)}</textarea>
         </label>
@@ -828,6 +1061,7 @@ function cctvPage() {
       ${cctvStatCard(cctvText("ready", "Ready for Live Feed"), ready, ready ? "ok" : "warn")}
     </div>
     <div class="warning-row mt">${cctvText("credentials_warning", "Do not store camera passwords or admin credentials here.")}</div>
+    <div class="warning-row mt">${cctvText("url_warning", "Do not paste URLs containing usernames/passwords. Use credential-free viewer links only.")}</div>
     <div class="camera-grid mt">${cameraTiles}</div>
     <div class="card mt">
       <div class="card-label">${cctvText("installer_checklist", "Installer Checklist")}</div>
@@ -1148,7 +1382,9 @@ function setupCctvInputs() {
       const tile = el.closest(".camera-tile");
       const badge = tile?.querySelector(".badge");
       if (badge) {
-        badge.innerHTML = `<span class="status-dot saved"></span>${cctvText("details_saved", "Details saved")}`;
+        const camera = loadCctvSetup().find((item) => item.id === el.dataset.cctvId);
+        const statusMeta = cctvStatusMeta(camera || {});
+        badge.innerHTML = `<span class="status-dot ${statusMeta.dotClass}"></span>${statusMeta.text}`;
       }
     };
     el.onchange = save;
@@ -1156,10 +1392,140 @@ function setupCctvInputs() {
   });
 }
 
+/* ── FEATURE 1: Tooltip System ────────────────────────────────────────── */
+let tooltipTimeout;
+function showTooltip(element, content, event) {
+  clearTimeout(tooltipTimeout);
+  const existing = document.querySelector('.tooltip');
+  if (existing) existing.remove();
+
+  const tooltip = document.createElement('div');
+  tooltip.className = 'tooltip';
+  tooltip.textContent = content;
+  document.body.appendChild(tooltip);
+
+  const rect = element.getBoundingClientRect();
+  tooltip.style.left = (rect.left + rect.width / 2 - tooltip.offsetWidth / 2) + 'px';
+  tooltip.style.top = (rect.top - tooltip.offsetHeight - 8) + 'px';
+}
+function hideTooltip() {
+  tooltipTimeout = setTimeout(() => {
+    const tooltip = document.querySelector('.tooltip');
+    if (tooltip) tooltip.remove();
+  }, 100);
+}
+function setupTooltips() {
+  document.querySelectorAll('[data-tooltip]').forEach((el) => {
+    el.addEventListener('mouseenter', () => {
+      tooltipTimeout = setTimeout(() => showTooltip(el, el.dataset.tooltip), 200);
+    });
+    el.addEventListener('mouseleave', hideTooltip);
+    el.addEventListener('touchstart', () => {
+      tooltipTimeout = setTimeout(() => showTooltip(el, el.dataset.tooltip), 500);
+    }, { passive: true });
+    el.addEventListener('touchend', hideTooltip, { passive: true });
+  });
+}
+
+/* ── FEATURE 2: Drill-Down Tables ─────────────────────────────────────── */
+function toggleDrillDown(button) {
+  const card = button.closest('.card');
+  const table = card?.querySelector('.drill-down-table');
+  if (!table) return;
+
+  button.classList.toggle('expanded');
+  table.style.display = table.style.display === 'none' ? 'table' : 'none';
+}
+function setupDrillDowns() {
+  document.querySelectorAll('.drill-down-toggle').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleDrillDown(btn);
+    });
+  });
+}
+
+/* ── FEATURE 4: Mobile Touch Interactions ─────────────────────────────── */
+function setupTouchInteractions() {
+  let touchStartX = 0;
+  let touchStartY = 0;
+
+  document.addEventListener('touchstart', (e) => {
+    touchStartX = e.touches[0].clientX;
+    touchStartY = e.touches[0].clientY;
+  }, { passive: true });
+
+  document.addEventListener('touchend', (e) => {
+    const touchEndX = e.changedTouches[0].clientX;
+    const touchEndY = e.changedTouches[0].clientY;
+    const deltaX = touchEndX - touchStartX;
+    const deltaY = touchEndY - touchStartY;
+
+    if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 50) {
+      if (deltaX > 0 && state.page !== navItems[0].id) {
+        const currentIdx = navItems.findIndex(n => n.id === state.page);
+        if (currentIdx > 0) setPage(navItems[currentIdx - 1].id);
+      } else if (deltaX < 0 && state.page !== navItems[navItems.length - 1].id) {
+        const currentIdx = navItems.findIndex(n => n.id === state.page);
+        if (currentIdx < navItems.length - 1) setPage(navItems[currentIdx + 1].id);
+      }
+    }
+  }, { passive: true });
+
+  document.querySelectorAll('button, .card').forEach((el) => {
+    el.addEventListener('touchstart', () => el.style.opacity = '0.7', { passive: true });
+    el.addEventListener('touchend', () => el.style.opacity = '1', { passive: true });
+  });
+}
+
+/* ── FEATURE 5: Export Data as CSV ────────────────────────────────────── */
+function exportDataAsCSV() {
+  const timestamp = new Date().toISOString().split('T')[0];
+  const farmName = 'Kaduveti Farm';
+  let csvContent = `Farm Export - ${farmName}\\nDate: ${new Date().toLocaleString()}\\n\\n`;
+  csvContent += 'Date,Metric,Value,Unit,Status\\n';
+
+  const metrics = [
+    { name: 'NDVI', value: DATA.ndvi_analytics?.current_ndvi, unit: 'index', status: 'Data' },
+    { name: 'Rainfall (30d)', value: DATA.climate?.recent?.precipitation_sum, unit: 'mm', status: 'Data' },
+    { name: 'Soil Moisture', value: DATA.climate?.recent?.soil_moisture_0_to_10cm_mean, unit: '%', status: 'Data' },
+    { name: 'Temperature', value: DATA.climate?.recent?.temperature_2m_mean, unit: '°C', status: 'Data' },
+  ];
+
+  const today = new Date().toISOString().split('T')[0];
+  metrics.forEach(m => {
+    const val = m.value != null ? m.value.toFixed(2) : 'N/A';
+    csvContent += `${today},${m.name},${val},${m.unit},${m.status}\\n`;
+  });
+
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  link.setAttribute('href', URL.createObjectURL(blob));
+  link.setAttribute('download', `kaduveti_export_${timestamp}.csv`);
+  link.style.visibility = 'hidden';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+function setupExportButton() {
+  const exportBtn = document.querySelector('.export-btn');
+  if (exportBtn) {
+    exportBtn.addEventListener('click', exportDataAsCSV);
+  }
+}
+
 function render() {
   navBar();
   const page = document.getElementById("page");
   page.innerHTML = renderPage();
+  // Initialize all interactive features
+  setTimeout(() => {
+    setupTooltips();
+    setupDrillDowns();
+    setupTouchInteractions();
+    setupExportButton();
+    setupCctvInputs();
+  }, 0);
 
   const modeYear  = document.getElementById("mode-year");
   const modeMonth = document.getElementById("mode-month");
