@@ -59,8 +59,171 @@ def list_health_pdfs() -> list[dict]:
     return items
 
 
+def compute_trends(months: list[dict]) -> list[dict]:
+    """Compute 3/6/12-month moving averages and trend direction for NDVI."""
+    if not months:
+        return []
+
+    trends = []
+    for i, m in enumerate(months):
+        month_str = m.get("month", "")
+        ndvi = m.get("farm_ndvi")
+        if ndvi is None:
+            continue
+
+        # Calculate SMA-3 (3-month moving average)
+        sma_3 = None
+        if i >= 2:
+            sma_3 = (months[i-2].get("farm_ndvi", 0) +
+                    months[i-1].get("farm_ndvi", 0) +
+                    ndvi) / 3.0
+
+        # Calculate SMA-6 (6-month moving average)
+        sma_6 = None
+        if i >= 5:
+            sma_6 = sum(months[j].get("farm_ndvi", 0) for j in range(i-5, i+1)) / 6.0
+
+        # Calculate SMA-12 (12-month moving average)
+        sma_12 = None
+        if i >= 11:
+            sma_12 = sum(months[j].get("farm_ndvi", 0) for j in range(i-11, i+1)) / 12.0
+
+        # Determine trend direction
+        trend_direction = "flat"
+        trend_magnitude = 0.0
+        trend_confidence = 0.0
+
+        if sma_3 is not None and sma_6 is not None:
+            trend_magnitude = ((sma_3 - sma_6) / sma_6) * 100.0 if sma_6 > 0 else 0.0
+            if trend_magnitude > 1:
+                trend_direction = "up"
+                trend_confidence = min(abs(trend_magnitude) / 10, 1.0)
+            elif trend_magnitude < -1:
+                trend_direction = "down"
+                trend_confidence = min(abs(trend_magnitude) / 10, 1.0)
+            else:
+                trend_direction = "flat"
+                trend_confidence = 0.5
+
+        trend_record = {
+            "month": month_str,
+            "ndvi": round(ndvi, 4),
+            "sma_3": round(sma_3, 4) if sma_3 is not None else None,
+            "sma_6": round(sma_6, 4) if sma_6 is not None else None,
+            "sma_12": round(sma_12, 4) if sma_12 is not None else None,
+            "trend_direction": trend_direction,
+            "trend_magnitude": round(trend_magnitude, 2),
+            "trend_confidence": round(trend_confidence, 2),
+        }
+        trends.append(trend_record)
+
+    # Save trend analysis data
+    trend_file = PROCESSED / "trend_analysis.json"
+    trend_file.write_text(json.dumps(trends, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"✓ Computed {len(trends)} trend records")
+
+    return trends
+
+
+def compute_anomalies(months: list[dict]) -> list[dict]:
+    """Detect anomalies using z-score > 2.0 (2 std deviations)."""
+    if not months or len(months) < 5:
+        return []
+
+    # Collect all NDVI values
+    ndvi_values = [m.get("farm_ndvi") for m in months if m.get("farm_ndvi") is not None]
+    if len(ndvi_values) < 5:
+        return []
+
+    # Calculate mean and std dev
+    mean_ndvi = sum(ndvi_values) / len(ndvi_values)
+    variance = sum((x - mean_ndvi) ** 2 for x in ndvi_values) / len(ndvi_values)
+    std_dev = variance ** 0.5
+
+    if std_dev == 0:
+        return []
+
+    # Detect anomalies
+    anomalies = []
+    for m in months:
+        month_str = m.get("month", "")
+        ndvi = m.get("farm_ndvi")
+        if ndvi is None:
+            continue
+
+        # Calculate z-score
+        z_score = (ndvi - mean_ndvi) / std_dev if std_dev > 0 else 0.0
+
+        # Anomaly threshold: |z| > 2.0
+        if abs(z_score) > 2.0:
+            # Determine severity
+            abs_z = abs(z_score)
+            if abs_z >= 3.0:
+                severity = "critical"
+            elif abs_z >= 2.5:
+                severity = "major"
+            else:
+                severity = "minor"
+
+            # Generate explanation
+            if ndvi < mean_ndvi:
+                explanation = "Unusually low NDVI (possible stress or cloud cover)"
+            else:
+                explanation = "Unusually high NDVI (exceptional conditions)"
+
+            anomaly_record = {
+                "date": month_str,
+                "metric": "ndvi",
+                "value": round(ndvi, 4),
+                "mean": round(mean_ndvi, 4),
+                "std_dev": round(std_dev, 4),
+                "z_score": round(z_score, 2),
+                "severity": severity,
+                "explanation": explanation,
+            }
+            anomalies.append(anomaly_record)
+
+    # Save anomalies data
+    anomaly_file = PROCESSED / "anomalies.json"
+    anomaly_file.write_text(json.dumps(anomalies, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"✓ Detected {len(anomalies)} anomalies")
+
+    return anomalies
+
+
+def extract_historical_data(months: list[dict]) -> dict:
+    """Extract NDVI data for 2024, 2025, 2026 for year-over-year comparison."""
+    historical = {"2024": [], "2025": [], "2026": []}
+
+    # Group months by year
+    by_year = {}
+    for m in months:
+        month_str = m.get("month", "")
+        ndvi = m.get("farm_ndvi")
+        if ndvi is None or not month_str:
+            continue
+        year = month_str[:4]
+        if year not in by_year:
+            by_year[year] = []
+        by_year[year].append({"month": month_str, "ndvi": round(ndvi, 4)})
+
+    # Populate historical data
+    for year in ["2024", "2025", "2026"]:
+        if year in by_year:
+            historical[year] = sorted(by_year[year], key=lambda x: x["month"])
+
+    return historical
+
+
 def gather_data() -> dict:
     esri_path = ROOT / "data" / "rasters" / "farm_esri.png"
+    months = load_months_from_cache()
+    trends = compute_trends(months)
+    anomalies = compute_anomalies(months)
+
+    # Extract historical data for 2024, 2025, 2026
+    historical_data = extract_historical_data(months)
+
     return {
         "farm_center": [FARM_LAT, FARM_LON],
         "lang_default": LANG_DEFAULT,
@@ -73,7 +236,10 @@ def gather_data() -> dict:
         "trees_geojson": load_json(PROCESSED / "trees.geojson"),
         "boundary": load_json(RAW / "farm_boundary.geojson"),
         "blocks": load_json(RAW / "crop_blocks.geojson"),
-        "months": load_months_from_cache(),
+        "months": months,
+        "trends": trends,
+        "anomalies": anomalies,
+        "historical": historical_data,
         "thumbnails": {p.stem: b64_image(p) for p in sorted(THUMBS.glob("*.png"))},
         "esri_base": b64_image(esri_path),
         "reports": list_health_pdfs(),
@@ -476,6 +642,7 @@ select {
   font-family: var(--mono);
   font-size: 12px;
   position: relative;
+  overflow: hidden;
 }
 .camera-preview img,
 .camera-preview iframe {
@@ -483,6 +650,60 @@ select {
   height: 100%;
   border: 0;
   object-fit: cover;
+}
+.camera-preview.has-media::before,
+.camera-preview.has-media::after,
+.camera-preview.has-link::before,
+.camera-preview.has-link::after {
+  display: none;
+}
+.camera-preview.has-media .camera-preview-panel {
+  display: none;
+}
+.camera-preview-panel {
+  width: 100%;
+  min-height: 190px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 20px;
+  text-align: center;
+  background: linear-gradient(135deg, rgba(15,23,42,0.94), rgba(51,65,85,0.94));
+}
+.camera-preview-title {
+  color: #fff;
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 700;
+}
+.camera-preview-note {
+  max-width: 360px;
+  color: rgba(255,255,255,0.72);
+  font-family: var(--sans);
+  font-size: 12px;
+  line-height: 1.45;
+}
+.camera-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+.camera-action {
+  border: 1px solid rgba(255,255,255,0.32);
+  border-radius: 5px;
+  color: #fff;
+  background: rgba(255,255,255,0.12);
+  padding: 7px 10px;
+  font-family: var(--sans);
+  font-size: 12px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.camera-action.primary-link {
+  background: var(--accent);
+  border-color: var(--accent);
 }
 .camera-preview::before {
   content: "";
@@ -792,12 +1013,64 @@ button:active, .primary:active, .ghost:active {
 
 JS = """
 const DATA = FARM_DATA;
-const CCTV_STORAGE_KEY = "kaduveti_cctv_setup_v1";
+const CCTV_STORAGE_KEY = "kaduveti_cctv_setup_v2";
 const CCTV_DEFAULTS = [
-  { id: "front_gate", label: "Front Gate", location: "Front gate" },
-  { id: "house_entrance", label: "House Entrance", location: "Main door" },
-  { id: "back_side", label: "Back Side", location: "Back side" },
-  { id: "hall_monitor", label: "Hall / Monitor", location: "Hall monitor" },
+  {
+    id: "front_gate",
+    label: "Front Gate",
+    location: "Front gate",
+    brandModel: "Hikvision",
+    cameraIp: "192.168.1.2",
+    nvrChannel: "CH1",
+    rtspAvailable: "yes",
+    onvifAvailable: "unknown",
+    substreamAvailable: "yes",
+    browserPreviewUrl: "http://192.168.1.2",
+    snapshotUrl: "http://192.168.1.2/ISAPI/Streaming/channels/101/picture",
+    notes: "HTTPS 443, RTSP 554, Server 8000, Hik-Cloud 9010, Cloud P2P 9020",
+  },
+  {
+    id: "house_entrance",
+    label: "House Entrance",
+    location: "Main door",
+    brandModel: "Hikvision",
+    cameraIp: "192.168.1.2",
+    nvrChannel: "CH2",
+    rtspAvailable: "yes",
+    onvifAvailable: "unknown",
+    substreamAvailable: "yes",
+    browserPreviewUrl: "http://192.168.1.2",
+    snapshotUrl: "http://192.168.1.2/ISAPI/Streaming/channels/201/picture",
+    notes: "HTTPS 443, RTSP 554, Server 8000, Hik-Cloud 9010, Cloud P2P 9020",
+  },
+  {
+    id: "back_side",
+    label: "Back Side",
+    location: "Back side",
+    brandModel: "Hikvision",
+    cameraIp: "192.168.1.2",
+    nvrChannel: "CH3",
+    rtspAvailable: "yes",
+    onvifAvailable: "unknown",
+    substreamAvailable: "yes",
+    browserPreviewUrl: "http://192.168.1.2",
+    snapshotUrl: "http://192.168.1.2/ISAPI/Streaming/channels/301/picture",
+    notes: "HTTPS 443, RTSP 554, Server 8000, Hik-Cloud 9010, Cloud P2P 9020",
+  },
+  {
+    id: "hall_monitor",
+    label: "Hall / Monitor",
+    location: "Hall monitor",
+    brandModel: "Hikvision",
+    cameraIp: "192.168.1.2",
+    nvrChannel: "CH4",
+    rtspAvailable: "yes",
+    onvifAvailable: "unknown",
+    substreamAvailable: "yes",
+    browserPreviewUrl: "http://192.168.1.2",
+    snapshotUrl: "http://192.168.1.2/ISAPI/Streaming/channels/401/picture",
+    notes: "HTTPS 443, RTSP 554, Server 8000, Hik-Cloud 9010, Cloud P2P 9020",
+  },
 ];
 const navItems = [
   { id: "cctv",      key: "cctv"      },
@@ -866,20 +1139,61 @@ function cctvText(key, fallback) {
   return t(`cctv.${key}`) || fallback;
 }
 
+function sanitizeCameraIp(value) {
+  const raw = String(value || "").trim();
+  if (!raw) return "";
+  try {
+    const url = new URL(raw.includes("://") ? raw : `http://${raw}`);
+    return url.hostname;
+  } catch (_) {
+    return raw.replace(/^https?:\\/\\//, "").split("/")[0];
+  }
+}
+
+function cctvChannelNumber(camera) {
+  const raw = String(camera.nvrChannel || "").match(/\\d+/)?.[0] || "1";
+  return Math.max(1, Number(raw) || 1);
+}
+
+function hikvisionSnapshotUrl(camera) {
+  const ip = sanitizeCameraIp(camera.cameraIp) || "192.168.1.2";
+  const channel = cctvChannelNumber(camera);
+  return `http://${ip}/ISAPI/Streaming/channels/${channel}01/picture`;
+}
+
+function hikvisionRtspUrl(camera, stream = "sub") {
+  const ip = sanitizeCameraIp(camera.cameraIp) || "192.168.1.2";
+  const channel = cctvChannelNumber(camera);
+  const streamCode = stream === "main" ? "01" : "02";
+  return `rtsp://${ip}:554/Streaming/Channels/${channel}${streamCode}`;
+}
+
+function normalizeCctvCamera(camera) {
+  const normalized = { ...camera };
+  normalized.cameraIp = sanitizeCameraIp(normalized.cameraIp);
+  if (!normalized.browserPreviewUrl && normalized.cameraIp) {
+    normalized.browserPreviewUrl = `http://${normalized.cameraIp}`;
+  }
+  if (!normalized.snapshotUrl && normalized.cameraIp) {
+    normalized.snapshotUrl = hikvisionSnapshotUrl(normalized);
+  }
+  return normalized;
+}
+
 function emptyCctvCamera(seed) {
   return {
     id: seed.id,
     label: seed.label,
     location: seed.location,
-    brandModel: "",
-    cameraIp: "",
-    nvrChannel: "",
-    rtspAvailable: "unknown",
-    onvifAvailable: "unknown",
-    substreamAvailable: "unknown",
-    browserPreviewUrl: "",
-    snapshotUrl: "",
-    notes: "",
+    brandModel: seed.brandModel || "",
+    cameraIp: seed.cameraIp || "",
+    nvrChannel: seed.nvrChannel || "",
+    rtspAvailable: seed.rtspAvailable || "unknown",
+    onvifAvailable: seed.onvifAvailable || "unknown",
+    substreamAvailable: seed.substreamAvailable || "unknown",
+    browserPreviewUrl: seed.browserPreviewUrl || "",
+    snapshotUrl: seed.snapshotUrl || "",
+    notes: seed.notes || "",
   };
 }
 
@@ -890,10 +1204,21 @@ function loadCctvSetup() {
   } catch (_) {
     saved = [];
   }
-  return CCTV_DEFAULTS.map((seed) => ({
-    ...emptyCctvCamera(seed),
-    ...(saved.find((item) => item.id === seed.id) || {}),
-  }));
+  const cameras = CCTV_DEFAULTS.map((seed) => {
+    const base = emptyCctvCamera(seed);
+    const fromStorage = saved.find((item) => item.id === seed.id) || {};
+    const merged = { ...base, ...fromStorage };
+    Object.keys(base).forEach((key) => {
+      if (merged[key] === "" || merged[key] === null || merged[key] === undefined) {
+        merged[key] = base[key];
+      }
+    });
+    return normalizeCctvCamera(merged);
+  });
+  if (!Array.isArray(saved) || saved.length === 0 || JSON.stringify(saved) !== JSON.stringify(cameras)) {
+    saveCctvSetup(cameras);
+  }
+  return cameras;
 }
 
 function saveCctvSetup(cameras) {
@@ -904,7 +1229,13 @@ function saveCctvField(id, field, value) {
   const cameras = loadCctvSetup();
   const camera = cameras.find((item) => item.id === id);
   if (!camera) return;
-  camera[field] = value;
+  if (field === "cameraIp") {
+    camera.cameraIp = sanitizeCameraIp(value);
+    camera.browserPreviewUrl = camera.cameraIp ? `http://${camera.cameraIp}` : "";
+    camera.snapshotUrl = camera.cameraIp ? hikvisionSnapshotUrl(camera) : "";
+  } else {
+    camera[field] = value;
+  }
   saveCctvSetup(cameras);
 }
 
@@ -995,14 +1326,30 @@ function cctvPage() {
     const safeId = escapeHtml(camera.id);
     const previewLink = normalizePreviewUrl(camera.browserPreviewUrl);
     const snapshotLink = normalizePreviewUrl(camera.snapshotUrl);
+    const rtspLink = hikvisionRtspUrl(camera, "sub");
+    const previewClass = snapshotLink ? "has-media" : (previewLink ? "has-link" : "");
+    const openActions = `<div class="camera-actions">
+      ${previewLink ? `<a class="camera-action primary-link" href="${escapeHtml(previewLink)}" target="_blank" rel="noreferrer">${cctvText("open_camera", "Open Camera")}</a>` : ""}
+      ${snapshotLink ? `<a class="camera-action" href="${escapeHtml(snapshotLink)}" target="_blank" rel="noreferrer">${cctvText("open_snapshot", "Open Snapshot")}</a>` : ""}
+      <button type="button" class="camera-action" data-copy-rtsp="${escapeHtml(rtspLink)}">${cctvText("copy_rtsp", "Copy RTSP")}</button>
+    </div>`;
     let previewHtml = `<span>${cctvText("mock_preview", "Live preview placeholder")}</span>`;
     if (snapshotLink) {
-      previewHtml = `<img src="${escapeHtml(snapshotLink)}" alt="${escapeHtml(camera.label || "Camera")}">`;
+      previewHtml = `<img src="${escapeHtml(snapshotLink)}" alt="${escapeHtml(camera.label || "Camera")}" onerror="this.closest('.camera-preview').classList.remove('has-media');this.closest('.camera-preview').classList.add('has-link');this.replaceWith(this.nextElementSibling);">
+      <div class="camera-preview-panel">
+        <div class="camera-preview-title">${escapeHtml(camera.label || "Camera")}</div>
+        <div class="camera-preview-note">${cctvText("snapshot_login_hint", "Snapshot needs Hikvision login. Open the camera, login, then refresh this dashboard.")}</div>
+        ${openActions}
+      </div>`;
     } else if (previewLink) {
-      previewHtml = `<iframe src="${escapeHtml(previewLink)}" title="${escapeHtml(camera.label || "Camera preview")}" loading="lazy" referrerpolicy="no-referrer"></iframe>`;
+      previewHtml = `<div class="camera-preview-panel">
+        <div class="camera-preview-title">${escapeHtml(camera.label || "Camera")}</div>
+        <div class="camera-preview-note">${cctvText("iframe_blocked_hint", "Hikvision live view opens in its own page from this local dashboard.")}</div>
+        ${openActions}
+      </div>`;
     }
     return `<section class="camera-tile">
-      <div class="camera-preview">
+      <div class="camera-preview ${previewClass}">
         ${previewHtml}
       </div>
       <div style="padding:14px 14px 0;">
@@ -1045,6 +1392,9 @@ function cctvPage() {
         <label class="wide">${cctvText("notes", "Notes")}
           <textarea data-cctv-id="${safeId}" data-cctv-field="notes">${escapeHtml(camera.notes)}</textarea>
         </label>
+        <div class="wide" style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="primary" data-cctv-configure="${safeId}">${cctvText("configure_button", "Configure / Save")}</button>
+        </div>
       </div>
     </section>`;
   }).join("");
@@ -1062,6 +1412,9 @@ function cctvPage() {
     </div>
     <div class="warning-row mt">${cctvText("credentials_warning", "Do not store camera passwords or admin credentials here.")}</div>
     <div class="warning-row mt">${cctvText("url_warning", "Do not paste URLs containing usernames/passwords. Use credential-free viewer links only.")}</div>
+    <div class="mt" style="display:flex;justify-content:flex-end;">
+      <button type="button" class="ghost" id="cctv-reset-defaults">${cctvText("reset_hikvision_defaults", "Reset Hikvision defaults")}</button>
+    </div>
     <div class="camera-grid mt">${cameraTiles}</div>
     <div class="card mt">
       <div class="card-label">${cctvText("installer_checklist", "Installer Checklist")}</div>
@@ -1376,19 +1729,56 @@ function renderPage() {
 }
 
 function setupCctvInputs() {
+  function updateTileStatus(tile, cameraId) {
+    const badge = tile?.querySelector(".badge");
+    if (!badge) return;
+    const camera = loadCctvSetup().find((item) => item.id === cameraId);
+    const statusMeta = cctvStatusMeta(camera || {});
+    badge.innerHTML = `<span class="status-dot ${statusMeta.dotClass}"></span>${statusMeta.text}`;
+  }
+
+  const resetDefaults = document.getElementById("cctv-reset-defaults");
+  if (resetDefaults) {
+    resetDefaults.onclick = () => {
+      const defaults = CCTV_DEFAULTS.map((seed) => normalizeCctvCamera(emptyCctvCamera(seed)));
+      saveCctvSetup(defaults);
+      render();
+    };
+  }
+
   document.querySelectorAll("[data-cctv-field]").forEach((el) => {
     const save = () => {
       saveCctvField(el.dataset.cctvId, el.dataset.cctvField, el.value);
       const tile = el.closest(".camera-tile");
-      const badge = tile?.querySelector(".badge");
-      if (badge) {
-        const camera = loadCctvSetup().find((item) => item.id === el.dataset.cctvId);
-        const statusMeta = cctvStatusMeta(camera || {});
-        badge.innerHTML = `<span class="status-dot ${statusMeta.dotClass}"></span>${statusMeta.text}`;
-      }
+      updateTileStatus(tile, el.dataset.cctvId);
     };
     el.onchange = save;
     if (el.tagName === "INPUT" || el.tagName === "TEXTAREA") el.oninput = save;
+  });
+
+  document.querySelectorAll("[data-cctv-configure]").forEach((btn) => {
+    btn.onclick = () => {
+      const cameraId = btn.dataset.cctvConfigure;
+      const tile = btn.closest(".camera-tile");
+      if (!tile) return;
+      tile.querySelectorAll("[data-cctv-field]").forEach((field) => {
+        saveCctvField(field.dataset.cctvId, field.dataset.cctvField, field.value);
+      });
+      updateTileStatus(tile, cameraId);
+      render();
+    };
+  });
+
+  document.querySelectorAll("[data-copy-rtsp]").forEach((btn) => {
+    btn.onclick = async () => {
+      const rtsp = btn.dataset.copyRtsp;
+      try {
+        await navigator.clipboard.writeText(rtsp);
+        btn.textContent = cctvText("copied", "Copied");
+      } catch (_) {
+        window.prompt(cctvText("copy_rtsp", "Copy RTSP"), rtsp);
+      }
+    };
   });
 }
 

@@ -1,0 +1,22 @@
+[
+  {
+    "date": "2022-09",
+    "metric": "ndvi",
+    "value": 0.2343,
+    "mean": 0.495,
+    "std_dev": 0.1201,
+    "z_score": -2.17,
+    "severity": "minor",
+    "explanation": "Unusually low NDVI (possible stress or cloud cover)"
+  },
+  {
+    "date": "2026-02",
+    "metric": "ndvi",
+    "value": 0.146,
+    "mean": 0.495,
+    "std_dev": 0.1201,
+    "z_score": -2.91,
+    "severity": "major",
+    "explanation": "Unusually low NDVI (possible stress or cloud cover)"
+  }
+]

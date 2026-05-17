@@ -1,0 +1,582 @@
+[
+  {
+    "month": "2021-06",
+    "ndvi": 0.4849,
+    "sma_3": null,
+    "sma_6": null,
+    "sma_12": null,
+    "trend_direction": "flat",
+    "trend_magnitude": 0.0,
+    "trend_confidence": 0.0
+  },
+  {
+    "month": "2021-07",
+    "ndvi": 0.3934,
+    "sma_3": null,
+    "sma_6": null,
+    "sma_12": null,
+    "trend_direction": "flat",
+    "trend_magnitude": 0.0,
+    "trend_confidence": 0.0
+  },
+  {
+    "month": "2021-08",
+    "ndvi": 0.4701,
+    "sma_3": 0.4495,
+    "sma_6": null,
+    "sma_12": null,
+    "trend_direction": "flat",
+    "trend_magnitude": 0.0,
+    "trend_confidence": 0.0
+  },
+  {
+    "month": "2021-09",
+    "ndvi": 0.5471,
+    "sma_3": 0.4702,
+    "sma_6": null,
+    "sma_12": null,
+    "trend_direction": "flat",
+    "trend_magnitude": 0.0,
+    "trend_confidence": 0.0
+  },
+  {
+    "month": "2021-10",
+    "ndvi": 0.4849,
+    "sma_3": 0.5007,
+    "sma_6": null,
+    "sma_12": null,
+    "trend_direction": "flat",
+    "trend_magnitude": 0.0,
+    "trend_confidence": 0.0
+  },
+  {
+    "month": "2021-11",
+    "ndvi": 0.5376,
+    "sma_3": 0.5232,
+    "sma_6": 0.4863,
+    "sma_12": null,
+    "trend_direction": "up",
+    "trend_magnitude": 7.58,
+    "trend_confidence": 0.76
+  },
+  {
+    "month": "2021-12",
+    "ndvi": 0.6583,
+    "sma_3": 0.5603,
+    "sma_6": 0.5152,
+    "sma_12": null,
+    "trend_direction": "up",
+    "trend_magnitude": 8.74,
+    "trend_confidence": 0.87
+  },
+  {
+    "month": "2022-01",
+    "ndvi": 0.6216,
+    "sma_3": 0.6058,
+    "sma_6": 0.5533,
+    "sma_12": null,
+    "trend_direction": "up",
+    "trend_magnitude": 9.5,
+    "trend_confidence": 0.95
+  },
+  {
+    "month": "2022-02",
+    "ndvi": 0.3616,
+    "sma_3": 0.5472,
+    "sma_6": 0.5352,
+    "sma_12": null,
+    "trend_direction": "up",
+    "trend_magnitude": 2.24,
+    "trend_confidence": 0.22
+  },
+  {
+    "month": "2022-03",
+    "ndvi": 0.5185,
+    "sma_3": 0.5006,
+    "sma_6": 0.5304,
+    "sma_12": null,
+    "trend_direction": "down",
+    "trend_magnitude": -5.63,
+    "trend_confidence": 0.56
+  },
+  {
+    "month": "2022-04",
+    "ndvi": 0.483,
+    "sma_3": 0.4544,
+    "sma_6": 0.5301,
+    "sma_12": null,
+    "trend_direction": "down",
+    "trend_magnitude": -14.29,
+    "trend_confidence": 1.0
+  },
+  {
+    "month": "2022-05",
+    "ndvi": 0.5366,
+    "sma_3": 0.5127,
+    "sma_6": 0.5299,
+    "sma_12": 0.5081,
+    "trend_direction": "down",
+    "trend_magnitude": -3.25,
+    "trend_confidence": 0.33
+  },
+  {
+    "month": "2022-06",
+    "ndvi": 0.4917,
+    "sma_3": 0.5038,
+    "sma_6": 0.5022,
+    "sma_12": 0.5087,
+    "trend_direction": "flat",
+    "trend_magnitude": 0.32,
+    "trend_confidence": 0.5
+  },
+  {
+    "month": "2022-07",
+    "ndvi": 0.5175,
+    "sma_3": 0.5153,
+    "sma_6": 0.4848,
+    "sma_12": 0.519,
+    "trend_direction": "up",
+    "trend_magnitude": 6.28,
+    "trend_confidence": 0.63
+  },
+  {
+    "month": "2022-08",
+    "ndvi": 0.6029,
+    "sma_3": 0.5374,
+    "sma_6": 0.525,
+    "sma_12": 0.5301,
+    "trend_direction": "up",
+    "trend_magnitude": 2.35,
+    "trend_confidence": 0.23
+  },
+  {
+    "month": "2022-09",
+    "ndvi": 0.2343,
+    "sma_3": 0.4516,
+    "sma_6": 0.4777,
+    "sma_12": 0.504,
+    "trend_direction": "down",
+    "trend_magnitude": -5.46,
+    "trend_confidence": 0.55
+  },
+  {
+    "month": "2022-10",
+    "ndvi": 0.5713,
+    "sma_3": 0.4695,
+    "sma_6": 0.4924,
+    "sma_12": 0.5112,
+    "trend_direction": "down",
+    "trend_magnitude": -4.65,
+    "trend_confidence": 0.46
+  },
+  {
+    "month": "2022-11",
+    "ndvi": 0.3147,
+    "sma_3": 0.3734,
+    "sma_6": 0.4554,
+    "sma_12": 0.4927,
+    "trend_direction": "down",
+    "trend_magnitude": -18.0,
+    "trend_confidence": 1.0
+  },
+  {
+    "month": "2022-12",
+    "ndvi": 0.6157,
+    "sma_3": 0.5006,
+    "sma_6": 0.4761,
+    "sma_12": 0.4891,
+    "trend_direction": "up",
+    "trend_magnitude": 5.15,
+    "trend_confidence": 0.51
+  },
+  {
+    "month": "2023-01",
+    "ndvi": 0.5823,
+    "sma_3": 0.5042,
+    "sma_6": 0.4869,
+    "sma_12": 0.4858,
+    "trend_direction": "up",
+    "trend_magnitude": 3.57,
+    "trend_confidence": 0.36
+  },
+  {
+    "month": "2023-02",
+    "ndvi": 0.4714,
+    "sma_3": 0.5565,
+    "sma_6": 0.4649,
+    "sma_12": 0.495,
+    "trend_direction": "up",
+    "trend_magnitude": 19.68,
+    "trend_confidence": 1.0
+  },
+  {
+    "month": "2023-03",
+    "ndvi": 0.5,
+    "sma_3": 0.5179,
+    "sma_6": 0.5092,
+    "sma_12": 0.4934,
+    "trend_direction": "up",
+    "trend_magnitude": 1.7,
+    "trend_confidence": 0.17
+  },
+  {
+    "month": "2023-04",
+    "ndvi": 0.3135,
+    "sma_3": 0.4283,
+    "sma_6": 0.4663,
+    "sma_12": 0.4793,
+    "trend_direction": "down",
+    "trend_magnitude": -8.14,
+    "trend_confidence": 0.81
+  },
+  {
+    "month": "2023-05",
+    "ndvi": 0.5121,
+    "sma_3": 0.4419,
+    "sma_6": 0.4992,
+    "sma_12": 0.4773,
+    "trend_direction": "down",
+    "trend_magnitude": -11.48,
+    "trend_confidence": 1.0
+  },
+  {
+    "month": "2023-06",
+    "ndvi": 0.5178,
+    "sma_3": 0.4478,
+    "sma_6": 0.4829,
+    "sma_12": 0.4795,
+    "trend_direction": "down",
+    "trend_magnitude": -7.26,
+    "trend_confidence": 0.73
+  },
+  {
+    "month": "2023-07",
+    "ndvi": 0.5298,
+    "sma_3": 0.5199,
+    "sma_6": 0.4741,
+    "sma_12": 0.4805,
+    "trend_direction": "up",
+    "trend_magnitude": 9.66,
+    "trend_confidence": 0.97
+  },
+  {
+    "month": "2023-08",
+    "ndvi": 0.5083,
+    "sma_3": 0.5186,
+    "sma_6": 0.4803,
+    "sma_12": 0.4726,
+    "trend_direction": "up",
+    "trend_magnitude": 7.99,
+    "trend_confidence": 0.8
+  },
+  {
+    "month": "2023-09",
+    "ndvi": 0.5934,
+    "sma_3": 0.5438,
+    "sma_6": 0.4958,
+    "sma_12": 0.5025,
+    "trend_direction": "up",
+    "trend_magnitude": 9.68,
+    "trend_confidence": 0.97
+  },
+  {
+    "month": "2023-10",
+    "ndvi": 0.5313,
+    "sma_3": 0.5443,
+    "sma_6": 0.5321,
+    "sma_12": 0.4992,
+    "trend_direction": "up",
+    "trend_magnitude": 2.3,
+    "trend_confidence": 0.23
+  },
+  {
+    "month": "2023-11",
+    "ndvi": 0.5217,
+    "sma_3": 0.5488,
+    "sma_6": 0.5337,
+    "sma_12": 0.5164,
+    "trend_direction": "up",
+    "trend_magnitude": 2.83,
+    "trend_confidence": 0.28
+  },
+  {
+    "month": "2023-12",
+    "ndvi": 0.6508,
+    "sma_3": 0.5679,
+    "sma_6": 0.5559,
+    "sma_12": 0.5194,
+    "trend_direction": "up",
+    "trend_magnitude": 2.17,
+    "trend_confidence": 0.22
+  },
+  {
+    "month": "2024-01",
+    "ndvi": 0.6399,
+    "sma_3": 0.6041,
+    "sma_6": 0.5742,
+    "sma_12": 0.5242,
+    "trend_direction": "up",
+    "trend_magnitude": 5.21,
+    "trend_confidence": 0.52
+  },
+  {
+    "month": "2024-02",
+    "ndvi": 0.3853,
+    "sma_3": 0.5587,
+    "sma_6": 0.5537,
+    "sma_12": 0.517,
+    "trend_direction": "flat",
+    "trend_magnitude": 0.89,
+    "trend_confidence": 0.5
+  },
+  {
+    "month": "2024-03",
+    "ndvi": 0.4787,
+    "sma_3": 0.5013,
+    "sma_6": 0.5346,
+    "sma_12": 0.5152,
+    "trend_direction": "down",
+    "trend_magnitude": -6.23,
+    "trend_confidence": 0.62
+  },
+  {
+    "month": "2024-04",
+    "ndvi": 0.4233,
+    "sma_3": 0.4291,
+    "sma_6": 0.5166,
+    "sma_12": 0.5244,
+    "trend_direction": "down",
+    "trend_magnitude": -16.94,
+    "trend_confidence": 1.0
+  },
+  {
+    "month": "2024-05",
+    "ndvi": 0.4988,
+    "sma_3": 0.4669,
+    "sma_6": 0.5128,
+    "sma_12": 0.5233,
+    "trend_direction": "down",
+    "trend_magnitude": -8.94,
+    "trend_confidence": 0.89
+  },
+  {
+    "month": "2024-06",
+    "ndvi": 0.5328,
+    "sma_3": 0.485,
+    "sma_6": 0.4931,
+    "sma_12": 0.5245,
+    "trend_direction": "down",
+    "trend_magnitude": -1.66,
+    "trend_confidence": 0.17
+  },
+  {
+    "month": "2024-07",
+    "ndvi": 0.2967,
+    "sma_3": 0.4428,
+    "sma_6": 0.4359,
+    "sma_12": 0.5051,
+    "trend_direction": "up",
+    "trend_magnitude": 1.57,
+    "trend_confidence": 0.16
+  },
+  {
+    "month": "2024-08",
+    "ndvi": 0.5423,
+    "sma_3": 0.4573,
+    "sma_6": 0.4621,
+    "sma_12": 0.5079,
+    "trend_direction": "down",
+    "trend_magnitude": -1.05,
+    "trend_confidence": 0.1
+  },
+  {
+    "month": "2024-09",
+    "ndvi": 0.4946,
+    "sma_3": 0.4445,
+    "sma_6": 0.4647,
+    "sma_12": 0.4997,
+    "trend_direction": "down",
+    "trend_magnitude": -4.35,
+    "trend_confidence": 0.44
+  },
+  {
+    "month": "2024-10",
+    "ndvi": 0.531,
+    "sma_3": 0.5226,
+    "sma_6": 0.4827,
+    "sma_12": 0.4997,
+    "trend_direction": "up",
+    "trend_magnitude": 8.27,
+    "trend_confidence": 0.83
+  },
+  {
+    "month": "2024-11",
+    "ndvi": 0.5951,
+    "sma_3": 0.5402,
+    "sma_6": 0.4988,
+    "sma_12": 0.5058,
+    "trend_direction": "up",
+    "trend_magnitude": 8.32,
+    "trend_confidence": 0.83
+  },
+  {
+    "month": "2025-01",
+    "ndvi": 0.6754,
+    "sma_3": 0.6005,
+    "sma_6": 0.5225,
+    "sma_12": 0.5078,
+    "trend_direction": "up",
+    "trend_magnitude": 14.92,
+    "trend_confidence": 1.0
+  },
+  {
+    "month": "2025-02",
+    "ndvi": 0.2992,
+    "sma_3": 0.5232,
+    "sma_6": 0.5229,
+    "sma_12": 0.4794,
+    "trend_direction": "flat",
+    "trend_magnitude": 0.06,
+    "trend_confidence": 0.5
+  },
+  {
+    "month": "2025-03",
+    "ndvi": 0.5049,
+    "sma_3": 0.4932,
+    "sma_6": 0.5167,
+    "sma_12": 0.4894,
+    "trend_direction": "down",
+    "trend_magnitude": -4.55,
+    "trend_confidence": 0.46
+  },
+  {
+    "month": "2025-04",
+    "ndvi": 0.2656,
+    "sma_3": 0.3566,
+    "sma_6": 0.4785,
+    "sma_12": 0.4716,
+    "trend_direction": "down",
+    "trend_magnitude": -25.49,
+    "trend_confidence": 1.0
+  },
+  {
+    "month": "2025-05",
+    "ndvi": 0.5187,
+    "sma_3": 0.4297,
+    "sma_6": 0.4765,
+    "sma_12": 0.4796,
+    "trend_direction": "down",
+    "trend_magnitude": -9.81,
+    "trend_confidence": 0.98
+  },
+  {
+    "month": "2025-06",
+    "ndvi": 0.5615,
+    "sma_3": 0.4486,
+    "sma_6": 0.4709,
+    "sma_12": 0.4848,
+    "trend_direction": "down",
+    "trend_magnitude": -4.73,
+    "trend_confidence": 0.47
+  },
+  {
+    "month": "2025-07",
+    "ndvi": 0.4992,
+    "sma_3": 0.5265,
+    "sma_6": 0.4415,
+    "sma_12": 0.482,
+    "trend_direction": "up",
+    "trend_magnitude": 19.24,
+    "trend_confidence": 1.0
+  },
+  {
+    "month": "2025-08",
+    "ndvi": 0.2893,
+    "sma_3": 0.45,
+    "sma_6": 0.4399,
+    "sma_12": 0.4814,
+    "trend_direction": "up",
+    "trend_magnitude": 2.3,
+    "trend_confidence": 0.23
+  },
+  {
+    "month": "2025-09",
+    "ndvi": 0.2578,
+    "sma_3": 0.3488,
+    "sma_6": 0.3987,
+    "sma_12": 0.4577,
+    "trend_direction": "down",
+    "trend_magnitude": -12.52,
+    "trend_confidence": 1.0
+  },
+  {
+    "month": "2025-10",
+    "ndvi": 0.6664,
+    "sma_3": 0.4045,
+    "sma_6": 0.4655,
+    "sma_12": 0.472,
+    "trend_direction": "down",
+    "trend_magnitude": -13.1,
+    "trend_confidence": 1.0
+  },
+  {
+    "month": "2025-11",
+    "ndvi": 0.5882,
+    "sma_3": 0.5041,
+    "sma_6": 0.4771,
+    "sma_12": 0.4768,
+    "trend_direction": "up",
+    "trend_magnitude": 5.67,
+    "trend_confidence": 0.57
+  },
+  {
+    "month": "2025-12",
+    "ndvi": 0.6865,
+    "sma_3": 0.647,
+    "sma_6": 0.4979,
+    "sma_12": 0.4844,
+    "trend_direction": "up",
+    "trend_magnitude": 29.95,
+    "trend_confidence": 1.0
+  },
+  {
+    "month": "2026-01",
+    "ndvi": 0.6529,
+    "sma_3": 0.6425,
+    "sma_6": 0.5235,
+    "sma_12": 0.4825,
+    "trend_direction": "up",
+    "trend_magnitude": 22.73,
+    "trend_confidence": 1.0
+  },
+  {
+    "month": "2026-02",
+    "ndvi": 0.146,
+    "sma_3": 0.4951,
+    "sma_6": 0.4996,
+    "sma_12": 0.4697,
+    "trend_direction": "flat",
+    "trend_magnitude": -0.9,
+    "trend_confidence": 0.5
+  },
+  {
+    "month": "2026-03",
+    "ndvi": 0.5504,
+    "sma_3": 0.4498,
+    "sma_6": 0.5484,
+    "sma_12": 0.4735,
+    "trend_direction": "down",
+    "trend_magnitude": -17.99,
+    "trend_confidence": 1.0
+  },
+  {
+    "month": "2026-04",
+    "ndvi": 0.4529,
+    "sma_3": 0.3831,
+    "sma_6": 0.5128,
+    "sma_12": 0.4891,
+    "trend_direction": "down",
+    "trend_magnitude": -25.29,
+    "trend_confidence": 1.0
+  }
+]
