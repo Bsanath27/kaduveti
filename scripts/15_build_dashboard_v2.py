@@ -398,9 +398,127 @@ select {
 .report-link:last-child { border-bottom: none; }
 .report-link a { color: var(--accent); text-decoration: none; font-size: 12px; }
 
+/* CCTV setup */
+.camera-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.camera-tile {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+.camera-preview {
+  min-height: 190px;
+  background:
+    linear-gradient(135deg, rgba(15,23,42,0.9), rgba(51,65,85,0.9)),
+    repeating-linear-gradient(45deg, rgba(255,255,255,0.04) 0 8px, transparent 8px 16px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255,255,255,0.78);
+  font-family: var(--mono);
+  font-size: 12px;
+  position: relative;
+}
+.camera-preview::before {
+  content: "";
+  width: 54px;
+  height: 34px;
+  border: 2px solid rgba(255,255,255,0.45);
+  border-radius: 6px;
+  position: absolute;
+}
+.camera-preview::after {
+  content: "";
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255,255,255,0.45);
+  border-radius: 50%;
+  position: absolute;
+}
+.camera-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 14px;
+}
+.camera-form label {
+  display: grid;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.camera-form input,
+.camera-form select,
+.camera-form textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 13px;
+  padding: 7px 8px;
+}
+.camera-form textarea {
+  min-height: 72px;
+  resize: vertical;
+}
+.camera-form .wide { grid-column: 1 / -1; }
+.setup-checklist {
+  display: grid;
+  gap: 10px;
+  counter-reset: checklist;
+}
+.setup-checklist li {
+  list-style: none;
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 10px;
+  align-items: start;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.setup-checklist li::before {
+  counter-increment: checklist;
+  content: counter(checklist);
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent-dim);
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 11px;
+}
+.status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--faint);
+  margin-right: 6px;
+}
+.status-dot.saved { background: var(--ok); }
+.status-dot.pending { background: var(--warn); }
+.warning-row {
+  border: 1px solid rgba(217,119,6,0.22);
+  background: var(--warn-dim);
+  color: var(--ink-2);
+  border-radius: 6px;
+  padding: 12px 14px;
+  font-size: 13px;
+}
+
 /* ── Responsive ──────────────────────────────────────────────────────── */
 @media (max-width: 900px) {
-  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .grid-2, .grid-3, .grid-4, .camera-grid { grid-template-columns: 1fr; }
   .topbar { padding: 0 16px; }
   .nav-bar { padding: 0 16px; }
   main { padding: 16px; }
