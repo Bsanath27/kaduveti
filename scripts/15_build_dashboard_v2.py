@@ -1561,6 +1561,10 @@ function ndviPage() {
       <p class="page-sub">${t("pages.ndvi.subtitle") || ""}</p>
     </div>
     <div class="card"><canvas id="ndvi-chart" class="chart"></canvas></div>
+    <div class="card">
+      <div class="card-label">Historical Year-over-Year (2024-2026)</div>
+      <canvas id="historical-chart" class="chart"></canvas>
+    </div>
     <div class="grid grid-2 mt">
       <div class="card">
         <div class="card-label">Seasonal Heatmap</div>
@@ -1976,6 +1980,37 @@ function renderNdviCharts() {
     });
   }
 
+  // Trend lines (3/6/12-month moving averages)
+  const trends = DATA.trends || [];
+  if (trends.length > 0) {
+    const sma3Data = trends.map(t => t.sma_3);
+    const sma6Data = trends.map(t => t.sma_6);
+    const sma12Data = trends.map(t => t.sma_12);
+
+    datasets.push({
+      label: "SMA-3 (3-month)",
+      data: sma3Data,
+      borderColor: "#f97316",
+      borderDash: [5, 5],
+      borderWidth: 1.5,
+      pointRadius: 0,
+      fill: false,
+      tension: 0.3,
+      opacity: 0.7,
+    });
+    datasets.push({
+      label: "SMA-12 (annual)",
+      data: sma12Data,
+      borderColor: "rgba(100,116,139,0.5)",
+      borderDash: [5, 5],
+      borderWidth: 1.5,
+      pointRadius: 0,
+      fill: false,
+      tension: 0.3,
+      opacity: 0.7,
+    });
+  }
+
   new Chart(ctx, { type: "line", data: { labels: farm.month, datasets }, options: CHART_DEFAULTS });
 
   const dist = document.getElementById("dist-chart");
@@ -2016,6 +2051,56 @@ function renderNdviCharts() {
     });
     heat.innerHTML = html || `<p class="badge">No data</p>`;
   }
+
+  // Render historical year-over-year chart
+  renderHistoricalChart();
+}
+
+function renderHistoricalChart() {
+  const ctx = document.getElementById("historical-chart");
+  if (!ctx) return;
+
+  const historical = DATA.historical || { "2024": [], "2025": [], "2026": [] };
+  const years = ["2024", "2025", "2026"];
+  const colors = ["rgba(100,116,139,0.6)", "rgba(156,163,175,0.7)", "#1d4ed8"];
+  const borderWidths = [1.5, 1.5, 2];
+  const pointRadii = [1, 1, 2];
+
+  // Extract all unique months from all years
+  const allMonths = new Set();
+  years.forEach(y => {
+    (historical[y] || []).forEach(m => {
+      allMonths.add(m.month.slice(5, 7));
+    });
+  });
+  const sortedMonths = Array.from(allMonths).sort();
+
+  const datasets = years.map((year, idx) => {
+    const yearData = historical[year] || [];
+    const dataMap = Object.fromEntries(yearData.map(m => [m.month.slice(5, 7), m.ndvi]));
+    const ndviValues = sortedMonths.map(mo => dataMap[mo] ?? null);
+
+    return {
+      label: year,
+      data: ndviValues,
+      borderColor: colors[idx],
+      backgroundColor: colors[idx].replace(/[\\d.]+\\)/, (d) => `${parseFloat(d) * 0.15})`),
+      tension: 0.35,
+      borderWidth: borderWidths[idx],
+      pointRadius: pointRadii[idx],
+      fill: false,
+    };
+  });
+
+  // Month labels (Jan-Dec)
+  const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const labels = sortedMonths.map(m => monthNames[parseInt(m) - 1] || m);
+
+  new Chart(ctx, {
+    type: "line",
+    data: { labels, datasets },
+    options: { ...CHART_DEFAULTS, plugins: { legend: { position: "top", labels: { font: { size: 12 }, usePointStyle: true } } } }
+  });
 }
 
 function renderClimateChart() {
