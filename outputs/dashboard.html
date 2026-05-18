@@ -862,6 +862,7 @@ const navItems = [
   { id: "climate",   key: "climate"   },
   { id: "land",      key: "land"      },
   { id: "benchmark", key: "benchmark" },
+  { id: "health",    key: "health"    },
   { id: "reports",   key: "reports"   },
   { id: "help",      key: "help"      },
 ];
@@ -1240,6 +1241,46 @@ function todayPage() {
     ? `<ol>${actions.map(a => `<li>${state.lang === "ta" ? a.action_ta : a.action_en}</li>`).join("")}</ol>`
     : `<p style="color:var(--muted);font-size:13px;">${t("actions.no_action") || "No actions."}</p>`;
 
+  // Trend summary (bilingual)
+  const trends = DATA.trends || [];
+  const latestTrend = trends.length > 0 ? trends[trends.length - 1] : null;
+  let trendSummaryEn = "No trend data";
+  let trendSummaryTa = "தரவு இல்லை";
+  let trendArrow = "→";
+  let trendColor = "var(--muted)";
+
+  if (latestTrend) {
+    const magnitude = Math.abs(latestTrend.trend_magnitude || 0);
+    if (latestTrend.trend_direction === "up") {
+      trendArrow = "↑";
+      trendColor = "var(--ok)";
+      trendSummaryEn = `NDVI ${trendArrow} ${magnitude.toFixed(1)}% from last month`;
+      trendSummaryTa = `NDVI ${trendArrow} கடந்த மாதம் இருந்து ${magnitude.toFixed(1)}%`;
+    } else if (latestTrend.trend_direction === "down") {
+      trendArrow = "↓";
+      trendColor = "var(--danger)";
+      trendSummaryEn = `NDVI ${trendArrow} ${magnitude.toFixed(1)}% from last month`;
+      trendSummaryTa = `NDVI ${trendArrow} கடந்த மாதம் இருந்து ${magnitude.toFixed(1)}%`;
+    } else {
+      trendSummaryEn = "NDVI stable from last month";
+      trendSummaryTa = "NDVI கடந்த மாதம் இருந்து நிலையாக உள்ளது";
+    }
+  }
+
+  const trendSummary = state.lang === "ta" ? trendSummaryTa : trendSummaryEn;
+
+  const trendSummaryHtml = `
+    <div class="card mt">
+      <div class="card-label">${t("metrics.recent_trend") || "Recent Trend"}</div>
+      <div class="metric">
+        <strong style="color:${trendColor};font-size:16px;">${trendArrow} ${trendSummary}</strong>
+        <p style="color:var(--muted);font-size:12px;margin-top:8px;">
+          ${latestTrend?.sma_3 != null ? `3-month avg: ${latestTrend.sma_3.toFixed(3)} | ` : ""}
+          ${latestTrend?.sma_12 != null ? `Annual baseline: ${latestTrend.sma_12.toFixed(3)}` : ""}
+        </p>
+      </div>
+    </div>`;
+
   // T-000026: YoY block decline table
   const yoy = DATA.ndvi_analytics?.yoy_comparison || [];
   const yoyHtml = yoy.length ? `
@@ -1281,6 +1322,7 @@ function todayPage() {
         ${thumb ? `<img class="thumb" src="${thumb}" alt="${latest}"/>` : `<p class="badge" style="margin-top:8px;">${t("messages.no_data") || "No thumbnail yet"}</p>`}
       </div>
     </div>
+    ${trendSummaryHtml}
     <div class="card mt">
       <div class="card-label">${t("metrics.rainfall_14d") || "14-Day Forecast"} ${infoButton("rainfall")}</div>
       <div class="forecast">${forecastHtml}</div>
@@ -1477,6 +1519,83 @@ function reportsPage() {
   `;
 }
 
+function healthPage() {
+  // Composite metrics placeholders for Phase 3
+  const placeholders = [
+    {
+      id: "phi",
+      name_en: "Plant Health Index",
+      name_ta: "தாவர ஆரோக்கிய குறியீடு",
+      short_en: "PHI",
+      short_ta: "PHI",
+      description_en: "Composite metric combining NDVI, stress indicators, and phenology",
+      description_ta: "NDVI, மன அழுத்த குறிகாட்டிகள் மற்றும் பினோலஜி ஆகியவற்றை இணைத்த கலவை மெட்ரிக்",
+    },
+    {
+      id: "wsi",
+      name_en: "Water Status Index",
+      name_ta: "நீர் நிலை குறியீடு",
+      short_en: "WSI",
+      short_ta: "WSI",
+      description_en: "Derived from rainfall, soil moisture, and NDWI time series",
+      description_ta: "மழைப்பொழிவு, மண்ணின் ஈரப்பதம் மற்றும் NDWI நேரத் தொடர் மூலம் பெறப்படுகிறது",
+    },
+    {
+      id: "yield",
+      name_en: "Yield Outlook",
+      name_ta: "விளைச்சல் முன்னறிவிப்பு",
+      short_en: "Yield",
+      short_ta: "விளைச்சல்",
+      description_en: "Estimated yield range [min-max] based on phenology and climate",
+      description_ta: "பினோலஜி மற்றும் காலநிலை அடிப்படையில் மதிப்பிடப்பட்ட விளைச்சல் வரம்பு",
+    },
+  ];
+
+  const cards = placeholders.map(p => {
+    const name = state.lang === "ta" ? p.name_ta : p.name_en;
+    const description = state.lang === "ta" ? p.description_ta : p.description_en;
+    return `
+      <div class="card" style="opacity:0.6;border:2px dashed var(--line);">
+        <div class="card-label" style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:24px;">⏳</span>
+          ${name}
+        </div>
+        <p style="color:var(--muted);font-size:13px;margin-bottom:12px;">${description}</p>
+        <div style="background:var(--bg);padding:12px;border-radius:6px;border:1px solid var(--line);">
+          <div style="color:var(--muted);font-size:12px;font-family:var(--mono);">
+            Coming in Phase 3
+          </div>
+          <div style="margin-top:8px;font-size:11px;color:var(--faint);">
+            ${state.lang === "ta" ? "Phase 3 இல் உள்ளடக்கம் வரும்" : "Content coming in Phase 3"}
+          </div>
+        </div>
+      </div>`;
+  }).join("");
+
+  return `
+    <div class="page-header">
+      <h1 class="page-title">${state.lang === "ta" ? "ஆரோக்கியம்" : "Health"}</h1>
+      <p class="page-sub">${state.lang === "ta" ? "கூட்டு மெட்ரிக்குகள் மற்றும் செளகர்யங்கள்" : "Composite metrics and insights"}</p>
+    </div>
+    <!-- Phase 3: Composite metrics will render here with real data, drill-down tables, and trend sparklines -->
+    <div class="grid grid-3">${cards}</div>
+    <div class="card mt" style="background:var(--bg);border:1px solid var(--line);">
+      <div class="card-label">${state.lang === "ta" ? "தரவு संरचना" : "Data Structure"}</div>
+      <div style="font-family:var(--mono);font-size:11px;overflow-x:auto;color:var(--ink-2);">
+        <pre style="margin:0;padding:8px;background:var(--paper);border-radius:4px;overflow-x:auto;">
+{
+  "metric": "phi|wsi|yield",
+  "status": "coming_soon",
+  "phase": 3,
+  "inputs": ["ndvi", "stress_indicators", "phenology"],
+  "rules_fired": [...],
+  "lineage": "Phase 3: rules engine output"
+}</pre>
+      </div>
+    </div>
+  `;
+}
+
 function helpPage() {
   const glossary = DATA.i18n[state.lang]?.glossary || {};
   const cards = Object.keys(glossary).map((key) => {
@@ -1508,6 +1627,7 @@ function renderPage() {
     case "climate":   return climatePage();
     case "land":      return landPage();
     case "benchmark": return benchmarkPage();
+    case "health":    return healthPage();
     case "reports":   return reportsPage();
     case "help":      return helpPage();
     default:          return cctvPage();
@@ -1793,7 +1913,61 @@ function renderNdviCharts() {
     });
   }
 
-  new Chart(ctx, { type: "line", data: { labels: farm.month, datasets }, options: CHART_DEFAULTS });
+  // Anomaly markers
+  const anomalies = DATA.anomalies || [];
+  if (anomalies.length > 0) {
+    // Create a mapping of month to anomaly info
+    const anomalyMap = {};
+    anomalies.forEach(a => {
+      anomalyMap[a.date] = a;
+    });
+
+    // Add anomaly dataset with custom point styling
+    const anomalyData = farm.month.map(m => {
+      const anom = anomalyMap[m];
+      return anom ? anom.value : null;
+    });
+
+    datasets.push({
+      label: "Anomalies (z > 2.0)",
+      data: anomalyData,
+      borderColor: "#dc2626",
+      backgroundColor: "#fca5a5",
+      borderWidth: 2,
+      pointRadius: 5,
+      pointStyle: 'circle',
+      fill: false,
+      tension: 0.3,
+      showLine: false,
+      borderDash: undefined,
+    });
+  }
+
+  const chartOptions = {
+    ...CHART_DEFAULTS,
+    plugins: {
+      ...CHART_DEFAULTS.plugins,
+      tooltip: {
+        enabled: true,
+        callbacks: {
+          afterLabel: function(context) {
+            if (context.datasetIndex === datasets.length - 1 && anomalies.length > 0) {
+              const month = farm.month[context.dataIndex];
+              const anom = anomalies.find(a => a.date === month);
+              if (anom) {
+                return `Severity: ${anom.severity}
+Z-score: ${anom.z_score}
+${anom.explanation}`;
+              }
+            }
+            return '';
+          }
+        }
+      }
+    }
+  };
+
+  new Chart(ctx, { type: "line", data: { labels: farm.month, datasets }, options: chartOptions });
 
   const dist = document.getElementById("dist-chart");
   if (dist && DATA.ndvi_analytics?.distribution) {
