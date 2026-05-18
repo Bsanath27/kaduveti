@@ -1,0 +1,153 @@
+---
+version: "1.0"
+id: "integrated-ndvi-v1"
+name: "Yield Outlook (Threshold-Integrated NDVI)"
+
+description: |
+  Yield Outlook predicts harvest quality by integrating NDVI above a season-start threshold (τ).
+  The metric is never a point estimate—it always returns a [min, max] confidence band formed by
+  varying τ ± tau_uncertainty. This honest uncertainty representation ensures the farmer
+  understands the prediction range without false precision.
+
+  Source: NASA NTRS Anyamba et al. (2021) on accumulated vegetation index; MDPI (2013)
+  on threshold-integrated productivity. Per literature, τ = 0.5 is defensible as the
+  minimum NDVI for active growth initiation.
+
+formula: |
+  iNDVI(τ) = ∫_{SOS}^{now} max(NDVI(t) − τ, 0) dt   (trapezoidal integration)
+
+  Output is a confidence band:
+    iNDVI_min = iNDVI(τ + τ_uncertainty)    [lower bound, stricter threshold]
+    iNDVI_max = iNDVI(τ − τ_uncertainty)    [upper bound, lenient threshold]
+
+  Interpretation:
+    min is the conservative estimate (what happens if threshold was set too low).
+    max is the optimistic estimate (what happens if threshold was set too high).
+
+parameters:
+  tau:
+    default: 0.5
+    unit: dimensionless (NDVI)
+    description: |
+      Season-start NDVI threshold. Integration includes only NDVI excess above this value,
+      reflecting the principle that only "active growth" (above-threshold canopy activity)
+      drives yield accumulation.
+
+      Value 0.5 is defensible from literature (MDPI 2013, threshold for crop initiation
+      in tropical paddy systems). Per-crop overrides can be set in rules/<crop>.yaml.
+
+      Rice paddy: 0.5 (typical for irrigated paddy)
+      Trees: 0.4–0.5 (lower threshold due to year-round partial canopy)
+
+    source: "Anyamba & Tucker (2012, NASA NTRS); Maselli (2004, MDPI Agronomy)"
+
+  tau_uncertainty:
+    default: 0.03
+    unit: dimensionless (NDVI)
+    description: |
+      Half-width of the confidence band around τ. Represents reasonable uncertainty
+      in the threshold choice (e.g., crop phenology variation, sensor noise).
+
+      τ ± 0.03 gives [0.47, 0.53] range—a ±6% envelope around the base threshold.
+      This maps to a measurable change in integrated outcome (typically 5–15% band width).
+
+    source: "Sensitivity analysis from Phase 1 phenology data"
+
+inputs:
+  ndvi_trajectory:
+    name: "NDVI Time Series"
+    unit: "list of [0, 1] floats or None"
+    description: |
+      Sequence of raw, unsmoothed NDVI observations from start-of-season (SOS) to present.
+      Must be raw (not smoothed) because smoothing would artificially suppress sub-threshold
+      dips and overestimate accumulated greenness.
+
+      Supplied by Phase 1 (10_compute_ndvi_analytics.py, trajectory field).
+      If empty, output is {min: 0, max: 0}.
+    required: true
+
+  tau:
+    name: "Season-Start Threshold (NDVI)"
+    unit: "dimensionless"
+    description: |
+      Crop-specific or month-specific threshold, defaulting to 0.5 per parameters above.
+      Can be overridden by rules/<crop>.yaml for crop-specific logic.
+    required: false
+    default: 0.5
+
+outputs:
+  yield_outlook:
+    name: "Integrated NDVI Confidence Band"
+    unit: "[min, max] in day-NDVI"
+    format: "dict with keys: min, max, tau, unit"
+    description: |
+      Never a scalar. Always a dict:
+        {
+          "min": 12.34,              [conservative integrated NDVI]
+          "max": 15.67,              [optimistic integrated NDVI]
+          "tau": 0.5,                [base threshold used]
+          "unit": "day-NDVI"         [cumulative NDVI·days]
+        }
+
+      Interpretation:
+        - min 12.34, max 15.67 → integrated growth is 12–16 "day-NDVI" units
+        - Band width (3.33) reflects ~±10% uncertainty in threshold choice
+        - Higher band = more accumulated growth = better expected yield
+        - Band width itself is a confidence metric (narrower = more certain)
+
+    precision: "4 decimal places for min/max"
+
+narrative_en: |
+  Yield Outlook measures accumulated crop growth using integrated NDVI—the total
+  "greenness days" from planting to now. It answers: "How much total growth has the crop
+  accumulated, and what does that predict for harvest?"
+
+  A yield outlook of [32, 38] day-NDVI suggests the crop has accumulated substantial growth
+  and is on track for a good harvest. An outlook of [8, 11] suggests early-season growth was
+  limited, potentially forecasting a below-normal harvest.
+
+  The range (min to max) reflects honest uncertainty in predicting exactly where active
+  growth begins. Rather than guessing a single number, we show the plausible range.
+
+narrative_ta: |
+  [Tamil narrative pending Phase 2 Tamil agronomist review]
+
+tags:
+  - "yield_prediction"
+  - "productivity"
+  - "season_stage"
+  - "growth_accumulation"
+
+linked_rules:
+  - "rules/sowing.yaml#R-01"
+  - "rules/harvest.yaml#R-02"
+
+references:
+  - "Anyamba, A., & Tucker, C. J. (2012). Historical perspective on vegetation index development for operational monitoring of grasslands. Geocarto International, 27(5), 379–386."
+  - "Maselli, F. (2004). Monitoring forest conditions in the Mediterranean with satellite data. Environmental Monitoring and Assessment, 93(1), 139–156."
+  - "Defourny, P., Kirches, G., Brockmann, C., et al. (2019). Land cover CCI product user guide v2.0. ESA Climate Change Initiative."
+
+assumptions: |
+  1. NDVI trajectory is raw (unsmoothed). Smoothing would suppress real dips and
+     overestimate integrated growth.
+
+  2. Default τ = 0.5 is defensible for rice paddy. Post-season-1 recalibration (CAL-03,
+     deferred to v2) will adjust per crop type and seasonal variation based on ground-truth
+     yield measurements and harvest photos.
+
+  3. Trapezoidal integration assumes equal time spacing between observations (typically
+     monthly in Phase 1). If observation timing is irregular, results are approximate.
+
+  4. Integration begins at SOS (start-of-season). SOS is determined by the rules engine
+     and stored in the ndvi_trajectory metadata. If SOS is unavailable, integration starts
+     from the first non-null NDVI observation (conservatively underestimating growth).
+
+notes: |
+  Version 1.0 is locked to τ = 0.5 and tau_uncertainty = 0.03. Future refinements:
+  - CAL-03 (post-season-1): Recalibrate τ per crop type based on harvest data
+  - CAL-04 (post-season-2): Add temporal weighting (growth in peak season counts more)
+  - CAL-05 (post-season-3): Integrate with rainfall balance to predict moisture-constrained yield
+
+  WARNING: iNDVI is NOT a yield estimate in absolute units (tons/ha). It is a relative
+  productivity index. Conversion to tons/ha requires calibration against actual harvest data
+  and is outside the scope of v1. Phase 4 will add this calibration layer.

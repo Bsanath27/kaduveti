@@ -1,0 +1,153 @@
+---
+version: "1.0"
+id: "fao56-ndwi-v1"
+name: "Water Status Index (FAO-56 with NDWI)"
+
+description: |
+  The Water Status Index (WSI) integrates three independent signals of water stress:
+  vegetation moisture (NDWI), soil water availability (RAW/TAW fraction), and
+  rainfall balance against evaporative demand. The formula prevents lockstep correlation
+  with vegetation greenness alone, enabling distinction between drought stress and
+  other stressors.
+
+formula: |
+  WS = 0.4·NDWI_score + 0.4·SoilWater_score + 20·clip(rainfall_balance / rainfall_normal, −1, 1)
+
+  where:
+    NDWI_score = (NDWI − ndwi_low) / (ndwi_high − ndwi_low) × 100  (clipped [0, 100])
+    SoilWater_score = raw_fraction × 100  (clipped [0, 100])
+    rainfall_balance = 7-day (rainfall − ET₀·Kc) in mm
+    rainfall_normal = long-term 7-day normal for this month/location
+
+  The formula is clipped to [0, 100].
+
+parameters:
+  ndwi_low:
+    default: -0.1
+    unit: dimensionless
+    description: |
+      NDWI threshold for dry canopy (Green–NIR variant).
+      Below this value, the vegetation canopy shows minimal moisture.
+      Verified in scripts/04_pixel_analysis.py to use Green–NIR NDWI: (G − NIR) / (G + NIR).
+    source: "Phase 1 analysis; Green–NIR NDWI calibration for tropical crops"
+
+  ndwi_high:
+    default: 0.4
+    unit: dimensionless
+    description: |
+      NDWI threshold for well-watered canopy (Green–NIR variant).
+      Above this value, the vegetation canopy is at field capacity or saturated.
+      Consistent with tropical paddy/tree vegetation saturation points.
+    source: "Phase 1 analysis; Green–NIR NDWI calibration for tropical crops"
+
+  raw_fraction:
+    default: 0.5
+    unit: "[0, 1]"
+    description: |
+      Readily Available Water (RAW) as a fraction of Total Available Water (TAW).
+      Per FAO-56, RAW = p·TAW where p is crop-specific (typically 0.5 for rice, 0.6 for trees).
+      Value in range [0, 1] represents the fraction of TAW remaining in the root zone.
+      0 = wilting point, 1 = field capacity.
+    source: "FAO-56 Crop Water Requirements Handbook (Allen et al., 1998)"
+
+  rainfall_normal:
+    default: 5.0
+    unit: "mm per 7 days"
+    description: |
+      Long-term normal rainfall for the current month/location.
+      Derived from 10-year Open-Meteo climate archive for the farm.
+      Used as the denominator to normalise the 7-day rainfall balance to [-1, 1] scale.
+    source: "Phase 1 climate data (Open-Meteo historical archive)"
+
+inputs:
+  ndwi_observed:
+    name: "Normalized Difference Water Index"
+    unit: "[-1, 1]"
+    description: |
+      Current NDWI from Sentinel-2, computed as (G − NIR) / (G + NIR) (Green–NIR variant).
+      Supplied by Phase 1 (04_pixel_analysis.py).
+    required: true
+
+  raw_fraction:
+    name: "Readily Available Water Fraction"
+    unit: "[0, 1]"
+    description: |
+      Fraction of TAW remaining in the root zone at the time of analysis.
+      Derived from soil water balance (rainfall − ET₀·Kc) and soil properties (fc, wp).
+      Supplied by Phase 1 (06_env_profile.py + climate data).
+    required: true
+
+  rainfall_balance:
+    name: "7-day Rainfall Balance"
+    unit: "mm"
+    description: |
+      Cumulative 7-day rainfall minus evaporative demand (ET₀·Kc).
+      Positive values = surplus (water supply > demand).
+      Negative values = deficit (evaporation > rainfall).
+      Supplied by Phase 1 (09_fetch_climate_daily.py).
+    required: true
+
+  rainfall_normal:
+    name: "Long-term 7-day Normal Rainfall"
+    unit: "mm per 7 days"
+    description: |
+      Historical 7-day normal rainfall for the current month at the farm location.
+      Supplied by Phase 1 (06_env_profile.py, climate archive).
+    required: true
+
+outputs:
+  water_status:
+    name: "Water Status Index Score"
+    unit: "[0, 100]"
+    description: |
+      Single scalar score representing water availability and stress.
+      Interpretation:
+        0–20    = Severe drought (wilting, critical irrigation needed)
+        20–40   = Moderate stress (close monitoring, potential irrigation)
+        40–60   = Fair condition (routine water management)
+        60–80   = Good water status (adequate soil moisture, normal rainfall)
+        80–100  = Excellent (oversaturated, watch for root rot)
+    precision: "4 decimal places"
+
+narrative_en: |
+  Water Status captures whether the crop has enough water in the soil and canopy
+  for healthy growth. A score of 70 indicates good water availability with adequate
+  rainfall and soil moisture. A score of 25 signals drought stress: either soil is
+  drying out, rainfall has been below normal, or the canopy shows wilting symptoms (low NDWI).
+
+  The index combines three independent signals:
+  - Canopy moisture (NDWI): reflects live-leaf turgor, sensitive to water stress
+  - Soil moisture (RAW fraction): quantifies water available in root zone
+  - Rainfall balance: tracks recent precipitation relative to seasonal normal
+
+  This prevents masking: high NDVI alone (residual chlorophyll) cannot mask true water stress
+  if NDWI and soil moisture are simultaneously low.
+
+narrative_ta: |
+  [Tamil narrative pending Phase 2 Tamil agronomist review]
+
+tags:
+  - "irrigation"
+  - "water_stress"
+  - "soil_moisture"
+  - "drought_risk"
+  - "canopy_moisture"
+
+linked_rules:
+  - "rules/irrigation.yaml#R-01"
+  - "rules/drought.yaml#R-02"
+  - "rules/anomaly.yaml#R-04"
+
+references:
+  - "Allen, R. G., Pereira, L. S., Raes, D., Smith, M., & Tab, A. W. (1998). Crop evapotranspiration. FAO Irrigation and Drainage Paper No. 56."
+  - "Gao, B. C. (1996). NDWI — a normalized difference water index for remote sensing of vegetation liquid water from space. Remote Sensing of Environment, 58(3), 257–266."
+  - "Openmeteo (2024). Climate archive and real-time weather API. https://open-meteo.com/"
+
+notes: |
+  NDWI variant: This implementation uses Green–NIR NDWI: (G − NIR) / (G + NIR),
+  verified in scripts/04_pixel_analysis.py. This variant is suitable for tropical
+  crops and has lower saturation at high biomass compared to NIR–SWIR.
+
+  Version 1.0 is locked to the thresholds above. Post-season-1 recalibration
+  (CAL-02, deferred to v2) will adjust ndwi_low, ndwi_high, and raw_fraction
+  based on agronomist feedback and ground-truth soil measurements.

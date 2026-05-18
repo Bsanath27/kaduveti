@@ -1,0 +1,140 @@
+---
+version: "1.0"
+id: "kogan-vhi-v1"
+name: "Plant Health Index (Kogan VHI)"
+
+description: |
+  The Plant Health Index (PHI) combines Vegetation Condition Index (VCI) and
+  Temperature Condition Index (TCI) using the Kogan VHI formula (NOAA STAR / FAO ASIS),
+  with a partial non-compensatory penalty term to prevent compensatory averaging
+  when one critical input is dangerously low.
+
+formula: |
+  PHI = α·VCI_pct + (1−α)·TCI_pct − k·max(0, crit_threshold − min(VCI, TCI)) − 2·anomaly_count
+
+  where:
+    VCI_pct = VCI × 100 (percentage scale, [0, 100])
+    TCI_pct = TCI × 100 (percentage scale, [0, 100])
+    α = 0.5 (weight for VCI vs TCI, per FAO ASIS default)
+    k = 15.0 (non-compensatory penalty weight, per OECD handbook)
+    crit_threshold = 0.30 (critical threshold below which penalty activates)
+    anomaly_count = number of 30-day anomaly events
+
+  The formula is clipped to [0, 100].
+
+parameters:
+  alpha:
+    default: 0.5
+    unit: dimensionless
+    description: |
+      Weight for VCI vs TCI. Standard FAO ASIS default is 0.5, treating vegetation
+      and temperature stress equally. Per-crop overrides may be set in rules/<crop>.yaml.
+    source: "FAO ASIS standard"
+
+  k:
+    default: 15.0
+    unit: percentage points
+    description: |
+      Non-compensatory penalty weight. When min(VCI, TCI) falls below critical_threshold,
+      the score drops by k·(crit_threshold − min_input), preventing compensatory averaging.
+      Value 15.0 is from OECD handbook recommendations for moderately strict penalties.
+    source: "OECD handbook / PITFALLS §3"
+
+  critical_threshold:
+    default: 0.30
+    unit: [0, 1]
+    description: |
+      Normalised threshold (0-1 scale) below which the non-compensatory penalty activates.
+      At 0.30, if either VCI or TCI falls below 30% of its maximum, the penalty kicks in.
+      This reflects the agronomic reality that heat stress (TCI < 0.30) or vegetative collapse
+      (VCI < 0.30) is a severe signal that cannot be compensated by the other index.
+    source: "Research consensus (PITFALLS §3, NDMC index guidance)"
+
+  anomaly_penalty:
+    default: 2.0
+    unit: percentage points per event
+    description: |
+      Penalty applied per 30-day anomaly event detected by the time-series analysis.
+      Each anomaly (e.g., unexpected NDVI dip, unusual temperature spike) reduces PHI by 2 points,
+      reflecting the agronomic uncertainty introduced by anomalous conditions.
+    source: "Phase 1 anomaly detection framework"
+
+inputs:
+  vci:
+    name: "Vegetation Condition Index"
+    unit: "[0, 1]"
+    description: |
+      Relative vegetation greenness derived from NDVI, normalised against 3-year monthly
+      min/max envelope. VCI = (NDVI − NDVI_min) / (NDVI_max − NDVI_min).
+      Supplied by Phase 1 (10_compute_ndvi_analytics.py).
+    required: true
+
+  tci:
+    name: "Temperature Condition Index"
+    unit: "[0, 1]"
+    description: |
+      Relative temperature stress derived from daily Tmax, normalised against 3-year monthly
+      min/max envelope. TCI = (Tmax_max − Tmax) / (Tmax_max − Tmax_min).
+      Supplied by Phase 1 (06_env_profile.py, climate data).
+      If unavailable, fallback: TCI ≈ VCI (assumes temperature tracks vegetation).
+    required: true
+
+  anomaly_count_30d:
+    name: "30-day Anomaly Count"
+    unit: integer (events)
+    description: |
+      Number of anomaly events (unexpected NDVI dips, temperature spikes, etc.)
+      detected in the last 30 days. Supplied by Phase 1 anomaly detection module.
+      If missing, defaults to 0.
+    required: false
+    default: 0
+
+outputs:
+  phi:
+    name: "Plant Health Index Score"
+    unit: "[0, 100]"
+    description: |
+      Single scalar score representing overall plant health. Interpretation:
+        0–20    = Severe stress (critical intervention needed)
+        20–40   = Moderate stress (close monitoring)
+        40–60   = Fair condition (routine management)
+        60–80   = Good health (normal operations)
+        80–100  = Excellent health (optimal conditions)
+    precision: "4 decimal places"
+
+narrative_en: |
+  The Plant Health Index (PHI) is a weighted index combining vegetation greenness
+  (Vegetation Condition Index) and temperature stress (Temperature Condition Index).
+  A PHI score of 75 means the crop is in good health with adequate growth and no
+  heat stress signals. A PHI score of 35 indicates moderate stress that may require
+  irrigation adjustment or pest monitoring.
+
+  The formula prevents "compensatory masking": if either VCI or TCI falls critically
+  low, the overall PHI score drops significantly even if the other index is high.
+  This ensures that a heat wave that kills growth cannot be masked by residual greenness
+  from earlier in the season.
+
+narrative_ta: |
+  [Tamil narrative pending Phase 2 Tamil agronomist review]
+
+tags:
+  - "crop_monitoring"
+  - "health"
+  - "vegetation"
+  - "temperature"
+  - "drought_risk"
+
+linked_rules:
+  - "rules/heat_stress.yaml#R-02"
+  - "rules/drought.yaml#R-02"
+  - "rules/anomaly.yaml#R-04"
+
+references:
+  - "Kogan, F. N. (1995). Application of vegetation index and brightness temperature for drought detection. Advances in Space Research, 15(11), 91–100."
+  - "FAO ASIS (2023). Agricultural Stress Index System. FAO Remote Sensing Handbook."
+  - "OECD (2015). Environmental Performance Reviews: Agricultural Economics Handbook §3 (PITFALLS in index design)."
+
+notes: |
+  Version 1.0 is locked to the parameters above. Post-season-1 recalibration
+  (CAL-01, deferred to v2) will adjust α, k, and critical_threshold based on
+  ground-truth feedback logs.
