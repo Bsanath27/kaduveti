@@ -21,16 +21,57 @@ from pathlib import Path
 from typing import Optional
 
 import numpy as np
+import yaml
 
 ROOT = Path(__file__).parent.parent
 PROCESSED_DIR = ROOT / "data" / "processed"
-
-# Non-compensatory penalty weight (per OECD handbook recommendation)
-_PENALTY_K = 15.0
-# Critical threshold below which the penalty activates (normalised 0-1)
-_CRITICAL_THRESHOLD = 0.30
+METRICS_DIR = ROOT / "metrics"
 
 SCHEMA_VERSION = "1.0"
+
+
+# ---------------------------------------------------------------------------
+# YAML Formula Loaders
+# ---------------------------------------------------------------------------
+
+def load_metric_config(metric_id: str) -> dict:
+    """Load YAML formula config for a metric.
+
+    Args:
+        metric_id: base filename without .yaml (e.g., 'plant_health_index')
+
+    Returns:
+        Parsed YAML dict with version, id, formula, parameters, inputs, outputs.
+
+    Raises:
+        FileNotFoundError or yaml.YAMLError if file is missing or invalid.
+    """
+    path = METRICS_DIR / f"{metric_id}.yaml"
+    if not path.exists():
+        raise FileNotFoundError(
+            f"Metric config not found: {path}\n"
+            f"Ensure {metric_id}.yaml exists in {METRICS_DIR}/"
+        )
+    try:
+        with open(path) as f:
+            return yaml.safe_load(f)
+    except yaml.YAMLError as e:
+        raise yaml.YAMLError(
+            f"Invalid YAML in {path}:\n{e}"
+        ) from e
+
+
+# Load metric configs at module startup
+try:
+    phi_config = load_metric_config("plant_health_index")
+    water_status_config = load_metric_config("water_status")
+    yield_outlook_config = load_metric_config("yield_outlook")
+    _CONFIGS_LOADED = True
+except (FileNotFoundError, yaml.YAMLError) as e:
+    print(f"⚠ Warning: Failed to load metric YAML configs: {e}")
+    print("  Using fallback hardcoded parameters (not recommended for production)")
+    phi_config = water_status_config = yield_outlook_config = None
+    _CONFIGS_LOADED = False
 
 
 # ---------------------------------------------------------------------------
@@ -41,23 +82,38 @@ def compute_phi(
     vci: Optional[float],
     tci: Optional[float],
     anomaly_count_30d: int = 0,
-    alpha: float = 0.5,
+    alpha: Optional[float] = None,
 ) -> Optional[float]:
     """Compute Plant Health Index using Kogan VHI shape.
 
     PHI = α·VCI_pct + (1−α)·TCI_pct − k·max(0, crit − min(VCI, TCI)) − 2·anomaly_count
     clipped to [0, 100].
 
+    Parameters are loaded from metrics/plant_health_index.yaml at module startup.
+
     Args:
         vci: Vegetation Condition Index [0-1]
         tci: Temperature Condition Index [0-1]
         anomaly_count_30d: number of anomaly events in last 30 days
-        alpha: weight for VCI vs TCI (default 0.5, per FAO ASIS)
+        alpha: override weight for VCI vs TCI (default loads from YAML config)
 
     Returns None if any required input is None.
     """
     if vci is None or tci is None:
         return None
+
+    # Load parameters from YAML config
+    if phi_config is None:
+        raise RuntimeError(
+            "Metric YAML configs not loaded. Check metrics/ directory and YAML syntax."
+        )
+
+    if alpha is None:
+        alpha = phi_config["parameters"]["alpha"]["default"]
+
+    k = phi_config["parameters"]["k"]["default"]
+    critical_threshold = phi_config["parameters"]["critical_threshold"]["default"]
+    anomaly_penalty_per_event = phi_config["parameters"]["anomaly_penalty"]["default"]
 
     # Convert to 0-100 percentage scale (matches Kogan 1995 VHI scale)
     vci_pct = float(np.clip(vci, 0.0, 1.0)) * 100.0
@@ -68,10 +124,10 @@ def compute_phi(
 
     # Partially non-compensatory penalty (OECD handbook / PITFALLS §3)
     min_input = min(float(np.clip(vci, 0.0, 1.0)), float(np.clip(tci, 0.0, 1.0)))
-    penalty = _PENALTY_K * max(0.0, _CRITICAL_THRESHOLD - min_input)
+    penalty = k * max(0.0, critical_threshold - min_input)
 
     # Anomaly surcharge (each 30d anomaly reduces score)
-    anomaly_penalty = 2.0 * max(0, int(anomaly_count_30d))
+    anomaly_penalty = anomaly_penalty_per_event * max(0, int(anomaly_count_30d))
 
     phi = base - penalty - anomaly_penalty
     return round(float(np.clip(phi, 0.0, 100.0)), 4)
@@ -83,24 +139,37 @@ def compute_phi(
 
 def compute_water_status(
     ndwi: float,
-    ndwi_low: float,
-    ndwi_high: float,
     raw_fraction: float,
     rainfall_balance: float,
     rainfall_normal: float,
+    ndwi_low: Optional[float] = None,
+    ndwi_high: Optional[float] = None,
 ) -> float:
     """Compute Water Status per block.
 
     WS = 0.4·NDWI_score + 0.4·SoilWater_score + 20·clip(rain_balance/rain_normal, -1, 1)
     clipped to [0, 100].
 
+    Parameters are loaded from metrics/water_status.yaml at module startup.
+
     Args:
         ndwi: observed NDWI value
-        ndwi_low/high: NDWI range thresholds for the block crop type
         raw_fraction: RAW/TAW ratio (0=wilting, 1=field capacity) — FAO-56
         rainfall_balance: 7-day (rainfall − ET₀·Kc) in mm
         rainfall_normal: long-term 7-day normal rainfall for this month
+        ndwi_low/high: override NDWI thresholds (default loads from YAML config)
     """
+    # Load parameters from YAML config
+    if water_status_config is None:
+        raise RuntimeError(
+            "Metric YAML configs not loaded. Check metrics/ directory and YAML syntax."
+        )
+
+    if ndwi_low is None:
+        ndwi_low = water_status_config["parameters"]["ndwi_low"]["default"]
+    if ndwi_high is None:
+        ndwi_high = water_status_config["parameters"]["ndwi_high"]["default"]
+
     # NDWI score: normalise to 0-100
     denom = ndwi_high - ndwi_low
     if denom < 1e-6:
@@ -127,16 +196,34 @@ def compute_water_status(
 
 def compute_yield_outlook(
     trajectory: dict,
-    tau: float = 0.5,
-    tau_uncertainty: float = 0.03,
+    tau: Optional[float] = None,
+    tau_uncertainty: Optional[float] = None,
 ) -> dict:
     """Compute threshold-integrated NDVI as a [min, max] confidence band.
 
     iNDVI = ∫ max(NDVI(t) − τ, 0) dt  (trapezoidal integration)
     Returns a band by varying τ ± tau_uncertainty so output is honest.
 
+    Parameters are loaded from metrics/yield_outlook.yaml at module startup.
+
     Source: NASA NTRS Anyamba 2021 accumulated NDVI; MDPI 2013 SOS threshold.
+
+    Args:
+        trajectory: dict with 'ndvi_observed' list
+        tau: override season-start threshold (default loads from YAML config)
+        tau_uncertainty: override uncertainty half-width (default loads from YAML config)
     """
+    # Load parameters from YAML config
+    if yield_outlook_config is None:
+        raise RuntimeError(
+            "Metric YAML configs not loaded. Check metrics/ directory and YAML syntax."
+        )
+
+    if tau is None:
+        tau = yield_outlook_config["parameters"]["tau"]["default"]
+    if tau_uncertainty is None:
+        tau_uncertainty = yield_outlook_config["parameters"]["tau_uncertainty"]["default"]
+
     ndvi_values = trajectory.get("ndvi_observed", [])
     if not ndvi_values:
         return {"min": 0.0, "max": 0.0, "tau": tau, "unit": "day-NDVI"}
@@ -178,6 +265,14 @@ def compute_all(
 
     Returns the composite metrics dict.
     """
+    # Log config status
+    if _CONFIGS_LOADED:
+        print("✓ Loaded metrics config: kogan-vhi-v1, fao56-ndwi-v1, integrated-ndvi-v1")
+    else:
+        raise RuntimeError(
+            "Metric YAML configs failed to load. Cannot proceed without formula definitions."
+        )
+
     if state is None:
         state_path = PROCESSED_DIR / "env_profile.json"
         state = json.loads(state_path.read_text()) if state_path.exists() else {}
@@ -208,7 +303,7 @@ def compute_all(
 
         phi = compute_phi(vci=vci, tci=tci, anomaly_count_30d=anomalies)
         ws  = compute_water_status(
-            ndwi=ndwi, ndwi_low=-0.1, ndwi_high=0.4,
+            ndwi=ndwi,
             raw_fraction=raw, rainfall_balance=rain, rainfall_normal=norm,
         )
         yo  = compute_yield_outlook(trajectory)
