@@ -143,6 +143,24 @@ def download_band(item, band_key, aoi_bbox):
 # ─────────────────────────────────────────────────────────────────────────────
 
 def compute_indices(red, nir, green):
+    """
+    Compute vegetation and water indices from Sentinel-2 bands.
+
+    NDVI (Normalized Difference Vegetation Index):
+      NDVI = (NIR − Red) / (NIR + Red)
+      Range: [-1, 1], where > 0.5 indicates dense vegetation
+
+    NDWI (Normalized Difference Water Index) — Green–NIR variant:
+      NDWI = (Green − NIR) / (Green + NIR)
+      Range: [-1, 1], where:
+        < -0.1 = dry canopy (no moisture)
+        -0.1 to 0.4 = intermediate moisture
+        > 0.4 = well-watered/saturated canopy
+
+      This variant (Green–NIR, per Gao 1996) is more suitable for tropical crops
+      and has lower saturation at high biomass compared to NIR–SWIR variant.
+      Thresholds are calibrated in metrics/water_status.yaml (ndwi_low=-0.1, ndwi_high=0.4).
+    """
     with np.errstate(divide="ignore", invalid="ignore"):
         ndvi = np.where((nir + red) > 0, (nir - red) / (nir + red), np.nan)
         ndwi = np.where((green + nir) > 0, (green - nir) / (green + nir), np.nan)
