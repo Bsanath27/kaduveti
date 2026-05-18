@@ -1,0 +1,162 @@
+{
+  "generated_at": "2026-05-18T16:39:15.693301",
+  "schema_version": "1.0",
+  "blocks": {
+    "0": {
+      "phi": 70.0,
+      "water_status": 58.4,
+      "yield_outlook": {
+        "min": 0.22,
+        "max": 0.385,
+        "tau": 0.5,
+        "unit": "day-NDVI"
+      },
+      "inputs": {
+        "vci": 0.68,
+        "tci": 0.72,
+        "ndvi_observed": 0.65,
+        "ndwi_observed": 0.18,
+        "raw_fraction": 0.65,
+        "rainfall_balance": 2.5,
+        "anomaly_count_30d": 0
+      },
+      "baselines": {
+        "vci_range": {
+          "min": 33.5333,
+          "max": 92.2833,
+          "median": 80.45
+        },
+        "tci_range": {
+          "min": 33.5333,
+          "max": 92.2833,
+          "median": 80.45
+        },
+        "ndvi_range": {
+          "min": 0.4012,
+          "max": 0.7537,
+          "median": 0.6827
+        },
+        "ndwi_range": {
+          "min": -0.1,
+          "max": 0.4
+        },
+        "raw_fraction_threshold": 0.65,
+        "rainfall_normal": 5.0
+      },
+      "rules_fired": [],
+      "formula_id": {
+        "phi": "kogan-vhi-v1",
+        "water_status": "fao56-ndwi-v1",
+        "yield_outlook": "integrated-ndvi-v1"
+      },
+      "lineage": {
+        "computed_at": "2026-05-18T16:39:15.693147",
+        "schema_version": "1.0"
+      }
+    },
+    "1": {
+      "phi": 60.5,
+      "water_status": 35.6,
+      "yield_outlook": {
+        "min": 0.065,
+        "max": 0.22,
+        "tau": 0.5,
+        "unit": "day-NDVI"
+      },
+      "inputs": {
+        "vci": 0.6,
+        "tci": 0.65,
+        "ndvi_observed": 0.58,
+        "ndwi_observed": 0.12,
+        "raw_fraction": 0.55,
+        "rainfall_balance": -1.0,
+        "anomaly_count_30d": 1
+      },
+      "baselines": {
+        "vci_range": {
+          "min": 35.2167,
+          "max": 97.65,
+          "median": 77.5333
+        },
+        "tci_range": {
+          "min": 35.2167,
+          "max": 97.65,
+          "median": 77.5333
+        },
+        "ndvi_range": {
+          "min": 0.4113,
+          "max": 0.7859,
+          "median": 0.6652
+        },
+        "ndwi_range": {
+          "min": -0.1,
+          "max": 0.4
+        },
+        "raw_fraction_threshold": 0.55,
+        "rainfall_normal": 5.0
+      },
+      "rules_fired": [],
+      "formula_id": {
+        "phi": "kogan-vhi-v1",
+        "water_status": "fao56-ndwi-v1",
+        "yield_outlook": "integrated-ndvi-v1"
+      },
+      "lineage": {
+        "computed_at": "2026-05-18T16:39:15.693240",
+        "schema_version": "1.0"
+      }
+    },
+    "2": {
+      "phi": 29.25,
+      "water_status": 0.0,
+      "yield_outlook": {
+        "min": 0.0,
+        "max": 0.0,
+        "tau": 0.5,
+        "unit": "day-NDVI"
+      },
+      "inputs": {
+        "vci": 0.25,
+        "tci": 0.35,
+        "ndvi_observed": 0.3,
+        "ndwi_observed": -0.05,
+        "raw_fraction": 0.3,
+        "rainfall_balance": -5.0,
+        "anomaly_count_30d": 0
+      },
+      "baselines": {
+        "vci_range": {
+          "min": 0.0,
+          "max": 54.1833,
+          "median": 14.2833
+        },
+        "tci_range": {
+          "min": 0.0,
+          "max": 54.1833,
+          "median": 14.2833
+        },
+        "ndvi_range": {
+          "min": 0.1969,
+          "max": 0.5251,
+          "median": 0.2857
+        },
+        "ndwi_range": {
+          "min": -0.1,
+          "max": 0.4
+        },
+        "raw_fraction_threshold": 0.3,
+        "rainfall_normal": 5.0
+      },
+      "rules_fired": [],
+      "formula_id": {
+        "phi": "kogan-vhi-v1",
+        "water_status": "fao56-ndwi-v1",
+        "yield_outlook": "integrated-ndvi-v1"
+      },
+      "lineage": {
+        "computed_at": "2026-05-18T16:39:15.693299",
+        "schema_version": "1.0"
+      }
+    }
+  }
+}
