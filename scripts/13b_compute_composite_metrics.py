@@ -250,6 +250,78 @@ def compute_yield_outlook(
 
 
 # ---------------------------------------------------------------------------
+# Helper: Build baseline envelope for drill-down context
+# ---------------------------------------------------------------------------
+
+def _build_baseline_envelope(baseline_monthly: dict, block: dict, raw: float, rainfall_normal: float) -> dict:
+    """Construct baseline context for drill-down UI.
+
+    Args:
+        baseline_monthly: dict keyed by month (MM) with mean/std/n per month from Phase 1
+        block: current block data
+        raw: current RAW fraction
+        rainfall_normal: long-term normal rainfall for this month
+
+    Returns:
+        dict with min/max/median ranges for each metric input, plus RAW/rainfall normal
+    """
+    # Extract NDVI values from baseline to compute envelope
+    ndvi_values = []
+    for month_data in baseline_monthly.values():
+        if isinstance(month_data, dict) and "mean" in month_data and month_data["mean"] is not None:
+            ndvi_values.append(month_data["mean"])
+
+    # Compute min/max/median for VCI envelope (from NDVI range)
+    if ndvi_values:
+        ndvi_min = round(float(np.min(ndvi_values)), 4)
+        ndvi_max = round(float(np.max(ndvi_values)), 4)
+        ndvi_median = round(float(np.median(ndvi_values)), 4)
+
+        # Convert NDVI envelope to VCI envelope
+        # VCI = (NDVI − 0.2) / 0.6, clipped to [0, 1]
+        vci_min = round(float(np.clip((ndvi_min - 0.2) / 0.6, 0.0, 1.0)) * 100, 4)
+        vci_max = round(float(np.clip((ndvi_max - 0.2) / 0.6, 0.0, 1.0)) * 100, 4)
+        vci_median = round(float(np.clip((ndvi_median - 0.2) / 0.6, 0.0, 1.0)) * 100, 4)
+    else:
+        vci_min = vci_max = vci_median = None
+        ndvi_min = ndvi_max = ndvi_median = None
+
+    # TCI envelope (often same as VCI when LST not available)
+    tci_min = vci_min
+    tci_max = vci_max
+    tci_median = vci_median
+
+    # NDWI envelope (from block data if available, else default)
+    ndwi = block.get("ndwi_observed", 0.15)
+    ndwi_min = -0.1
+    ndwi_max = 0.4
+
+    return {
+        "vci_range": {
+            "min": vci_min,
+            "max": vci_max,
+            "median": vci_median,
+        },
+        "tci_range": {
+            "min": tci_min,
+            "max": tci_max,
+            "median": tci_median,
+        },
+        "ndvi_range": {
+            "min": ndvi_min,
+            "max": ndvi_max,
+            "median": ndvi_median,
+        },
+        "ndwi_range": {
+            "min": ndwi_min,
+            "max": ndwi_max,
+        },
+        "raw_fraction_threshold": raw,
+        "rainfall_normal": rainfall_normal,
+    }
+
+
+# ---------------------------------------------------------------------------
 # METRIC-05 — compute_all: write composite_metrics.json
 # ---------------------------------------------------------------------------
 
@@ -281,6 +353,18 @@ def compute_all(
         PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
         output_path = PROCESSED_DIR / "composite_metrics.json"
 
+    # Load Phase 1 baseline envelopes if available
+    baselines_by_block: dict = {}
+    try:
+        ndvi_analytics_path = PROCESSED_DIR / "ndvi_analytics.json"
+        if ndvi_analytics_path.exists():
+            ndvi_data = json.loads(ndvi_analytics_path.read_text())
+            baselines_by_block = ndvi_data.get("seasonal_baseline", {}).get("blocks", {})
+            if baselines_by_block:
+                print(f"✓ Loaded baseline envelopes for {len(baselines_by_block)} blocks")
+    except (FileNotFoundError, json.JSONDecodeError, KeyError):
+        print("⚠ Could not load Phase 1 baselines; composite_metrics.json will have empty baselines")
+
     blocks_out: dict = {}
     blocks_in = state.get("blocks", {})
 
@@ -308,6 +392,10 @@ def compute_all(
         )
         yo  = compute_yield_outlook(trajectory)
 
+        # Construct baseline data from Phase 1 analysis
+        baseline_obj = baselines_by_block.get(str(block_id), {})
+        baselines_out = _build_baseline_envelope(baseline_obj, block, raw, norm)
+
         blocks_out[str(block_id)] = {
             "phi":           phi,
             "water_status":  ws,
@@ -321,7 +409,8 @@ def compute_all(
                 "rainfall_balance":  rain,
                 "anomaly_count_30d": anomalies,
             },
-            "rules_fired":  [],   # populated by rules engine in a full pipeline run
+            "baselines":     baselines_out,
+            "rules_fired":   [],   # populated by rules engine in a full pipeline run
             "formula_id": {
                 "phi":          "kogan-vhi-v1",
                 "water_status": "fao56-ndwi-v1",
