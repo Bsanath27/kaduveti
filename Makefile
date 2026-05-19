@@ -47,7 +47,7 @@ rules:
 	$(PYTHON) scripts/13_run_rules_engine.py
 
 dashboard:
-	$(PYTHON) scripts/15_build_dashboard_v2.py
+	$(PYTHON) scripts/16_build_dashboard_v3.py
 
 report:
 	$(PYTHON) scripts/14_generate_health_pdf.py --lang both --no-llm || true
