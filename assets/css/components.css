@@ -378,7 +378,336 @@ nav#nav button.active::after {
   display: block;
 }
 
-/* ── 20. Responsive contract ────────────────────────────────────────── */
+/* ── 20. Modal backdrop (drill-down) ────────────────────────────────── */
+.modal-backdrop {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(15, 23, 42, 0.5);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-backdrop.active {
+  display: flex;
+}
+
+/* ── 21. Modal dialog ────────────────────────────────────────────────── */
+.modal {
+  position: relative;
+  background: var(--paper);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 10px 40px rgba(15, 23, 42, 0.3);
+  max-width: 600px;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: var(--space-6);
+  border: 1px solid var(--line);
+  font-family: var(--sans);
+  animation: modalFadeIn 0.2s ease;
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.modal-header h2 {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: var(--muted);
+  padding: 0;
+  min-width: var(--touch-target-min);
+  min-height: var(--touch-target-min);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+
+.modal-close:hover {
+  color: var(--ink);
+  background: var(--accent-dim);
+}
+
+/* ── 22. Modal body ─────────────────────────────────────────────────── */
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* ── 23. Drill-down table ────────────────────────────────────────────── */
+.drill-down-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0;
+  font-size: 14px;
+}
+
+.drill-down-table thead {
+  background: var(--bg);
+  border-bottom: 2px solid var(--line);
+}
+
+.drill-down-table th {
+  padding: var(--space-2) var(--space-4);
+  text-align: left;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.drill-down-table td {
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.drill-down-table .input-row:hover {
+  background: rgba(11, 97, 214, 0.05);
+}
+
+.drill-down-table .input-value {
+  font-weight: 600;
+  font-family: var(--mono);
+}
+
+.drill-down-table .input-baseline {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.drill-down-table .input-verdict {
+  font-weight: 700;
+}
+
+.input-verdict.good {
+  color: var(--ok);
+}
+
+.input-verdict.elevated {
+  color: var(--warn);
+}
+
+.input-verdict.critical {
+  color: var(--danger);
+}
+
+/* ── 24. Rules fired section ────────────────────────────────────────── */
+.rules-fired {
+  margin: 0;
+  padding: var(--space-4);
+  background: var(--bg);
+  border-radius: var(--radius-md);
+  border-left: 4px solid var(--accent);
+}
+
+.rules-fired h3 {
+  margin: 0 0 var(--space-4) 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.rules-fired ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.rules-fired li {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  font-size: 13px;
+}
+
+.rules-fired li:last-child {
+  border-bottom: none;
+}
+
+.rules-fired code {
+  display: inline-block;
+  font-size: 11px;
+  color: var(--muted);
+  font-family: var(--mono);
+  background: rgba(0, 0, 0, 0.04);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  margin-right: var(--space-2);
+}
+
+/* ── 25. Formula section ────────────────────────────────────────────── */
+.formula-section {
+  margin: 0;
+  padding: var(--space-4);
+  background: var(--bg);
+  border-radius: var(--radius-md);
+  border-left: 4px solid var(--accent);
+}
+
+.formula-section summary {
+  cursor: pointer;
+  font-weight: 700;
+  user-select: none;
+  padding: var(--space-2) 0;
+  color: var(--ink);
+  font-size: 14px;
+  transition: color var(--transition-fast);
+}
+
+.formula-section summary:hover {
+  color: var(--accent);
+}
+
+.formula-code {
+  display: block;
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: var(--radius-sm);
+  font-family: var(--mono);
+  font-size: 12px;
+  overflow-x: auto;
+  color: var(--ink);
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.5;
+}
+
+.formula-result {
+  margin: var(--space-4) 0 0 0;
+  font-size: 14px;
+  padding: var(--space-2) 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  padding-top: var(--space-4);
+}
+
+/* ── 26. Feedback section ───────────────────────────────────────────── */
+.feedback-section {
+  margin: 0;
+  padding: var(--space-4);
+  background: rgba(27, 156, 133, 0.05);
+  border-radius: var(--radius-md);
+  border-left: 4px solid var(--ok);
+}
+
+.feedback-section h3 {
+  margin: 0 0 var(--space-4) 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.feedback-section p {
+  margin: var(--space-2) 0;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.feedback-section .btn-primary {
+  background: var(--ok);
+  color: white;
+  border: none;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 14px;
+  min-height: var(--touch-target-min);
+  transition: background var(--transition-fast);
+  font-family: var(--sans);
+}
+
+.feedback-section .btn-primary:hover {
+  background: var(--color-green-600);
+  opacity: 0.9;
+}
+
+/* ── 27. Modal footer ────────────────────────────────────────────────── */
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-4);
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-6);
+  margin-top: var(--space-6);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 14px;
+  min-height: var(--touch-target-min);
+  transition: background var(--transition-fast);
+  font-family: var(--sans);
+}
+
+.btn-primary:hover {
+  background: var(--accent-2);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 14px;
+  min-height: var(--touch-target-min);
+  transition: all var(--transition-fast);
+  font-family: var(--sans);
+}
+
+.btn-secondary:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ── 28. Responsive contract ────────────────────────────────────────── */
 @media (max-width: 639px) {
   .topbar {
     height: var(--topbar-height-mobile);
@@ -399,6 +728,26 @@ nav#nav button.active::after {
 
   body {
     font-size: 14px;
+  }
+
+  .modal {
+    max-width: 95vw;
+    max-height: 90vh;
+    padding: var(--space-4);
+  }
+
+  .modal-header h2 {
+    font-size: 18px;
+  }
+
+  .drill-down-table th,
+  .drill-down-table td {
+    padding: var(--space-1) var(--space-2);
+    font-size: 12px;
+  }
+
+  .drill-down-table th {
+    font-size: 10px;
   }
 }
 
