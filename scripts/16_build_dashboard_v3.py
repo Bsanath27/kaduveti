@@ -13,7 +13,7 @@ ROOT = Path(__file__).parent.parent
 RAW = ROOT / "data" / "raw"
 PROCESSED = ROOT / "data" / "processed"
 THUMBS = ROOT / "data" / "rasters" / "thumbnails"
-OUT = ROOT / "outputs" / "dashboard_v3.html"
+OUT = ROOT / "outputs" / "dashboard.html"
 
 
 def load_json(path: Path, default=None):
