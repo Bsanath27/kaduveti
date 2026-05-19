@@ -1,0 +1,1280 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Kaduveti Farm — Composite Metrics Dashboard v3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<style>
+/**
+ * Kaduveti Farm — Design System Tokens (UI-02)
+ *
+ * Single source of truth shared by:
+ *   - outputs/dashboard_v3.html  (unified shell)
+ *   - templates/health_card.css  (PDF health card)
+ *
+ * Three-tier architecture:
+ *   1. Primitives  — raw values, no semantic meaning
+ *   2. Semantic    — intent-named aliases (mapped to primitives)
+ *   3. Component   — component-scoped overrides (in components.css)
+ */
+
+/* ── 1. Primitives ──────────────────────────────────────────────── */
+:root {
+  /* Neutral scale */
+  --color-slate-950: #0f172a;
+  --color-slate-700: #334155;
+  --color-slate-500: #667085;
+  --color-slate-300: #d0d5dd;
+  --color-slate-100: #f1f5f9;
+  --color-slate-050: #f5f6f7;
+  --color-white:     #ffffff;
+
+  /* Brand blue */
+  --color-blue-700:  #0e3a7a;
+  --color-blue-600:  #0b61d6;
+  --color-blue-100:  #dbeafe;
+
+  /* Status */
+  --color-green-600: #1b9c85;
+  --color-amber-400: #f4a259;
+  --color-red-600:   #d72638;
+
+  /* Tamil / South India warm accent */
+  --color-saffron:   #ff9933;
+
+  /* Typography */
+  --font-sans-stack: "IBM Plex Sans", "Noto Sans Tamil", system-ui, sans-serif;
+  --font-mono-stack: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+/* ── 2. Semantic tokens ──────────────────────────────────────────── */
+:root {
+  /* Text */
+  --ink:    var(--color-slate-950);  /* primary text */
+  --muted:  var(--color-slate-500);  /* secondary / metadata */
+
+  /* Borders & dividers */
+  --line:   var(--color-slate-300);
+
+  /* Surfaces */
+  --paper:  var(--color-white);      /* card / panel background */
+  --bg:     var(--color-slate-050);  /* page background */
+
+  /* Brand */
+  --accent:   var(--color-blue-600);
+  --accent-2: var(--color-blue-700);
+
+  /* Status — maps to rules engine severity */
+  --ok:     var(--color-green-600);
+  --warn:   var(--color-amber-400);
+  --danger: var(--color-red-600);
+
+  /* Dim variants for pill backgrounds */
+  --ok-dim:     rgba(27,156,133,0.09);
+  --warn-dim:   rgba(244,162,89,0.09);
+  --danger-dim: rgba(215,38,56,0.09);
+  --accent-dim: rgba(11,97,214,0.08);
+
+  /* Typography */
+  --sans: var(--font-sans-stack);
+  --mono: var(--font-mono-stack);
+
+  /* Spacing scale (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;   /* major section break */
+
+  /* Border radius */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 3px rgba(15,23,42,0.08);
+  --shadow-md: 0 4px 12px rgba(15,23,42,0.12);
+
+  /* Transitions */
+  --transition-fast: 120ms ease;
+}
+
+/* ── Dark mode (future) ──────────────────────────────────────────── */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink:   #f1f5f9;
+    --muted: #94a3b8;
+    --line:  #334155;
+    --paper: #1e293b;
+    --bg:    #0f172a;
+  }
+}
+
+/* ── 4. Self-hosted fonts ─────────────────────────────────────────── */
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("../fonts/IBMPlexSans-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("../fonts/IBMPlexSans-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Noto Sans Tamil";
+  src: url("../fonts/NotoSansTamil-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+  unicode-range: U+0B80-U+0BFF, U+200C-U+200D, U+25CC;
+}
+
+/**
+ * Kaduveti Farm — Component Tier CSS (UI-02)
+ *
+ * Structural dimensions, BEM-lite component classes, and responsive breakpoints.
+ * Consumes tokens from assets/css/tokens.css via var() references.
+ *
+ * NO hex literals (except inside rgba() for dim variants).
+ * NO spacing px values (only var(--space-N)).
+ * NO color declarations (only var(--token)).
+ */
+
+/* ── 1. Structural Dimensions (component-level, not spacing tokens) ─────── */
+:root {
+  --card-padding: 20px;
+  --card-padding-compact: 12px;
+  --topbar-h-padding: 28px;
+  --topbar-height: 52px;
+  --topbar-height-mobile: 48px;
+  --touch-target-min: 44px;
+}
+
+/* ── 2. Language-driven font switching ─────────────────────────────────── */
+:lang(ta) { font-family: "Noto Sans Tamil", system-ui, sans-serif; }
+:lang(en) { font-family: "IBM Plex Sans", system-ui, sans-serif; }
+
+/* ── 3. Hide scrollbar utility ────────────────────────────────────────── */
+nav#nav::-webkit-scrollbar { display: none; }
+
+/* ── 4. Base element styles ──────────────────────────────────────────── */
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  margin: 0;
+  line-height: 1.55;
+  font-size: 14px;
+}
+
+/* ── 5. Layout components ────────────────────────────────────────────── */
+.topbar {
+  position: sticky;
+  top: 0;
+  height: var(--topbar-height);
+  padding: 0 var(--topbar-h-padding);
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 10;
+}
+
+.brand-mark {
+  width: 24px;
+  height: 24px;
+  background: var(--accent);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+}
+
+nav#nav {
+  display: flex;
+  flex-direction: row;
+  gap: var(--space-2);
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0 var(--topbar-h-padding);
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+}
+
+nav#nav button {
+  min-height: var(--touch-target-min);
+  padding: var(--space-2) var(--space-4);
+  background: transparent;
+  border: 0;
+  font-family: var(--sans);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  cursor: pointer;
+  position: relative;
+  transition: color var(--transition-fast);
+}
+
+nav#nav button:hover {
+  color: var(--ink);
+}
+
+nav#nav button.active {
+  color: var(--ink);
+}
+
+nav#nav button.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--accent);
+}
+
+/* ── 6. Card component ──────────────────────────────────────────────── */
+.card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: var(--card-padding);
+  box-shadow: var(--shadow-sm);
+}
+
+.card--compact {
+  padding: var(--card-padding-compact);
+}
+
+/* ── 7. KPI display ────────────────────────────────────────────────── */
+.kpi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.kpi .value {
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  font-family: var(--mono);
+}
+
+.kpi .label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+/* ── 8. Pill badges ────────────────────────────────────────────────── */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+
+.pill-ok {
+  background: var(--ok-dim);
+  color: var(--ok);
+}
+
+.pill-warn {
+  background: var(--warn-dim);
+  color: var(--warn);
+}
+
+.pill-danger {
+  background: var(--danger-dim);
+  color: var(--danger);
+}
+
+/* ── 9. Badge component ────────────────────────────────────────────── */
+.badge-info {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--ok-dim);
+  color: var(--ok);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+
+.badge-advice {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--warn-dim);
+  color: var(--warn);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+
+.badge-warn {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--warn-dim);
+  color: var(--warn);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+
+.badge-alert {
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--danger-dim);
+  color: var(--danger);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+}
+
+/* ── 10. Action card ────────────────────────────────────────────────── */
+.action-card {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: var(--card-padding);
+  border-left: 4px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.action-card--alert {
+  border-left-color: var(--danger);
+}
+
+.action-card--warn {
+  border-left-color: var(--warn);
+}
+
+.action-card--advice {
+  border-left-color: var(--warn);
+}
+
+.action-card--info {
+  border-left-color: var(--ok);
+}
+
+/* ── 11. Diff banner ────────────────────────────────────────────────── */
+.diff-banner {
+  padding: var(--space-2) var(--topbar-h-padding);
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+.diff-banner--new {
+  border-left: 4px solid var(--warn);
+}
+
+.diff-banner--cleared {
+  border-left: 4px solid var(--ok);
+}
+
+.diff-banner[hidden] {
+  display: none;
+}
+
+/* ── 12. Freshness indicator ────────────────────────────────────────── */
+.freshness {
+  font-size: 11px;
+  color: var(--muted);
+  font-family: var(--mono);
+}
+
+/* ── 13. Metric row ────────────────────────────────────────────────── */
+.metric {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--line);
+  align-items: baseline;
+}
+
+.metric > * {
+  flex: 1;
+}
+
+/* ── 14. Rule item ────────────────────────────────────────────────── */
+.rule-item {
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* ── 15. Glossary entry ──────────────────────────────────────────── */
+.glossary-entry {
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+/* ── 16. Language toggle ────────────────────────────────────────────── */
+.lang {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+
+.lang button {
+  min-height: var(--touch-target-min);
+  padding: var(--space-1) var(--space-4);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 14px;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: all var(--transition-fast);
+}
+
+.lang button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.lang button.active {
+  background: var(--accent);
+  color: var(--paper);
+  border-color: var(--accent);
+}
+
+/* ── 17. Typography classes ─────────────────────────────────────────── */
+.page-title {
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  margin: 0 0 var(--space-6) 0;
+}
+
+.section-heading {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--ink);
+  margin: 0 0 var(--space-4) 0;
+}
+
+.label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+
+/* ── 18. Map container ──────────────────────────────────────────────── */
+#map {
+  position: relative;
+  min-height: 340px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.chart-wrap canvas {
+  width: 100% !important;
+  height: auto !important;
+}
+
+/* ── 19. Page routing visibility ────────────────────────────────────── */
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+}
+
+/* ── 20. Modal backdrop (drill-down) ────────────────────────────────── */
+.modal-backdrop {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(15, 23, 42, 0.5);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-backdrop.active {
+  display: flex;
+}
+
+/* ── 21. Modal dialog ────────────────────────────────────────────────── */
+.modal {
+  position: relative;
+  background: var(--paper);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 10px 40px rgba(15, 23, 42, 0.3);
+  max-width: 600px;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: var(--space-6);
+  border: 1px solid var(--line);
+  font-family: var(--sans);
+  animation: modalFadeIn 0.2s ease;
+}
+
+@keyframes modalFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-6);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.modal-header h2 {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  color: var(--muted);
+  padding: 0;
+  min-width: var(--touch-target-min);
+  min-height: var(--touch-target-min);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+
+.modal-close:hover {
+  color: var(--ink);
+  background: var(--accent-dim);
+}
+
+/* ── 22. Modal body ─────────────────────────────────────────────────── */
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* ── 23. Drill-down table ────────────────────────────────────────────── */
+.drill-down-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0;
+  font-size: 14px;
+}
+
+.drill-down-table thead {
+  background: var(--bg);
+  border-bottom: 2px solid var(--line);
+}
+
+.drill-down-table th {
+  padding: var(--space-2) var(--space-4);
+  text-align: left;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.drill-down-table td {
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.drill-down-table .input-row:hover {
+  background: rgba(11, 97, 214, 0.05);
+}
+
+.drill-down-table .input-value {
+  font-weight: 600;
+  font-family: var(--mono);
+}
+
+.drill-down-table .input-baseline {
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 13px;
+}
+
+.drill-down-table .input-verdict {
+  font-weight: 700;
+}
+
+.input-verdict.good {
+  color: var(--ok);
+}
+
+.input-verdict.elevated {
+  color: var(--warn);
+}
+
+.input-verdict.critical {
+  color: var(--danger);
+}
+
+/* ── 24. Rules fired section ────────────────────────────────────────── */
+.rules-fired {
+  margin: 0;
+  padding: var(--space-4);
+  background: var(--bg);
+  border-radius: var(--radius-md);
+  border-left: 4px solid var(--accent);
+}
+
+.rules-fired h3 {
+  margin: 0 0 var(--space-4) 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.rules-fired ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.rules-fired li {
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  font-size: 13px;
+}
+
+.rules-fired li:last-child {
+  border-bottom: none;
+}
+
+.rules-fired code {
+  display: inline-block;
+  font-size: 11px;
+  color: var(--muted);
+  font-family: var(--mono);
+  background: rgba(0, 0, 0, 0.04);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  margin-right: var(--space-2);
+}
+
+/* ── 25. Formula section ────────────────────────────────────────────── */
+.formula-section {
+  margin: 0;
+  padding: var(--space-4);
+  background: var(--bg);
+  border-radius: var(--radius-md);
+  border-left: 4px solid var(--accent);
+}
+
+.formula-section summary {
+  cursor: pointer;
+  font-weight: 700;
+  user-select: none;
+  padding: var(--space-2) 0;
+  color: var(--ink);
+  font-size: 14px;
+  transition: color var(--transition-fast);
+}
+
+.formula-section summary:hover {
+  color: var(--accent);
+}
+
+.formula-code {
+  display: block;
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: var(--radius-sm);
+  font-family: var(--mono);
+  font-size: 12px;
+  overflow-x: auto;
+  color: var(--ink);
+  white-space: pre-wrap;
+  word-break: break-word;
+  line-height: 1.5;
+}
+
+.formula-result {
+  margin: var(--space-4) 0 0 0;
+  font-size: 14px;
+  padding: var(--space-2) 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+  padding-top: var(--space-4);
+}
+
+/* ── 26. Feedback section ───────────────────────────────────────────── */
+.feedback-section {
+  margin: 0;
+  padding: var(--space-4);
+  background: rgba(27, 156, 133, 0.05);
+  border-radius: var(--radius-md);
+  border-left: 4px solid var(--ok);
+}
+
+.feedback-section h3 {
+  margin: 0 0 var(--space-4) 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.feedback-section p {
+  margin: var(--space-2) 0;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.feedback-section .btn-primary {
+  background: var(--ok);
+  color: white;
+  border: none;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 14px;
+  min-height: var(--touch-target-min);
+  transition: background var(--transition-fast);
+  font-family: var(--sans);
+}
+
+.feedback-section .btn-primary:hover {
+  background: var(--color-green-600);
+  opacity: 0.9;
+}
+
+/* ── 27. Modal footer ────────────────────────────────────────────────── */
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-4);
+  border-top: 1px solid var(--line);
+  padding-top: var(--space-6);
+  margin-top: var(--space-6);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: white;
+  border: none;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 14px;
+  min-height: var(--touch-target-min);
+  transition: background var(--transition-fast);
+  font-family: var(--sans);
+}
+
+.btn-primary:hover {
+  background: var(--accent-2);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 14px;
+  min-height: var(--touch-target-min);
+  transition: all var(--transition-fast);
+  font-family: var(--sans);
+}
+
+.btn-secondary:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* ── 28. Responsive contract ────────────────────────────────────────── */
+@media (max-width: 639px) {
+  .topbar {
+    height: var(--topbar-height-mobile);
+    padding: 0 var(--space-4);
+  }
+
+  nav#nav {
+    padding: 0 var(--space-4);
+  }
+
+  .grid-2, .grid-3 {
+    grid-template-columns: 1fr;
+  }
+
+  #map {
+    min-height: 260px;
+  }
+
+  body {
+    font-size: 14px;
+  }
+
+  .modal {
+    max-width: 95vw;
+    max-height: 90vh;
+    padding: var(--space-4);
+  }
+
+  .modal-header h2 {
+    font-size: 18px;
+  }
+
+  .drill-down-table th,
+  .drill-down-table td {
+    padding: var(--space-1) var(--space-2);
+    font-size: 12px;
+  }
+
+  .drill-down-table th {
+    font-size: 10px;
+  }
+}
+
+@media (min-width: 640px) {
+  main {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 0 var(--topbar-h-padding);
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-6);
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-4);
+  }
+}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-mark"><svg width="12" height="12" viewBox="0 0 12 12" fill="none"><rect x="1" y="1" width="4" height="4" fill="white" opacity="0.9"/><rect x="7" y="1" width="4" height="4" fill="white" opacity="0.6"/><rect x="1" y="7" width="4" height="4" fill="white" opacity="0.6"/><rect x="7" y="7" width="4" height="4" fill="white" opacity="0.9"/></svg></span>
+      Kaduveti
+      <span class="brand-sub">Farm Intelligence</span>
+    </div>
+    <div class="topbar-spacer"></div>
+    <div class="lang">
+      <button data-lang="en">EN</button>
+      <button data-lang="ta">தமிழ்</button>
+    </div>
+  </div>
+  <div class="nav-bar"><nav id="nav"></nav></div>
+</header>
+<main id="page"></main>
+
+<!-- Drill-down Modal (Task 1) -->
+    <div id="drill-down-backdrop" class="modal-backdrop">
+      <dialog id="drill-down-modal" class="modal drill-down-modal">
+        <div class="modal-header">
+          <h2 id="drill-down-title">Metric — Block</h2>
+          <button class="modal-close" aria-label="Close" data-dismiss="modal">&times;</button>
+        </div>
+
+        <div class="modal-body">
+          <!-- Input/Value/Baseline/Verdict Table (Task 3) -->
+          <table class="drill-down-table">
+            <thead>
+              <tr>
+                <th id="drill-down-header-input">Input</th>
+                <th id="drill-down-header-value">Value</th>
+                <th id="drill-down-header-baseline">Baseline</th>
+                <th id="drill-down-header-verdict">Verdict</th>
+              </tr>
+            </thead>
+            <tbody id="drill-down-table-body">
+              <!-- Populated by JS from composite_metrics.json -->
+            </tbody>
+          </table>
+
+          <!-- Rules Fired Section -->
+          <div class="rules-fired">
+            <h3 id="drill-down-rules-title">Rules Fired</h3>
+            <ul id="drill-down-rules-list">
+              <!-- Populated by JS from composite_metrics.json -->
+            </ul>
+          </div>
+
+          <!-- Formula Display (expandable) -->
+          <details class="formula-section">
+            <summary id="drill-down-formula-summary">Formula</summary>
+            <code id="drill-down-formula" class="formula-code"></code>
+            <p class="formula-result">
+              <strong id="drill-down-score-label">Score</strong>:
+              <strong id="drill-down-score-value">—</strong> / 100
+            </p>
+          </details>
+
+          <!-- Feedback Section -->
+          <div class="feedback-section">
+            <h3 id="drill-down-calibration-title">Trust Calibration</h3>
+            <p id="drill-down-feedback-count">
+              Ground-truth feedback: <strong>0 farmer observations</strong>
+            </p>
+            <button id="drill-down-feedback-button" class="btn-primary">
+              Report disagreement
+            </button>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button id="drill-down-close-button" class="btn-secondary">
+            Close
+          </button>
+        </div>
+      </dialog>
+    </div>
+    
+
+<script>
+// Embed data for drill-down modal (Task 3, 5, 6)
+window.compositeMetricsData = {"generated_at": "2026-05-18T16:39:15.693301", "schema_version": "1.0", "blocks": {"0": {"phi": 70.0, "water_status": 58.4, "yield_outlook": {"min": 0.22, "max": 0.385, "tau": 0.5, "unit": "day-NDVI"}, "inputs": {"vci": 0.68, "tci": 0.72, "ndvi_observed": 0.65, "ndwi_observed": 0.18, "raw_fraction": 0.65, "rainfall_balance": 2.5, "anomaly_count_30d": 0}, "baselines": {"vci_range": {"min": 33.5333, "max": 92.2833, "median": 80.45}, "tci_range": {"min": 33.5333, "max": 92.2833, "median": 80.45}, "ndvi_range": {"min": 0.4012, "max": 0.7537, "median": 0.6827}, "ndwi_range": {"min": -0.1, "max": 0.4}, "raw_fraction_threshold": 0.65, "rainfall_normal": 5.0}, "rules_fired": [], "formula_id": {"phi": "kogan-vhi-v1", "water_status": "fao56-ndwi-v1", "yield_outlook": "integrated-ndvi-v1"}, "lineage": {"computed_at": "2026-05-18T16:39:15.693147", "schema_version": "1.0"}}, "1": {"phi": 60.5, "water_status": 35.6, "yield_outlook": {"min": 0.065, "max": 0.22, "tau": 0.5, "unit": "day-NDVI"}, "inputs": {"vci": 0.6, "tci": 0.65, "ndvi_observed": 0.58, "ndwi_observed": 0.12, "raw_fraction": 0.55, "rainfall_balance": -1.0, "anomaly_count_30d": 1}, "baselines": {"vci_range": {"min": 35.2167, "max": 97.65, "median": 77.5333}, "tci_range": {"min": 35.2167, "max": 97.65, "median": 77.5333}, "ndvi_range": {"min": 0.4113, "max": 0.7859, "median": 0.6652}, "ndwi_range": {"min": -0.1, "max": 0.4}, "raw_fraction_threshold": 0.55, "rainfall_normal": 5.0}, "rules_fired": [], "formula_id": {"phi": "kogan-vhi-v1", "water_status": "fao56-ndwi-v1", "yield_outlook": "integrated-ndvi-v1"}, "lineage": {"computed_at": "2026-05-18T16:39:15.693240", "schema_version": "1.0"}}, "2": {"phi": 29.25, "water_status": 0.0, "yield_outlook": {"min": 0.0, "max": 0.0, "tau": 0.5, "unit": "day-NDVI"}, "inputs": {"vci": 0.25, "tci": 0.35, "ndvi_observed": 0.3, "ndwi_observed": -0.05, "raw_fraction": 0.3, "rainfall_balance": -5.0, "anomaly_count_30d": 0}, "baselines": {"vci_range": {"min": 0.0, "max": 54.1833, "median": 14.2833}, "tci_range": {"min": 0.0, "max": 54.1833, "median": 14.2833}, "ndvi_range": {"min": 0.1969, "max": 0.5251, "median": 0.2857}, "ndwi_range": {"min": -0.1, "max": 0.4}, "raw_fraction_threshold": 0.3, "rainfall_normal": 5.0}, "rules_fired": [], "formula_id": {"phi": "kogan-vhi-v1", "water_status": "fao56-ndwi-v1", "yield_outlook": "integrated-ndvi-v1"}, "lineage": {"computed_at": "2026-05-18T16:39:15.693299", "schema_version": "1.0"}}}};
+window.groundTruthLog = [];
+window.i18nData = {"en": {"nav": {"cctv": "CCTV", "today": "Today", "compare": "Compare", "ndvi": "NDVI Analysis", "climate": "Climate", "land": "Land & Trees", "benchmark": "Benchmark", "reports": "Reports", "help": "Help", "temporal": "Temporal", "rules": "Rules", "glossary": "Glossary", "health": "Health"}, "actions": {"irrigate_paddy": "Irrigate paddy fields", "spray_mango": "Spray mango trees", "harvest_ready": "Harvest window opening", "no_action": "No action needed today"}, "metrics": {"farm_health": "Farm Health", "ndvi": "Vegetation Index (NDVI)", "ndwi": "Soil Moisture (NDWI)", "rainfall_14d": "Rainfall (next 14 days)", "et0_14d": "Water demand (next 14 days)", "deficit": "Water deficit", "tree_count": "Tree count"}, "pages": {"cctv": {"title": "Home CCTV Setup", "subtitle": "Prepare camera details for live viewing from this dashboard"}, "today": {"title": "Your farm today", "subtitle": "Live conditions and recommended actions"}, "compare": {"title": "Compare months and years", "subtitle": "Spot seasonal shifts and long-term change"}, "ndvi": {"title": "Vegetation health over time", "subtitle": "Farm and block NDVI trends"}, "climate": {"title": "Weather and climate", "subtitle": "Rain, temperature, and evapotranspiration"}, "land": {"title": "Land & trees", "subtitle": "Block health and canopy count"}, "benchmark": {"title": "Neighbour benchmark", "subtitle": "How your farm compares nearby"}, "reports": {"title": "Reports", "subtitle": "Printable farm health cards"}, "help": {"title": "Glossary", "subtitle": "What each metric means"}, "temporal": {"title": "Temporal index", "subtitle": "Per-block NDVI, NDWI, EVI over time with anomaly envelope"}, "rules": {"title": "Rule dictionary", "subtitle": "Every rule the engine evaluates, sorted by priority"}, "glossary": {"title": "Glossary", "subtitle": "Agronomic terms used across this dashboard"}, "health": {"title": "Score breakdown", "subtitle": "Inputs, baselines, and the rules that fired"}}, "crops": {"paddy": "Paddy", "mango": "Mango", "coconut": "Coconut", "homestead": "Homestead", "temple": "Temple grounds", "banana": "Banana", "orchard_mixed": "Mixed orchard", "fallow": "Fallow", "other": "Other"}, "units": {"acres": "acres", "hectares": "ha", "mm": "mm", "celsius": "degC", "percent": "%"}, "messages": {"loading": "Loading...", "no_data": "No data available", "updated": "Last updated", "generate_pdf": "Generate latest health PDF", "open_editor": "Open polygon editor"}, "cctv": {"planned": "Cameras Planned", "configured": "Configured", "pending": "Pending Details", "ready": "Ready for Live Feed", "not_configured": "Not configured", "details_saved": "Details saved", "preview_saved": "Preview configured", "waiting_backend": "Waiting for backend", "credentials_warning": "Do not store camera passwords or admin credentials here. Keep credentials outside this dashboard until a secure backend exists.", "url_warning": "Do not paste URLs containing usernames/passwords. Use credential-free viewer links only.", "camera_label": "Camera label", "location": "Location", "brand_model": "Brand / model", "camera_ip": "Camera IP", "nvr_channel": "NVR channel", "rtsp_available": "RTSP available", "onvif_available": "ONVIF available", "substream_available": "Substream available", "browser_preview_url": "Browser preview URL (http/https only)", "snapshot_url": "Snapshot image URL (optional)", "notes": "Notes", "unknown": "Unknown", "yes": "Yes", "no": "No", "installer_checklist": "Installer Checklist", "check_rtsp": "Ask for the RTSP URL format for each camera or NVR channel.", "check_nvr": "Ask for the NVR model, admin panel address, and channel numbers.", "check_static_ip": "Ask the installer to reserve static IPs for the NVR and cameras.", "check_substream": "Ask for low-bitrate substream settings for remote web viewing.", "check_viewer": "Create a read-only viewer account for dashboard access later.", "check_power": "Confirm UPS backup for router, NVR, and PoE switch.", "check_remote": "Ask which remote access method they recommend without opening camera ports.", "mock_preview": "Live preview placeholder"}, "glossary": {"ndvi": {"name": "NDVI - Vegetation Index", "short": "How green and healthy plants are.", "long": "NDVI uses red and infrared light to estimate plant vigor. Healthy leaves reflect more infrared light than bare soil.", "unit": "(no unit, -1 to 1)", "buckets": [{"range": "0.0-0.2", "label": "Bare", "color_hex": "#b08968", "meaning": "Bare soil, harvested field, or water.", "action": "If crops are expected here, check water, seed, or weed stress."}, {"range": "0.2-0.4", "label": "Sparse", "color_hex": "#dda15e", "meaning": "Young seedlings or stressed plants.", "action": "Inspect irrigation and soil moisture."}, {"range": "0.4-0.6", "label": "Healthy", "color_hex": "#90a955", "meaning": "Normal growth.", "action": "Continue routine care."}, {"range": "0.6-0.8", "label": "Lush", "color_hex": "#4f772d", "meaning": "Strong canopy, near peak growth.", "action": "Monitor for pests in dense canopy."}, {"range": "0.8-1.0", "label": "Very lush", "color_hex": "#31572c", "meaning": "Peak vegetation.", "action": "Harvest readiness likely approaching."}]}, "ndwi": {"name": "NDWI - Soil Moisture Proxy", "short": "How wet the ground looks from space.", "long": "NDWI uses green and infrared light. Higher values indicate wetter ground; lower values indicate drier soil.", "unit": "(no unit, -1 to 1)", "buckets": [{"range": "< -0.1", "label": "Dry", "color_hex": "#bb3e03", "meaning": "Drying soil, irrigation may be needed.", "action": "Check soil by hand. Irrigate if dry below 5 cm."}, {"range": "-0.1-0.1", "label": "Moderate", "color_hex": "#ee9b00", "meaning": "Adequate moisture.", "action": "No urgent action."}, {"range": "> 0.1", "label": "Wet", "color_hex": "#0a9396", "meaning": "Wet field or flooded paddy.", "action": "Skip irrigation and watch for fungal risk."}]}, "et0": {"name": "ET0 - Reference Evapotranspiration", "short": "How much water plants will lose today.", "long": "ET0 is the water a reference crop loses through leaves and soil. High ET0 means hot, dry air pulling water out.", "unit": "mm/day", "buckets": [{"range": "< 3", "label": "Low", "color_hex": "#118ab2", "meaning": "Cool or cloudy. Plants drink little.", "action": "Reduce or skip irrigation."}, {"range": "3-5", "label": "Moderate", "color_hex": "#06d6a0", "meaning": "Normal water demand.", "action": "Maintain regular irrigation."}, {"range": "> 5", "label": "High", "color_hex": "#ef476f", "meaning": "Hot dry day, plants stressed.", "action": "Add water in the cool morning."}]}, "rainfall": {"name": "Rainfall", "short": "How much rain has fallen.", "long": "Daily rainfall in millimetres. 1 mm = 1 litre per square metre.", "unit": "mm", "buckets": [{"range": "0", "label": "Dry", "color_hex": "#fdc500", "meaning": "No rain.", "action": "Plan irrigation if soil is dry."}, {"range": "1-10", "label": "Light", "color_hex": "#80b918", "meaning": "Light shower.", "action": "Some irrigation may still be needed."}, {"range": "10-30", "label": "Moderate", "color_hex": "#1982c4", "meaning": "Useful rain for crops.", "action": "Skip irrigation today."}, {"range": "> 30", "label": "Heavy", "color_hex": "#3a0ca3", "meaning": "Heavy rain - drainage may matter.", "action": "Check paddy bunds and mango drainage."}]}, "humidity": {"name": "Humidity", "short": "Moisture in the air.", "long": "Relative humidity at 2 m above ground. High humidity raises fungal disease risk.", "unit": "%", "buckets": [{"range": "< 40", "label": "Dry", "color_hex": "#fb8500", "meaning": "Low fungal risk, high water demand.", "action": "Increase irrigation and watch for pests."}, {"range": "40-70", "label": "Comfortable", "color_hex": "#06a77d", "meaning": "Normal range.", "action": "No action."}, {"range": "> 70", "label": "Humid", "color_hex": "#b5179e", "meaning": "High fungal risk.", "action": "Inspect for blast and anthracnose."}]}, "temperature": {"name": "Temperature", "short": "Air temperature at 2 m.", "long": "Daily mean air temperature affects flowering, ripening, and pest activity.", "unit": "degC", "buckets": [{"range": "< 25", "label": "Cool", "color_hex": "#3a86ff", "meaning": "Slow growth.", "action": "Normal."}, {"range": "25-32", "label": "Warm", "color_hex": "#06a77d", "meaning": "Optimal for paddy and mango.", "action": "Normal."}, {"range": "32-38", "label": "Hot", "color_hex": "#ef476f", "meaning": "Stress range.", "action": "Increase irrigation morning and evening."}, {"range": "> 38", "label": "Heatwave", "color_hex": "#9d0208", "meaning": "Severe stress.", "action": "Mulch mango basins and maintain paddy water."}]}, "tree_count": {"name": "Tree count", "short": "Estimated number of trees per block.", "long": "Trees detected from canopy peaks in satellite images. Dense stands can be undercounted.", "unit": "trees", "buckets": [{"range": "0-10", "label": "Few", "color_hex": "#adb5bd", "meaning": "Sparse canopy or young trees.", "action": "Ground check for saplings."}, {"range": "10-50", "label": "Moderate", "color_hex": "#6c757d", "meaning": "Normal density.", "action": "Routine care."}, {"range": "> 50", "label": "Dense", "color_hex": "#343a40", "meaning": "Dense canopy.", "action": "Monitor for airflow and fungal risk."}]}, "farm_health_score": {"name": "Farm Health Score", "short": "Overall health from 0 to 100.", "long": "Combines vegetation health, water deficit, and anomaly signals into one score.", "unit": "/100", "buckets": [{"range": "< 40", "label": "Poor", "color_hex": "#9d0208", "meaning": "Multiple stress signals.", "action": "Review actions on the Today page."}, {"range": "40-70", "label": "Average", "color_hex": "#fcbf49", "meaning": "Normal range.", "action": "Routine care."}, {"range": "> 70", "label": "Good", "color_hex": "#2d6a4f", "meaning": "Above-average season.", "action": "Maintain practices."}]}, "cloud_cover": {"name": "Cloud cover", "short": "Sky cloudiness in the scene.", "long": "Percentage of sky covered by clouds in the satellite image used for analysis.", "unit": "%", "buckets": [{"range": "0-20", "label": "Clear", "color_hex": "#8ecae6", "meaning": "Good visibility.", "action": "Data is reliable."}, {"range": "20-60", "label": "Mixed", "color_hex": "#ffb703", "meaning": "Some haze.", "action": "Interpret with care."}, {"range": "> 60", "label": "Cloudy", "color_hex": "#adb5bd", "meaning": "Heavy cloud cover.", "action": "Wait for a clearer scene."}]}, "solar_radiation": {"name": "Solar radiation", "short": "Sunlight reaching the ground.", "long": "Daily shortwave solar radiation at the surface, driving photosynthesis and ET0.", "unit": "MJ/m2", "buckets": [{"range": "< 12", "label": "Low", "color_hex": "#8ecae6", "meaning": "Cloudy conditions.", "action": "Growth may slow temporarily."}, {"range": "12-20", "label": "Normal", "color_hex": "#90be6d", "meaning": "Healthy light for crops.", "action": "Normal."}, {"range": "> 20", "label": "High", "color_hex": "#f8961e", "meaning": "Strong sunlight.", "action": "Check irrigation during hot days."}]}, "spi": {"name": "SPI - Drought Index", "short": "How dry the season is vs normal.", "long": "Standardized Precipitation Index. Negative values are drier than normal; positive values are wetter.", "unit": "(z-score)", "buckets": [{"range": "< -1.5", "label": "Drought", "color_hex": "#9d0208", "meaning": "Significantly drier than normal.", "action": "Conserve water and prioritise paddy."}, {"range": "-1.5 to 1.5", "label": "Normal", "color_hex": "#06a77d", "meaning": "Within normal range.", "action": "Routine care."}, {"range": "> 1.5", "label": "Wet", "color_hex": "#1982c4", "meaning": "Wetter than normal.", "action": "Watch drainage and fungal risk."}]}}, "empty": {"today_no_actions": {"heading": "No actions for today", "body": "The rules engine found no alerts for the current data. Run `make rules` to refresh."}, "temporal_no_trajectory": {"heading": "No trajectory data", "body": "Run `07b_fetch_temporal_s2.py` to load Sentinel-2 scenes."}, "rules_no_yaml": {"heading": "Rules unavailable", "body": "Could not load rule files. Check `rules/*.yaml`."}, "diff_no_diff": {"heading": "Up to date", "body": "No changes since the last pipeline run."}}, "diff": {"new": "{count} new alerts since {date}", "cleared": "{count} alerts cleared since {date}", "up_to_date": "Up to date"}, "cta": {"show_why": "Show why", "hide_details": "Hide details", "print_health_card": "Print Health Card", "language_toggle_ta": "தமிழ்", "language_toggle_en": "English"}, "severity": {"info": "Info", "advice": "Advice", "warn": "Warning", "alert": "Alert"}, "error": {"data_missing": "Data not available.", "stale_data": "Data is {days} days old.", "fallback_active": "Showing cached data from {date}. Live fetch failed.", "font_load_failed": "System font in use."}, "freshness": {"template": "Sentinel-2 capture: {days} days ago", "capture_days_ago": "{days} days ago"}, "metric": {}, "drill_down": {"input": "Input", "value": "Value", "baseline": "Baseline", "verdict": "Verdict", "rules_fired": "Rules Fired", "formula": "Formula", "score": "Score", "trust_calibration": "Trust Calibration", "ground_truth": "Ground-truth feedback", "ground_truth_count": "Ground-truth feedback: {{count}} farmer observations", "report_disagreement": "Report disagreement", "input_labels": {"vci": "VCI (Vegetation Condition Index)", "tci": "TCI (Temperature Condition Index)", "ndvi_observed": "NDVI (Vegetation Index)", "ndwi_observed": "NDWI (Water Index)", "raw_fraction": "Soil Water Availability", "rainfall_balance": "Rainfall Balance", "anomaly_count_30d": "Anomalies (30-day)"}, "verdict_labels": {"good": "✓ GOOD", "elevated": "⚠ ELEVATED", "critical": "✗ CRITICAL"}}, "feedback": {"form_title": "Report Metric Disagreement", "prompt": "How did this score compare to your field observation?", "options": {"agreed": "Score agreed with field observation", "slightly_off": "Score was slightly off", "very_off": "Score was very different", "poor": "Score was not helpful"}, "notes_label": "Additional notes (optional):", "submit": "Feedback recorded. Thank you!", "cancel": "Cancel"}, "common": {}}, "ta": {"nav": {"cctv": "CCTV", "today": "இன்று", "compare": "ஒப்பிடு", "ndvi": "NDVI பகுப்பாய்வு", "climate": "காலநிலை", "land": "நிலம் & மரங்கள்", "benchmark": "சுற்றுப்புற ஒப்பீடு", "reports": "அறிக்கைகள்", "help": "உதவி", "temporal": "காலவரிசை", "rules": "விதிகள்", "glossary": "சொற்களஞ்சியம்", "health": "உடல்நலம்"}, "actions": {"irrigate_paddy": "நெல் வயலுக்கு நீர் பாய்ச்சி", "spray_mango": "மா மரங்களுக்கு தெளிப்பு", "harvest_ready": "அறுவடை நேரம் தொடங்குகிறது", "no_action": "இன்று செயல்பாடு தேவையில்லை"}, "metrics": {"farm_health": "பண்ணை நலம்", "ndvi": "தாவர சுட்டெண் (NDVI)", "ndwi": "மண் ஈரப்பதம் (NDWI)", "rainfall_14d": "மழை (அடுத்த 14 நாட்கள்)", "et0_14d": "நீர் தேவை (அடுத்த 14 நாட்கள்)", "deficit": "நீர் பற்றாக்குறை", "tree_count": "மர எண்ணிக்கை"}, "pages": {"cctv": {"title": "வீட்டு CCTV அமைப்பு", "subtitle": "இந்த பலகையில் நேரடி பார்வைக்கு கேமரா விவரங்களை தயார் செய்யவும்"}, "today": {"title": "இன்றைய பண்ணை நிலை", "subtitle": "நேரடி நிலைமைகள் மற்றும் பரிந்துரைகள்"}, "compare": {"title": "மாதம் மற்றும் ஆண்டுகளை ஒப்பிடு", "subtitle": "காலப்போக்கிலான மாற்றங்களை காண்க"}, "ndvi": {"title": "தாவர நலம் காலவரிசை", "subtitle": "பண்ணை மற்றும் பகுதி NDVI போக்குகள்"}, "climate": {"title": "வானிலை மற்றும் காலநிலை", "subtitle": "மழை, வெப்பநிலை, ஆவியீர்ப்பு"}, "land": {"title": "நிலம் & மரங்கள்", "subtitle": "பகுதி நலம் மற்றும் கனோப்பி எண்ணிக்கை"}, "benchmark": {"title": "அயல்புற ஒப்பீடு", "subtitle": "உங்கள் பண்ணை அருகிலுள்ளவை போல எப்படி"}, "reports": {"title": "அறிக்கைகள்", "subtitle": "அச்சிடக்கூடிய பண்ணை நலம் அட்டைகள்"}, "help": {"title": "சொற்களஞ்சியம்", "subtitle": "ஒவ்வொரு அளவீட்டின் பொருள்"}, "temporal": {"title": "காலவரிசை சுட்டெண்", "subtitle": "ஒவ்வொரு கட்டத்திற்கும் NDVI, NDWI, EVI காலப் போக்கு"}, "rules": {"title": "விதி அகராதி", "subtitle": "என்ஜின் மதிப்பிடும் ஒவ்வொரு விதியும், முன்னுரிமை வரிசையில்"}, "glossary": {"title": "சொற்களஞ்சியம்", "subtitle": "இந்தப் பலகையில் பயன்படுத்தப்படும் வேளாண் சொற்கள்"}, "health": {"title": "மதிப்பெண் பகுப்பாய்வு", "subtitle": "உள்ளீடுகள், அடிப்படை மதிப்புகள், செயல்படுத்தப்பட்ட விதிகள்"}}, "crops": {"paddy": "நெல்", "mango": "மா", "coconut": "தென்னை", "homestead": "வீட்டுத் தோட்டம்", "temple": "கோயில் வளாகம்", "banana": "வாழை", "orchard_mixed": "கலப்பு தோட்டம்", "fallow": "திருப்பாடு", "other": "மற்றவை"}, "units": {"acres": "ஏக்கர்", "hectares": "ஹெக்டேர்", "mm": "மிமீ", "celsius": "degC", "percent": "%"}, "messages": {"loading": "ஏற்றுகிறது...", "no_data": "தரவு இல்லை", "updated": "கடைசியாக புதுப்பிப்பு", "generate_pdf": "சமீபத்திய நலம் PDF உருவாக்கு", "open_editor": "பாலிகான் திருத்தியைத் திற"}, "cctv": {"planned": "திட்டமிட்ட கேமராக்கள்", "configured": "விவரம் நிரப்பியது", "pending": "மீதமுள்ள விவரங்கள்", "ready": "நேரடி பார்வைக்கு தயார்", "not_configured": "இன்னும் அமைக்கவில்லை", "details_saved": "விவரங்கள் சேமிக்கப்பட்டன", "preview_saved": "Preview இணைப்பு அமைக்கப்பட்டது", "waiting_backend": "பின்புற சேவை காத்திருக்கிறது", "credentials_warning": "கேமரா கடவுச்சொல் அல்லது நிர்வாக விவரங்களை இங்கே சேமிக்க வேண்டாம். பாதுகாப்பான பின்புற சேவை வரும் வரை அவற்றை தனியாக வைத்திருங்கள்.", "url_warning": "பயனர் பெயர்/கடவுச்சொல் உள்ள URL-ஐ இங்கே ஒட்ட வேண்டாம். credentials இல்லாத viewer link மட்டும் பயன்படுத்தவும்.", "camera_label": "கேமரா பெயர்", "location": "இடம்", "brand_model": "பிராண்ட் / மாடல்", "camera_ip": "கேமரா IP", "nvr_channel": "NVR சேனல்", "rtsp_available": "RTSP இருக்கிறதா", "onvif_available": "ONVIF இருக்கிறதா", "substream_available": "Substream இருக்கிறதா", "browser_preview_url": "Browser preview URL (http/https மட்டும்)", "snapshot_url": "Snapshot image URL (விருப்பம்)", "notes": "குறிப்புகள்", "unknown": "தெரியவில்லை", "yes": "ஆம்", "no": "இல்லை", "installer_checklist": "நிறுவுநர் சரிபார்ப்பு", "check_rtsp": "ஒவ்வொரு கேமரா அல்லது NVR சேனலுக்கும் RTSP URL வடிவத்தை கேளுங்கள்.", "check_nvr": "NVR மாடல், admin முகவரி, சேனல் எண்களை கேளுங்கள்.", "check_static_ip": "NVR மற்றும் கேமராக்களுக்கு static IP அமைக்க சொல்லுங்கள்.", "check_substream": "தொலைதூர வலை பார்வைக்கு குறைந்த தரவு substream அமைப்பை கேளுங்கள்.", "check_viewer": "பின்னர் dashboard அணுகலுக்கு read-only viewer account உருவாக்க சொல்லுங்கள்.", "check_power": "Router, NVR, PoE switch-க்கு UPS backup இருப்பதை உறுதி செய்யுங்கள்.", "check_remote": "கேமரா ports திறக்காமல் remote access எப்படி செய்வது என்று கேளுங்கள்.", "mock_preview": "நேரடி preview இடம்"}, "glossary": {"ndvi": {"name": "NDVI - தாவர சுட்டெண்", "short": "செடிகள் எவ்வளவு பசுமையாகவும் ஆரோக்கியமாகவும் உள்ளன.", "long": "சிவப்பு மற்றும் அகச்சிவப்பு ஒளி எப்படி பிரதிபலிக்கப்படுகிறது என்பதை வைத்து NDVI கணக்கிடப்படுகிறது. ஆரோக்கியமான இலைகள் அதிக அகச்சிவப்பை திரும்பப் பிரதிபலிக்கின்றன.", "unit": "(அலகு இல்லை, -1 முதல் 1)", "buckets": [{"range": "0.0-0.2", "label": "வெற்று நிலம்", "color_hex": "#b08968", "meaning": "வெற்று மண், அறுவடை செய்த நிலம் அல்லது நீர்.", "action": "இங்கே பயிர் இருக்க வேண்டும் என்றால் நீர், விதை, களையை சரிபார்க்கவும்."}, {"range": "0.2-0.4", "label": "குறைந்த வளர்ச்சி", "color_hex": "#dda15e", "meaning": "இளம் செடிகள் அல்லது அழுத்தப்பட்ட வளர்ச்சி.", "action": "பாசனம் மற்றும் மண் ஈரப்பதம் பார்க்கவும்."}, {"range": "0.4-0.6", "label": "நல்ல வளர்ச்சி", "color_hex": "#90a955", "meaning": "சாதாரண வளர்ச்சி.", "action": "வழக்கமான பராமரிப்பு தொடரவும்."}, {"range": "0.6-0.8", "label": "அடர்ந்த பசுமை", "color_hex": "#4f772d", "meaning": "உறுதியான கனோப்பி, உச்ச வளர்ச்சிக்கு அருகில்.", "action": "அடர்ந்த கனோப்பியில் பூச்சி கண்காணிப்பு செய்யவும்."}, {"range": "0.8-1.0", "label": "மிக அடர்ந்த பசுமை", "color_hex": "#31572c", "meaning": "உச்ச நிலை.", "action": "அறுவடை அருகில் இருக்கலாம்."}]}, "ndwi": {"name": "NDWI - மண் ஈரப்பதம்", "short": "விண்வெளியில் இருந்து நிலம் எவ்வளவு ஈரமாகத் தெரிகிறது.", "long": "பச்சை மற்றும் அகச்சிவப்பு ஒளியை வைத்து NDWI கணக்கிடப்படுகிறது. உயர்ந்த மதிப்பு அதிக ஈரப்பதத்தை காட்டும்.", "unit": "(அலகு இல்லை, -1 முதல் 1)", "buckets": [{"range": "< -0.1", "label": "உலர்", "color_hex": "#bb3e03", "meaning": "மண் உலர்கிறது; நீர்ப்பாசனம் தேவைப்படலாம்.", "action": "மண்ணை கையால் சரிபார்க்கவும். உலர்ந்தால் நீர் பாய்ச்சவும்."}, {"range": "-0.1-0.1", "label": "மிதம்", "color_hex": "#ee9b00", "meaning": "போதிய ஈரப்பதம்.", "action": "அவசர நடவடிக்கை இல்லை."}, {"range": "> 0.1", "label": "ஈரம்", "color_hex": "#0a9396", "meaning": "ஈரமான நிலம் அல்லது நீரேற்றப்பட்ட நெல் வயல்.", "action": "நீர் பாய்ச்ச வேண்டாம்; பூஞ்சை அபாயத்தை கவனிக்கவும்."}]}, "et0": {"name": "ET0 - ஆவியீர்ப்பு", "short": "இன்று செடிகள் இழக்கும் நீர் அளவு.", "long": "ET0 என்பது ஒரு குறிப்பு பயிர் இழக்கும் நீர் அளவு. அதிக ET0 என்றால் வெப்பம் மற்றும் உலர் காற்று அதிகம்.", "unit": "மிமீ/நாள்", "buckets": [{"range": "< 3", "label": "குறைவு", "color_hex": "#118ab2", "meaning": "குளிர் அல்லது மேகம்; நீர் தேவை குறைவு.", "action": "நீர்ப்பாசனம் குறைக்கவும் அல்லது தவிர்க்கவும்."}, {"range": "3-5", "label": "மிதம்", "color_hex": "#06d6a0", "meaning": "சாதாரண நீர் தேவை.", "action": "வழக்கமான நீர்ப்பாசனம்."}, {"range": "> 5", "label": "அதிகம்", "color_hex": "#ef476f", "meaning": "சூடான உலர் நாள்; செடிகள் அழுத்தம் அடையும்.", "action": "காலை நேரத்தில் கூடுதல் நீர் பாய்ச்சவும்."}]}, "rainfall": {"name": "மழை", "short": "எவ்வளவு மழை பெய்தது.", "long": "தினசரி மழை மிமீ அளவில். 1 மிமீ = 1 சதுர மீட்டருக்கு 1 லிட்டர்.", "unit": "மிமீ", "buckets": [{"range": "0", "label": "உலர்", "color_hex": "#fdc500", "meaning": "மழை இல்லை.", "action": "மண் உலர்ந்தால் நீர் திட்டமிடவும்."}, {"range": "1-10", "label": "சிறு மழை", "color_hex": "#80b918", "meaning": "சிறிய மழை.", "action": "சில இடங்களில் நீர் தேவைப்படலாம்."}, {"range": "10-30", "label": "மிதமான மழை", "color_hex": "#1982c4", "meaning": "பயிர்களுக்கு பயனுள்ள மழை.", "action": "இன்று நீர்ப்பாசனம் வேண்டாம்."}, {"range": "> 30", "label": "கடுமையான மழை", "color_hex": "#3a0ca3", "meaning": "அதிக மழை; வடிகால் அவசியம்.", "action": "நெல் பந்தல் மற்றும் மா வடிகாலை சரிபார்க்கவும்."}]}, "humidity": {"name": "ஈரப்பதம்", "short": "காற்றில் உள்ள ஈரப்பதம்.", "long": "நிலத்திற்கு 2 மீட்டர் உயரத்தில் உள்ள ஈரப்பதம். அதிக ஈரப்பதம் பூஞ்சை நோயை அதிகரிக்கும்.", "unit": "%", "buckets": [{"range": "< 40", "label": "உலர்", "color_hex": "#fb8500", "meaning": "பூஞ்சை அபாயம் குறைவு, நீர் தேவை அதிகம்.", "action": "நீர்ப்பாசனம் அதிகரிக்கவும்; பூச்சிகளை கவனிக்கவும்."}, {"range": "40-70", "label": "சாதாரணம்", "color_hex": "#06a77d", "meaning": "சாதாரண நிலை.", "action": "செயல்பாடு இல்லை."}, {"range": "> 70", "label": "மிக ஈரம்", "color_hex": "#b5179e", "meaning": "பூஞ்சை அபாயம் அதிகம்.", "action": "நெல் blast மற்றும் மா anthracnose பார்க்கவும்."}]}, "temperature": {"name": "வெப்பநிலை", "short": "2 மீட்டர் உயரத்தில் காற்றின் வெப்பநிலை.", "long": "தினசரி சராசரி வெப்பநிலை. மலர்ச்சி, பழுத்தல், பூச்சி செயல்பாடுகளை பாதிக்கும்.", "unit": "degC", "buckets": [{"range": "< 25", "label": "குளிர்", "color_hex": "#3a86ff", "meaning": "வளர்ச்சி மெதுவாகும்.", "action": "சாதாரணம்."}, {"range": "25-32", "label": "வெப்பமாக", "color_hex": "#06a77d", "meaning": "நெல் மற்றும் மா பயிர்களுக்கு உகந்தது.", "action": "சாதாரணம்."}, {"range": "32-38", "label": "சூடு", "color_hex": "#ef476f", "meaning": "அழுத்த நிலை.", "action": "காலை மற்றும் மாலை நீர் பாய்ச்சவும்."}, {"range": "> 38", "label": "வெப்ப அலை", "color_hex": "#9d0208", "meaning": "கடுமையான அழுத்தம்.", "action": "மா பாத்திகளில் மல்சிங், நெல் வயலில் நீர்மட்டத்தை உயர்த்தவும்."}]}, "tree_count": {"name": "மர எண்ணிக்கை", "short": "ஒவ்வொரு பகுதியிலும் மதிப்பிடப்பட்ட மர எண்ணிக்கை.", "long": "விண்வெளி படங்களில் கனோப்பி உச்சிகளை கணக்கிட்டு மர எண்ணிக்கை கிடைக்கிறது. அடர்ந்த பகுதிகளில் குறைவு காட்டலாம்.", "unit": "மரம்", "buckets": [{"range": "0-10", "label": "குறைவு", "color_hex": "#adb5bd", "meaning": "அரிதான கனோப்பி அல்லது இளம் செடிகள்.", "action": "தளத்தில் சரிபார்க்கவும்."}, {"range": "10-50", "label": "மிதம்", "color_hex": "#6c757d", "meaning": "சாதாரண அடர்த்தி.", "action": "வழக்கமான பராமரிப்பு."}, {"range": "> 50", "label": "அடர்த்தி", "color_hex": "#343a40", "meaning": "அடர்ந்த கனோப்பி.", "action": "காற்றோட்டம் மற்றும் பூஞ்சை அபாயத்தை கவனிக்கவும்."}]}, "farm_health_score": {"name": "பண்ணை நல மதிப்பெண்", "short": "0 முதல் 100 வரை முழுப்படையான நலம்.", "long": "தாவர நலம், நீர் பற்றாக்குறை, மற்றும் அனாமலிகள் அடிப்படையில் மதிப்பெண்.", "unit": "/100", "buckets": [{"range": "< 40", "label": "மோசம்", "color_hex": "#9d0208", "meaning": "பல அழுத்தக் குறிகாட்டிகள்.", "action": "இன்றைய பக்க பரிந்துரைகளை பார்க்கவும்."}, {"range": "40-70", "label": "சாதாரணம்", "color_hex": "#fcbf49", "meaning": "சாதாரண வரம்பு.", "action": "வழக்கமான பராமரிப்பு."}, {"range": "> 70", "label": "நன்று", "color_hex": "#2d6a4f", "meaning": "சராசரிக்கு மேலான பருவம்.", "action": "நடப்பு நடைமுறைகளை தொடரவும்."}]}, "cloud_cover": {"name": "மேக மூடல்", "short": "படத்தில் காணப்படும் மேக அளவு.", "long": "செய்மதி படத்தில் மேகம் மூடியுள்ள சதவீதம்.", "unit": "%", "buckets": [{"range": "0-20", "label": "தெளிவு", "color_hex": "#8ecae6", "meaning": "நல்ல தெளிவு.", "action": "தரவு நம்பகமானது."}, {"range": "20-60", "label": "மிதம்", "color_hex": "#ffb703", "meaning": "சில மயக்கம்.", "action": "எச்சரிக்கையுடன் பயன்படுத்தவும்."}, {"range": "> 60", "label": "மேகமாக", "color_hex": "#adb5bd", "meaning": "அதிக மேக மூடல்.", "action": "தெளிவான படத்துக்காக காத்திருங்கள்."}]}, "solar_radiation": {"name": "சூரிய கதிர்வீச்சு", "short": "நிலத்துக்கு வந்தடையும் சூரிய ஒளி.", "long": "தினசரி குறுகிய அலை கதிர்வீச்சு. ஒளிச்சேர்க்கை மற்றும் ET0-ஐ இயக்கும்.", "unit": "MJ/m2", "buckets": [{"range": "< 12", "label": "குறைவு", "color_hex": "#8ecae6", "meaning": "மேகமூட்டம் அதிகம்.", "action": "வளர்ச்சி தற்காலிகமாக மந்தமாகலாம்."}, {"range": "12-20", "label": "சாதாரணம்", "color_hex": "#90be6d", "meaning": "பயிர்களுக்கு நல்ல ஒளி.", "action": "சாதாரணம்."}, {"range": "> 20", "label": "அதிகம்", "color_hex": "#f8961e", "meaning": "வலுவான சூரிய ஒளி.", "action": "சூடான நாட்களில் நீர்ப்பாசனம் கவனிக்கவும்."}]}, "spi": {"name": "SPI - வறட்சி சுட்டெண்", "short": "சாதாரணத்துடன் ஒப்பிடும் வறட்சி அளவு.", "long": "Standardized Precipitation Index. மைனஸ் மதிப்பு வறட்சியை குறிக்கும்; பிளஸ் மதிப்பு அதிக மழையை குறிக்கும்.", "unit": "(z-score)", "buckets": [{"range": "< -1.5", "label": "வறட்சி", "color_hex": "#9d0208", "meaning": "சாதாரணத்தை விட அதிக வறட்சி.", "action": "நீரை சேமித்து நெலுக்கு முன்னுரிமை கொடுக்கவும்."}, {"range": "-1.5 to 1.5", "label": "சாதாரணம்", "color_hex": "#06a77d", "meaning": "சாதாரண வரம்பு.", "action": "வழக்கமான பராமரிப்பு."}, {"range": "> 1.5", "label": "ஈரமான பருவம்", "color_hex": "#1982c4", "meaning": "சாதாரணத்தை விட அதிக மழை.", "action": "வடிகால் மற்றும் பூஞ்சை அபாயத்தை கவனிக்கவும்."}]}}, "empty": {"today_no_actions": {"heading": "இன்று எந்த செயலும் இல்லை", "body": "தற்போதைய தரவில் விதிகள் எந்த எச்சரிக்கையும் கண்டறியவில்லை. புதுப்பிக்க `make rules` இயக்கவும்."}, "temporal_no_trajectory": {"heading": "பாதை தரவு இல்லை", "body": "Sentinel-2 காட்சிகளை ஏற்ற `07b_fetch_temporal_s2.py` இயக்கவும்."}, "rules_no_yaml": {"heading": "விதிகள் கிடைக்கவில்லை", "body": "`rules/*.yaml` கோப்புகளை சரிபார்க்கவும்."}, "diff_no_diff": {"heading": "புதுப்பித்துள்ளது", "body": "கடைசி இயக்கத்திலிருந்து மாற்றங்கள் இல்லை."}}, "diff": {"new": "{date} முதல் {count} புதிய எச்சரிக்கைகள்", "cleared": "{date} முதல் {count} எச்சரிக்கைகள் நீக்கப்பட்டன", "up_to_date": "புதுப்பித்துள்ளது"}, "cta": {"show_why": "ஏன் என்று காட்டு", "hide_details": "விவரங்களை மறை", "print_health_card": "உடல்நல அட்டை அச்சிடு", "language_toggle_ta": "தமிழ்", "language_toggle_en": "English"}, "severity": {"info": "தகவல்", "advice": "ஆலோசனை", "warn": "எச்சரிக்கை", "alert": "அவசரம்"}, "error": {"data_missing": "தரவு கிடைக்கவில்லை.", "stale_data": "தரவு {days} நாட்கள் பழையது.", "fallback_active": "{date} இல் இருந்து தற்காலிக தரவு காட்டப்படுகிறது. நேரடி ஏற்றம் தோல்வி.", "font_load_failed": "கணினி எழுத்துரு பயன்பாட்டில்."}, "freshness": {"template": "Sentinel-2 படம் எடுத்தது: {days} நாட்களுக்கு முன்", "capture_days_ago": "{days} நாட்களுக்கு முன்"}, "metric": {}, "drill_down": {"input": "உள்ளீடு", "value": "மதிப்பு", "baseline": "அடிப்படை", "verdict": "தீர்ப்பு", "rules_fired": "செயல்படுத்தப்பட்ட விதிகள்", "formula": "சூத்திரம்", "score": "மதிப்பெண்", "trust_calibration": "நம்பிக்கை அளவுத்திருத்தம்", "ground_truth": "தரை-உண்மை கருத்து", "ground_truth_count": "தரை-உண்மை கருத்து: {{count}} விவசாய கவனிப்பு", "report_disagreement": "கருத்து வேறுபாட்டை தெரிவிக்கவும்", "input_labels": {"vci": "VCI (தாவர நிலை குறியீடு)", "tci": "TCI (வெப்பநிலை நிலை குறியீடு)", "ndvi_observed": "NDVI (தாவர குறியீடு)", "ndwi_observed": "NDWI (நீர் குறியீடு)", "raw_fraction": "மண் நீர் கிடைப்பு", "rainfall_balance": "மழை சமநிலை", "anomaly_count_30d": "முறைதிறு (30 நாள்)"}, "verdict_labels": {"good": "✓ நல்ல", "elevated": "⚠ உயர்ந்த", "critical": "✗ முக்கியமான"}}, "feedback": {"form_title": "மெட்ரிக் கருத்து வேறுபாட்டை தெரிவிக்கவும்", "prompt": "இந்த மதிப்பெண் உங்கள் நிலப்பரப்பு அவதானிப்புடன் எவ்வாறு ஒப்பிட்டது?", "options": {"agreed": "மதிப்பெண் நிலப்பரப்பு அவதானிப்புடன் ஒப்புக்கொண்டது", "slightly_off": "மதிப்பெண் சிறிது வேறாக இருந்தது", "very_off": "மதிப்பெண் மிகவும் வேறாக இருந்தது", "poor": "மதிப்பெண் உதவியாக இல்லை"}, "notes_label": "கூடுதல் குறிப்பு (விருப்பமாக):", "submit": "கருத்து பதிவு செய்யப்பட்டது. நன்றி!", "cancel": "ரத்து செய்யவும்"}, "common": {}}};
+
+// i18n helper function (Task 4)
+function t(key, params = {}) {
+  const lang = localStorage.getItem('lang') || 'en';
+  const data = window.i18nData[lang];
+  let value = data;
+  for (const part of key.split('.')) {
+    value = value?.[part];
+  }
+  if (!value) return key;
+
+  // Simple variable substitution: {{count}} → params.count
+  for (const [k, v] of Object.entries(params)) {
+    value = String(value).replace(new RegExp(`{{{{k}}}}`), String(v));
+  }
+  return value;
+};
+
+
+    // Drill-down Modal Management (Task 2)
+    window.blockNames = {};
+    window.metricsMetadata = {"fao56-ndwi-v1": {"version": "1.0", "id": "fao56-ndwi-v1", "name": "Water Status Index (FAO-56 with NDWI)", "description": "The Water Status Index (WSI) integrates three independent signals of water stress:\nvegetation moisture (NDWI), soil water availability (RAW/TAW fraction), and\nrainfall balance against evaporative demand. The formula prevents lockstep correlation\nwith vegetation greenness alone, enabling distinction between drought stress and\nother stressors.\n", "formula": "WS = 0.4·NDWI_score + 0.4·SoilWater_score + 20·clip(rainfall_balance / rainfall_normal, −1, 1)\n\nwhere:\n  NDWI_score = (NDWI − ndwi_low) / (ndwi_high − ndwi_low) × 100  (clipped [0, 100])\n  SoilWater_score = raw_fraction × 100  (clipped [0, 100])\n  rainfall_balance = 7-day (rainfall − ET₀·Kc) in mm\n  rainfall_normal = long-term 7-day normal for this month/location\n\nThe formula is clipped to [0, 100].\n", "parameters": {"ndwi_low": {"default": -0.1, "unit": "dimensionless", "description": "NDWI threshold for dry canopy (Green–NIR variant).\nBelow this value, the vegetation canopy shows minimal moisture.\nVerified in scripts/04_pixel_analysis.py to use Green–NIR NDWI: (G − NIR) / (G + NIR).\n", "source": "Phase 1 analysis; Green–NIR NDWI calibration for tropical crops"}, "ndwi_high": {"default": 0.4, "unit": "dimensionless", "description": "NDWI threshold for well-watered canopy (Green–NIR variant).\nAbove this value, the vegetation canopy is at field capacity or saturated.\nConsistent with tropical paddy/tree vegetation saturation points.\n", "source": "Phase 1 analysis; Green–NIR NDWI calibration for tropical crops"}, "raw_fraction": {"default": 0.5, "unit": "[0, 1]", "description": "Readily Available Water (RAW) as a fraction of Total Available Water (TAW).\nPer FAO-56, RAW = p·TAW where p is crop-specific (typically 0.5 for rice, 0.6 for trees).\nValue in range [0, 1] represents the fraction of TAW remaining in the root zone.\n0 = wilting point, 1 = field capacity.\n", "source": "FAO-56 Crop Water Requirements Handbook (Allen et al., 1998)"}, "rainfall_normal": {"default": 5.0, "unit": "mm per 7 days", "description": "Long-term normal rainfall for the current month/location.\nDerived from 10-year Open-Meteo climate archive for the farm.\nUsed as the denominator to normalise the 7-day rainfall balance to [-1, 1] scale.\n", "source": "Phase 1 climate data (Open-Meteo historical archive)"}}, "inputs": {"ndwi_observed": {"name": "Normalized Difference Water Index", "unit": "[-1, 1]", "description": "Current NDWI from Sentinel-2, computed as (G − NIR) / (G + NIR) (Green–NIR variant).\nSupplied by Phase 1 (04_pixel_analysis.py).\n", "required": true}, "raw_fraction": {"name": "Readily Available Water Fraction", "unit": "[0, 1]", "description": "Fraction of TAW remaining in the root zone at the time of analysis.\nDerived from soil water balance (rainfall − ET₀·Kc) and soil properties (fc, wp).\nSupplied by Phase 1 (06_env_profile.py + climate data).\n", "required": true}, "rainfall_balance": {"name": "7-day Rainfall Balance", "unit": "mm", "description": "Cumulative 7-day rainfall minus evaporative demand (ET₀·Kc).\nPositive values = surplus (water supply > demand).\nNegative values = deficit (evaporation > rainfall).\nSupplied by Phase 1 (09_fetch_climate_daily.py).\n", "required": true}, "rainfall_normal": {"name": "Long-term 7-day Normal Rainfall", "unit": "mm per 7 days", "description": "Historical 7-day normal rainfall for the current month at the farm location.\nSupplied by Phase 1 (06_env_profile.py, climate archive).\n", "required": true}}, "outputs": {"water_status": {"name": "Water Status Index Score", "unit": "[0, 100]", "description": "Single scalar score representing water availability and stress.\nInterpretation:\n  0–20    = Severe drought (wilting, critical irrigation needed)\n  20–40   = Moderate stress (close monitoring, potential irrigation)\n  40–60   = Fair condition (routine water management)\n  60–80   = Good water status (adequate soil moisture, normal rainfall)\n  80–100  = Excellent (oversaturated, watch for root rot)\n", "precision": "4 decimal places"}}, "narrative_en": "Water Status captures whether the crop has enough water in the soil and canopy\nfor healthy growth. A score of 70 indicates good water availability with adequate\nrainfall and soil moisture. A score of 25 signals drought stress: either soil is\ndrying out, rainfall has been below normal, or the canopy shows wilting symptoms (low NDWI).\n\nThe index combines three independent signals:\n- Canopy moisture (NDWI): reflects live-leaf turgor, sensitive to water stress\n- Soil moisture (RAW fraction): quantifies water available in root zone\n- Rainfall balance: tracks recent precipitation relative to seasonal normal\n\nThis prevents masking: high NDVI alone (residual chlorophyll) cannot mask true water stress\nif NDWI and soil moisture are simultaneously low.\n", "narrative_ta": "[Tamil narrative pending Phase 2 Tamil agronomist review]\n", "tags": ["irrigation", "water_stress", "soil_moisture", "drought_risk", "canopy_moisture"], "linked_rules": ["rules/irrigation.yaml#R-01", "rules/drought.yaml#R-02", "rules/anomaly.yaml#R-04"], "references": ["Allen, R. G., Pereira, L. S., Raes, D., Smith, M., & Tab, A. W. (1998). Crop evapotranspiration. FAO Irrigation and Drainage Paper No. 56.", "Gao, B. C. (1996). NDWI — a normalized difference water index for remote sensing of vegetation liquid water from space. Remote Sensing of Environment, 58(3), 257–266.", "Openmeteo (2024). Climate archive and real-time weather API. https://open-meteo.com/"], "notes": "NDWI variant: This implementation uses Green–NIR NDWI: (G − NIR) / (G + NIR),\nverified in scripts/04_pixel_analysis.py. This variant is suitable for tropical\ncrops and has lower saturation at high biomass compared to NIR–SWIR.\n\nVersion 1.0 is locked to the thresholds above. Post-season-1 recalibration\n(CAL-02, deferred to v2) will adjust ndwi_low, ndwi_high, and raw_fraction\nbased on agronomist feedback and ground-truth soil measurements.\n"}, "integrated-ndvi-v1": {"version": "1.0", "id": "integrated-ndvi-v1", "name": "Yield Outlook (Threshold-Integrated NDVI)", "description": "Yield Outlook predicts harvest quality by integrating NDVI above a season-start threshold (τ).\nThe metric is never a point estimate—it always returns a [min, max] confidence band formed by\nvarying τ ± tau_uncertainty. This honest uncertainty representation ensures the farmer\nunderstands the prediction range without false precision.\n\nSource: NASA NTRS Anyamba et al. (2021) on accumulated vegetation index; MDPI (2013)\non threshold-integrated productivity. Per literature, τ = 0.5 is defensible as the\nminimum NDVI for active growth initiation.\n", "formula": "iNDVI(τ) = ∫_{SOS}^{now} max(NDVI(t) − τ, 0) dt   (trapezoidal integration)\n\nOutput is a confidence band:\n  iNDVI_min = iNDVI(τ + τ_uncertainty)    [lower bound, stricter threshold]\n  iNDVI_max = iNDVI(τ − τ_uncertainty)    [upper bound, lenient threshold]\n\nInterpretation:\n  min is the conservative estimate (what happens if threshold was set too low).\n  max is the optimistic estimate (what happens if threshold was set too high).\n", "parameters": {"tau": {"default": 0.5, "unit": "dimensionless (NDVI)", "description": "Season-start NDVI threshold. Integration includes only NDVI excess above this value,\nreflecting the principle that only \"active growth\" (above-threshold canopy activity)\ndrives yield accumulation.\n\nValue 0.5 is defensible from literature (MDPI 2013, threshold for crop initiation\nin tropical paddy systems). Per-crop overrides can be set in rules/<crop>.yaml.\n\nRice paddy: 0.5 (typical for irrigated paddy)\nTrees: 0.4–0.5 (lower threshold due to year-round partial canopy)\n", "source": "Anyamba & Tucker (2012, NASA NTRS); Maselli (2004, MDPI Agronomy)"}, "tau_uncertainty": {"default": 0.03, "unit": "dimensionless (NDVI)", "description": "Half-width of the confidence band around τ. Represents reasonable uncertainty\nin the threshold choice (e.g., crop phenology variation, sensor noise).\n\nτ ± 0.03 gives [0.47, 0.53] range—a ±6% envelope around the base threshold.\nThis maps to a measurable change in integrated outcome (typically 5–15% band width).\n", "source": "Sensitivity analysis from Phase 1 phenology data"}}, "inputs": {"ndvi_trajectory": {"name": "NDVI Time Series", "unit": "list of [0, 1] floats or None", "description": "Sequence of raw, unsmoothed NDVI observations from start-of-season (SOS) to present.\nMust be raw (not smoothed) because smoothing would artificially suppress sub-threshold\ndips and overestimate accumulated greenness.\n\nSupplied by Phase 1 (10_compute_ndvi_analytics.py, trajectory field).\nIf empty, output is {min: 0, max: 0}.\n", "required": true}, "tau": {"name": "Season-Start Threshold (NDVI)", "unit": "dimensionless", "description": "Crop-specific or month-specific threshold, defaulting to 0.5 per parameters above.\nCan be overridden by rules/<crop>.yaml for crop-specific logic.\n", "required": false, "default": 0.5}}, "outputs": {"yield_outlook": {"name": "Integrated NDVI Confidence Band", "unit": "[min, max] in day-NDVI", "format": "dict with keys: min, max, tau, unit", "description": "Never a scalar. Always a dict:\n  {\n    \"min\": 12.34,              [conservative integrated NDVI]\n    \"max\": 15.67,              [optimistic integrated NDVI]\n    \"tau\": 0.5,                [base threshold used]\n    \"unit\": \"day-NDVI\"         [cumulative NDVI·days]\n  }\n\nInterpretation:\n  - min 12.34, max 15.67 → integrated growth is 12–16 \"day-NDVI\" units\n  - Band width (3.33) reflects ~±10% uncertainty in threshold choice\n  - Higher band = more accumulated growth = better expected yield\n  - Band width itself is a confidence metric (narrower = more certain)\n", "precision": "4 decimal places for min/max"}}, "narrative_en": "Yield Outlook measures accumulated crop growth using integrated NDVI—the total\n\"greenness days\" from planting to now. It answers: \"How much total growth has the crop\naccumulated, and what does that predict for harvest?\"\n\nA yield outlook of [32, 38] day-NDVI suggests the crop has accumulated substantial growth\nand is on track for a good harvest. An outlook of [8, 11] suggests early-season growth was\nlimited, potentially forecasting a below-normal harvest.\n\nThe range (min to max) reflects honest uncertainty in predicting exactly where active\ngrowth begins. Rather than guessing a single number, we show the plausible range.\n", "narrative_ta": "[Tamil narrative pending Phase 2 Tamil agronomist review]\n", "tags": ["yield_prediction", "productivity", "season_stage", "growth_accumulation"], "linked_rules": ["rules/sowing.yaml#R-01", "rules/harvest.yaml#R-02"], "references": ["Anyamba, A., & Tucker, C. J. (2012). Historical perspective on vegetation index development for operational monitoring of grasslands. Geocarto International, 27(5), 379–386.", "Maselli, F. (2004). Monitoring forest conditions in the Mediterranean with satellite data. Environmental Monitoring and Assessment, 93(1), 139–156.", "Defourny, P., Kirches, G., Brockmann, C., et al. (2019). Land cover CCI product user guide v2.0. ESA Climate Change Initiative."], "assumptions": "1. NDVI trajectory is raw (unsmoothed). Smoothing would suppress real dips and\n   overestimate integrated growth.\n\n2. Default τ = 0.5 is defensible for rice paddy. Post-season-1 recalibration (CAL-03,\n   deferred to v2) will adjust per crop type and seasonal variation based on ground-truth\n   yield measurements and harvest photos.\n\n3. Trapezoidal integration assumes equal time spacing between observations (typically\n   monthly in Phase 1). If observation timing is irregular, results are approximate.\n\n4. Integration begins at SOS (start-of-season). SOS is determined by the rules engine\n   and stored in the ndvi_trajectory metadata. If SOS is unavailable, integration starts\n   from the first non-null NDVI observation (conservatively underestimating growth).\n", "notes": "Version 1.0 is locked to τ = 0.5 and tau_uncertainty = 0.03. Future refinements:\n- CAL-03 (post-season-1): Recalibrate τ per crop type based on harvest data\n- CAL-04 (post-season-2): Add temporal weighting (growth in peak season counts more)\n- CAL-05 (post-season-3): Integrate with rainfall balance to predict moisture-constrained yield\n\nWARNING: iNDVI is NOT a yield estimate in absolute units (tons/ha). It is a relative\nproductivity index. Conversion to tons/ha requires calibration against actual harvest data\nand is outside the scope of v1. Phase 4 will add this calibration layer.\n"}, "kogan-vhi-v1": {"version": "1.0", "id": "kogan-vhi-v1", "name": "Plant Health Index (Kogan VHI)", "description": "The Plant Health Index (PHI) combines Vegetation Condition Index (VCI) and\nTemperature Condition Index (TCI) using the Kogan VHI formula (NOAA STAR / FAO ASIS),\nwith a partial non-compensatory penalty term to prevent compensatory averaging\nwhen one critical input is dangerously low.\n", "formula": "PHI = α·VCI_pct + (1−α)·TCI_pct − k·max(0, crit_threshold − min(VCI, TCI)) − 2·anomaly_count\n\nwhere:\n  VCI_pct = VCI × 100 (percentage scale, [0, 100])\n  TCI_pct = TCI × 100 (percentage scale, [0, 100])\n  α = 0.5 (weight for VCI vs TCI, per FAO ASIS default)\n  k = 15.0 (non-compensatory penalty weight, per OECD handbook)\n  crit_threshold = 0.30 (critical threshold below which penalty activates)\n  anomaly_count = number of 30-day anomaly events\n\nThe formula is clipped to [0, 100].\n", "parameters": {"alpha": {"default": 0.5, "unit": "dimensionless", "description": "Weight for VCI vs TCI. Standard FAO ASIS default is 0.5, treating vegetation\nand temperature stress equally. Per-crop overrides may be set in rules/<crop>.yaml.\n", "source": "FAO ASIS standard"}, "k": {"default": 15.0, "unit": "percentage points", "description": "Non-compensatory penalty weight. When min(VCI, TCI) falls below critical_threshold,\nthe score drops by k·(crit_threshold − min_input), preventing compensatory averaging.\nValue 15.0 is from OECD handbook recommendations for moderately strict penalties.\n", "source": "OECD handbook / PITFALLS §3"}, "critical_threshold": {"default": 0.3, "unit": [0, 1], "description": "Normalised threshold (0-1 scale) below which the non-compensatory penalty activates.\nAt 0.30, if either VCI or TCI falls below 30% of its maximum, the penalty kicks in.\nThis reflects the agronomic reality that heat stress (TCI < 0.30) or vegetative collapse\n(VCI < 0.30) is a severe signal that cannot be compensated by the other index.\n", "source": "Research consensus (PITFALLS §3, NDMC index guidance)"}, "anomaly_penalty": {"default": 2.0, "unit": "percentage points per event", "description": "Penalty applied per 30-day anomaly event detected by the time-series analysis.\nEach anomaly (e.g., unexpected NDVI dip, unusual temperature spike) reduces PHI by 2 points,\nreflecting the agronomic uncertainty introduced by anomalous conditions.\n", "source": "Phase 1 anomaly detection framework"}}, "inputs": {"vci": {"name": "Vegetation Condition Index", "unit": "[0, 1]", "description": "Relative vegetation greenness derived from NDVI, normalised against 3-year monthly\nmin/max envelope. VCI = (NDVI − NDVI_min) / (NDVI_max − NDVI_min).\nSupplied by Phase 1 (10_compute_ndvi_analytics.py).\n", "required": true}, "tci": {"name": "Temperature Condition Index", "unit": "[0, 1]", "description": "Relative temperature stress derived from daily Tmax, normalised against 3-year monthly\nmin/max envelope. TCI = (Tmax_max − Tmax) / (Tmax_max − Tmax_min).\nSupplied by Phase 1 (06_env_profile.py, climate data).\nIf unavailable, fallback: TCI ≈ VCI (assumes temperature tracks vegetation).\n", "required": true}, "anomaly_count_30d": {"name": "30-day Anomaly Count", "unit": "integer (events)", "description": "Number of anomaly events (unexpected NDVI dips, temperature spikes, etc.)\ndetected in the last 30 days. Supplied by Phase 1 anomaly detection module.\nIf missing, defaults to 0.\n", "required": false, "default": 0}}, "outputs": {"phi": {"name": "Plant Health Index Score", "unit": "[0, 100]", "description": "Single scalar score representing overall plant health. Interpretation:\n  0–20    = Severe stress (critical intervention needed)\n  20–40   = Moderate stress (close monitoring)\n  40–60   = Fair condition (routine management)\n  60–80   = Good health (normal operations)\n  80–100  = Excellent health (optimal conditions)\n", "precision": "4 decimal places"}}, "narrative_en": "The Plant Health Index (PHI) is a weighted index combining vegetation greenness\n(Vegetation Condition Index) and temperature stress (Temperature Condition Index).\nA PHI score of 75 means the crop is in good health with adequate growth and no\nheat stress signals. A PHI score of 35 indicates moderate stress that may require\nirrigation adjustment or pest monitoring.\n\nThe formula prevents \"compensatory masking\": if either VCI or TCI falls critically\nlow, the overall PHI score drops significantly even if the other index is high.\nThis ensures that a heat wave that kills growth cannot be masked by residual greenness\nfrom earlier in the season.\n", "narrative_ta": "[Tamil narrative pending Phase 2 Tamil agronomist review]\n", "tags": ["crop_monitoring", "health", "vegetation", "temperature", "drought_risk"], "linked_rules": ["rules/heat_stress.yaml#R-02", "rules/drought.yaml#R-02", "rules/anomaly.yaml#R-04"], "references": ["Kogan, F. N. (1995). Application of vegetation index and brightness temperature for drought detection. Advances in Space Research, 15(11), 91–100.", "FAO ASIS (2023). Agricultural Stress Index System. FAO Remote Sensing Handbook.", "OECD (2015). Environmental Performance Reviews: Agricultural Economics Handbook §3 (PITFALLS in index design)."], "notes": "Version 1.0 is locked to the parameters above. Post-season-1 recalibration\n(CAL-01, deferred to v2) will adjust α, k, and critical_threshold based on\nground-truth feedback logs.\n"}};
+    window.currentDrillDownBlockId = null;
+    window.currentDrillDownMetric = null;
+    window.currentDrillDownScore = null;
+
+    const drillDown = {
+      open(metricType, blockId, data) {
+        window.currentDrillDownBlockId = blockId;
+        window.currentDrillDownMetric = metricType;
+        window.currentDrillDownScore = data[metricType];
+
+        drillDown.render(metricType, blockId, data);
+
+        const backdrop = document.getElementById('drill-down-backdrop');
+        const modal = document.getElementById('drill-down-modal');
+
+        if (backdrop) backdrop.classList.add('active');
+        if (modal && modal.showModal) modal.showModal();
+
+        // Focus for accessibility
+        if (modal) modal.focus();
+      },
+
+      close() {
+        const backdrop = document.getElementById('drill-down-backdrop');
+        const modal = document.getElementById('drill-down-modal');
+
+        if (backdrop) backdrop.classList.remove('active');
+        if (modal && modal.close) modal.close();
+      },
+
+      render(metricType, blockId, data) {
+        // Populate modal with metric data
+        const title = document.getElementById('drill-down-title');
+        const tableBody = document.getElementById('drill-down-table-body');
+        const rulesList = document.getElementById('drill-down-rules-list');
+        const formulaCode = document.getElementById('drill-down-formula');
+        const scoreValue = document.getElementById('drill-down-score-value');
+        const feedbackCount = document.getElementById('drill-down-feedback-count');
+
+        // Determine metric label (with i18n fallback)
+        const metricLabel = t(`metric.${metricType}.name`) || metricType;
+        const blockName = window.blockNames?.[blockId] || `Block ${blockId}`;
+        if (title) title.textContent = `${metricLabel} — ${blockName}`;
+
+        // Populate table from composite_metrics.json (Task 3)
+        const inputs = data.inputs || {};
+        const baselines = data.baselines || {};
+        const verdicts = drillDown.computeVerdicts(metricType, inputs, baselines);
+
+        if (tableBody) {
+          tableBody.innerHTML = '';
+          for (const [inputKey, value] of Object.entries(inputs)) {
+            const row = document.createElement('tr');
+            row.className = 'input-row';
+
+            // Get baseline for this input
+            let baselineDisplay = '—';
+            let baseline = null;
+
+            // Try different baseline key patterns
+            const rangeKey = `${inputKey}_range`;
+            const thresholdKey = `${inputKey}_threshold`;
+
+            if (baselines[rangeKey]) {
+              baseline = baselines[rangeKey];
+              if (typeof baseline === 'object' && baseline.min !== undefined) {
+                baselineDisplay = `${baseline.min.toFixed(2)}–${baseline.max.toFixed(2)}`;
+              } else if (Array.isArray(baseline)) {
+                baselineDisplay = `${baseline[0].toFixed(2)}–${baseline[1].toFixed(2)}`;
+              }
+            } else if (baselines[thresholdKey]) {
+              baseline = baselines[thresholdKey];
+              baselineDisplay = baseline.toFixed(3);
+            }
+
+            const verdict = verdicts[inputKey] || '—';
+            const verdictClass = verdict.includes('GOOD') ? 'good' : verdict.includes('ELEVATED') ? 'elevated' : 'critical';
+
+            row.innerHTML = `
+              <td>${t(`drill_down.input_labels.${inputKey}`) || inputKey}</td>
+              <td class="input-value">${typeof value === 'number' ? value.toFixed(3) : value}</td>
+              <td class="input-baseline">${baselineDisplay}</td>
+              <td class="input-verdict ${verdictClass}">${verdict}</td>
+            `;
+            tableBody.appendChild(row);
+          }
+        }
+
+        // Populate rules fired
+        if (rulesList) {
+          rulesList.innerHTML = '';
+          (data.rules_fired || []).forEach(ruleId => {
+            const li = document.createElement('li');
+            li.innerHTML = `<code>${ruleId}</code><span>Rule details</span>`;
+            rulesList.appendChild(li);
+          });
+
+          // If no rules, show message
+          if (!data.rules_fired || data.rules_fired.length === 0) {
+            const li = document.createElement('li');
+            li.textContent = 'No rules triggered';
+            rulesList.appendChild(li);
+          }
+        }
+
+        // Display formula
+        const formulaId = data.formula_id?.[metricType] || 'unknown';
+        const formulaMeta = window.metricsMetadata?.[formulaId];
+        if (formulaCode && formulaMeta) {
+          formulaCode.textContent = formulaMeta.formula || 'Formula not available';
+        }
+
+        if (scoreValue) {
+          const score = data[metricType];
+          scoreValue.textContent = typeof score === 'number' ? score.toFixed(2) : score;
+        }
+
+        // Display feedback count
+        const feedbackCount_value = (window.groundTruthLog || []).filter(
+          entry => entry.block_id === String(blockId) && entry.metric === metricType
+        ).length;
+
+        if (feedbackCount) {
+          feedbackCount.innerHTML = t('drill_down.ground_truth_count', { count: feedbackCount_value }) ||
+            `Ground-truth feedback: <strong>${feedbackCount_value} farmer observations</strong>`;
+        }
+
+        // Update i18n labels for table headers
+        const headerInput = document.getElementById('drill-down-header-input');
+        const headerValue = document.getElementById('drill-down-header-value');
+        const headerBaseline = document.getElementById('drill-down-header-baseline');
+        const headerVerdict = document.getElementById('drill-down-header-verdict');
+
+        if (headerInput) headerInput.textContent = t('drill_down.input') || 'Input';
+        if (headerValue) headerValue.textContent = t('drill_down.value') || 'Value';
+        if (headerBaseline) headerBaseline.textContent = t('drill_down.baseline') || 'Baseline';
+        if (headerVerdict) headerVerdict.textContent = t('drill_down.verdict') || 'Verdict';
+
+        const rulesTitle = document.getElementById('drill-down-rules-title');
+        if (rulesTitle) rulesTitle.textContent = t('drill_down.rules_fired') || 'Rules Fired';
+
+        const formulaSummary = document.getElementById('drill-down-formula-summary');
+        if (formulaSummary) formulaSummary.textContent = t('drill_down.formula') || 'Formula';
+
+        const scoreLabel = document.getElementById('drill-down-score-label');
+        if (scoreLabel) scoreLabel.textContent = t('drill_down.score') || 'Score';
+
+        const calibrationTitle = document.getElementById('drill-down-calibration-title');
+        if (calibrationTitle) calibrationTitle.textContent = t('drill_down.trust_calibration') || 'Trust Calibration';
+
+        const feedbackButton = document.getElementById('drill-down-feedback-button');
+        if (feedbackButton) feedbackButton.textContent = t('drill_down.report_disagreement') || 'Report disagreement';
+
+        const closeButton = document.getElementById('drill-down-close-button');
+        if (closeButton) closeButton.textContent = t('common.close') || 'Close';
+      },
+
+      computeVerdicts(metricType, inputs, baselines) {
+        // Logic to determine ✓ GOOD / ⚠ ELEVATED / ✗ CRITICAL based on baselines
+        const verdicts = {};
+        for (const [inputKey, value] of Object.entries(inputs)) {
+          const rangeKey = `${inputKey}_range`;
+          const baseline = baselines[rangeKey];
+
+          if (!baseline) {
+            verdicts[inputKey] = '—';
+          } else {
+            const min = baseline.min !== undefined ? baseline.min : baseline[0];
+            const max = baseline.max !== undefined ? baseline.max : baseline[1];
+            const median = baseline.median !== undefined ? baseline.median : (min + max) / 2;
+
+            if (value >= min && value <= max) {
+              verdicts[inputKey] = t('drill_down.verdict_labels.good') || '✓ GOOD';
+            } else if (Math.abs(value - median) < (max - min) / 4) {
+              verdicts[inputKey] = t('drill_down.verdict_labels.elevated') || '⚠ ELEVATED';
+            } else {
+              verdicts[inputKey] = t('drill_down.verdict_labels.critical') || '✗ CRITICAL';
+            }
+          }
+        }
+        return verdicts;
+      }
+    };
+
+    // Event handlers: tap metric cards (Task 2)
+    document.addEventListener('click', (e) => {
+      const metricCard = e.target.closest('[data-metric]');
+      if (metricCard) {
+        const metricType = metricCard.dataset.metric;  // 'phi', 'water_status', 'yield_outlook'
+        const blockId = metricCard.dataset.block;  // Block ID
+        const data = window.compositeMetricsData?.blocks?.[blockId];
+        if (data) {
+          drillDown.open(metricType, blockId, data);
+        }
+      }
+    });
+
+    // Close modal: Escape key
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        drillDown.close();
+      }
+    });
+
+    // Close modal: backdrop click
+    document.getElementById('drill-down-backdrop')?.addEventListener('click', (e) => {
+      if (e.target.id === 'drill-down-backdrop') {
+        drillDown.close();
+      }
+    });
+
+    // Close modal: close button
+    document.getElementById('drill-down-close-button')?.addEventListener('click', () => {
+      drillDown.close();
+    });
+
+    // Feedback form submission (Task 5)
+    document.getElementById('drill-down-feedback-button')?.addEventListener('click', () => {
+      const agreement = prompt(t('feedback.prompt') || 'How did this score compare to your field observation?', 'agreed');
+      if (agreement) {
+        const feedbackEntry = {
+          block_id: String(window.currentDrillDownBlockId),
+          metric: window.currentDrillDownMetric,
+          score: window.currentDrillDownScore,
+          field_observation: agreement,
+          notes: '',
+          date: new Date().toISOString().split('T')[0],
+          logged_at: new Date().toISOString(),
+        };
+
+        // Log to console (MVP: mailto would go here in production)
+        console.log('Feedback submitted:', feedbackEntry);
+        alert(t('feedback.submit') || 'Feedback recorded. Thank you!');
+      }
+    });
+    
+
+// Language toggle (from existing dashboard)
+document.querySelectorAll('.lang button').forEach(btn => {
+  btn.addEventListener('click', (e) => {
+    localStorage.setItem('lang', e.target.dataset.lang);
+    // Re-render all i18n text
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.dataset.i18n;
+      el.textContent = t(key);
+    });
+  });
+});
+</script>
+</body>
+</html>

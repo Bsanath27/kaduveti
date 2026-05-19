@@ -537,5 +537,47 @@
   "freshness": {
     "template": "Sentinel-2 capture: {days} days ago",
     "capture_days_ago": "{days} days ago"
-  }
+  },
+  "metric": {},
+  "drill_down": {
+    "input": "Input",
+    "value": "Value",
+    "baseline": "Baseline",
+    "verdict": "Verdict",
+    "rules_fired": "Rules Fired",
+    "formula": "Formula",
+    "score": "Score",
+    "trust_calibration": "Trust Calibration",
+    "ground_truth": "Ground-truth feedback",
+    "ground_truth_count": "Ground-truth feedback: {{count}} farmer observations",
+    "report_disagreement": "Report disagreement",
+    "input_labels": {
+      "vci": "VCI (Vegetation Condition Index)",
+      "tci": "TCI (Temperature Condition Index)",
+      "ndvi_observed": "NDVI (Vegetation Index)",
+      "ndwi_observed": "NDWI (Water Index)",
+      "raw_fraction": "Soil Water Availability",
+      "rainfall_balance": "Rainfall Balance",
+      "anomaly_count_30d": "Anomalies (30-day)"
+    },
+    "verdict_labels": {
+      "good": "✓ GOOD",
+      "elevated": "⚠ ELEVATED",
+      "critical": "✗ CRITICAL"
+    }
+  },
+  "feedback": {
+    "form_title": "Report Metric Disagreement",
+    "prompt": "How did this score compare to your field observation?",
+    "options": {
+      "agreed": "Score agreed with field observation",
+      "slightly_off": "Score was slightly off",
+      "very_off": "Score was very different",
+      "poor": "Score was not helpful"
+    },
+    "notes_label": "Additional notes (optional):",
+    "submit": "Feedback recorded. Thank you!",
+    "cancel": "Cancel"
+  },
+  "common": {}
 }
