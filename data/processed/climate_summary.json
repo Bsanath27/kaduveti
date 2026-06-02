@@ -1,12 +1,12 @@
 {
   "source": "live_api",
-  "fetched_at": "2026-05-17",
+  "fetched_at": "2026-05-19",
   "schema_version": "1.0",
   "api_version": "open-meteo-archive",
-  "generated": "2026-05-17",
+  "generated": "2026-05-19",
   "range": {
     "start": "2015-01-01",
-    "end": "2026-05-17"
+    "end": "2026-05-19"
   },
   "daily_variables": [
     "temperature_2m_max",
@@ -1517,15 +1517,15 @@
       "wind_speed_10m_max": 17.343
     },
     "2026-05": {
-      "row_count": 6,
-      "temperature_2m_max": 35.417,
-      "temperature_2m_min": 27.217,
-      "temperature_2m_mean": 31.15,
-      "relative_humidity_2m_mean": 71.333,
-      "precipitation_sum": 3.9,
-      "et0_fao_evapotranspiration": 34.0,
-      "shortwave_radiation_sum": 130.58,
-      "wind_speed_10m_max": 19.033
+      "row_count": 19,
+      "temperature_2m_max": 32.874,
+      "temperature_2m_min": 26.742,
+      "temperature_2m_mean": 29.674,
+      "relative_humidity_2m_mean": 76.895,
+      "precipitation_sum": 118.0,
+      "et0_fao_evapotranspiration": 85.28,
+      "shortwave_radiation_sum": 347.29,
+      "wind_speed_10m_max": 17.379
     }
   },
   "annual": {
@@ -1651,14 +1651,14 @@
       "months": 12
     },
     "2026": {
-      "temperature_2m_max": 31.006,
-      "temperature_2m_min": 25.035,
-      "temperature_2m_mean": 27.837,
-      "relative_humidity_2m_mean": 75.75,
-      "precipitation_sum": 214.7,
-      "et0_fao_evapotranspiration": 601.34,
-      "shortwave_radiation_sum": 2683.44,
-      "wind_speed_10m_max": 18.526,
+      "temperature_2m_max": 30.498,
+      "temperature_2m_min": 24.94,
+      "temperature_2m_mean": 27.542,
+      "relative_humidity_2m_mean": 76.863,
+      "precipitation_sum": 328.8,
+      "et0_fao_evapotranspiration": 652.62,
+      "shortwave_radiation_sum": 2900.15,
+      "wind_speed_10m_max": 18.195,
       "months": 5
     }
   },
@@ -1704,14 +1704,14 @@
       "wind_speed_10m_max": 19.29
     },
     "05": {
-      "temperature_2m_max": 34.42,
-      "temperature_2m_min": 27.516,
-      "temperature_2m_mean": 30.522,
-      "relative_humidity_2m_mean": 73.442,
-      "precipitation_sum": 88.583,
-      "et0_fao_evapotranspiration": 157.789,
-      "shortwave_radiation_sum": 616.186,
-      "wind_speed_10m_max": 21.096
+      "temperature_2m_max": 34.208,
+      "temperature_2m_min": 27.477,
+      "temperature_2m_mean": 30.399,
+      "relative_humidity_2m_mean": 73.905,
+      "precipitation_sum": 98.092,
+      "et0_fao_evapotranspiration": 162.062,
+      "shortwave_radiation_sum": 634.245,
+      "wind_speed_10m_max": 20.959
     },
     "06": {
       "temperature_2m_max": 34.978,
@@ -1826,14 +1826,14 @@
       "wind_speed_10m_max": -0.757
     },
     "2015-05": {
-      "temperature_2m_max": -2.649,
-      "temperature_2m_min": -0.113,
-      "temperature_2m_mean": -1.167,
-      "relative_humidity_2m_mean": 4.945,
-      "precipitation_sum": -10.083,
-      "et0_fao_evapotranspiration": -6.979,
-      "shortwave_radiation_sum": 9.904,
-      "wind_speed_10m_max": 0.069
+      "temperature_2m_max": -2.437,
+      "temperature_2m_min": -0.074,
+      "temperature_2m_mean": -1.044,
+      "relative_humidity_2m_mean": 4.482,
+      "precipitation_sum": -19.592,
+      "et0_fao_evapotranspiration": -11.252,
+      "shortwave_radiation_sum": -8.155,
+      "wind_speed_10m_max": 0.206
     },
     "2015-06": {
       "temperature_2m_max": -1.948,
@@ -1946,14 +1946,14 @@
       "wind_speed_10m_max": 2.777
     },
     "2016-05": {
-      "temperature_2m_max": -1.955,
-      "temperature_2m_min": 0.671,
-      "temperature_2m_mean": -0.445,
-      "relative_humidity_2m_mean": 2.687,
-      "precipitation_sum": 93.117,
-      "et0_fao_evapotranspiration": 5.161,
-      "shortwave_radiation_sum": 35.274,
-      "wind_speed_10m_max": 1.769
+      "temperature_2m_max": -1.743,
+      "temperature_2m_min": 0.71,
+      "temperature_2m_mean": -0.322,
+      "relative_humidity_2m_mean": 2.224,
+      "precipitation_sum": 83.608,
+      "et0_fao_evapotranspiration": 0.888,
+      "shortwave_radiation_sum": 17.215,
+      "wind_speed_10m_max": 1.906
     },
     "2016-06": {
       "temperature_2m_max": -2.751,
@@ -2066,14 +2066,14 @@
       "wind_speed_10m_max": 2.763
     },
     "2017-05": {
-      "temperature_2m_max": 1.161,
-      "temperature_2m_min": 0.939,
-      "temperature_2m_mean": 0.965,
-      "relative_humidity_2m_mean": -3.668,
-      "precipitation_sum": -61.083,
-      "et0_fao_evapotranspiration": 31.691,
-      "shortwave_radiation_sum": 109.284,
-      "wind_speed_10m_max": 0.881
+      "temperature_2m_max": 1.373,
+      "temperature_2m_min": 0.978,
+      "temperature_2m_mean": 1.088,
+      "relative_humidity_2m_mean": -4.131,
+      "precipitation_sum": -70.592,
+      "et0_fao_evapotranspiration": 27.418,
+      "shortwave_radiation_sum": 91.225,
+      "wind_speed_10m_max": 1.018
     },
     "2017-06": {
       "temperature_2m_max": 0.499,
@@ -2186,14 +2186,14 @@
       "wind_speed_10m_max": 0.993
     },
     "2018-05": {
-      "temperature_2m_max": -0.585,
-      "temperature_2m_min": -0.181,
-      "temperature_2m_mean": -0.257,
-      "relative_humidity_2m_mean": 0.59,
-      "precipitation_sum": -40.383,
-      "et0_fao_evapotranspiration": 9.791,
-      "shortwave_radiation_sum": 54.064,
-      "wind_speed_10m_max": 0.52
+      "temperature_2m_max": -0.373,
+      "temperature_2m_min": -0.142,
+      "temperature_2m_mean": -0.134,
+      "relative_humidity_2m_mean": 0.127,
+      "precipitation_sum": -49.892,
+      "et0_fao_evapotranspiration": 5.518,
+      "shortwave_radiation_sum": 36.005,
+      "wind_speed_10m_max": 0.657
     },
     "2018-06": {
       "temperature_2m_max": 1.175,
@@ -2306,14 +2306,14 @@
       "wind_speed_10m_max": 0.963
     },
     "2019-05": {
-      "temperature_2m_max": 1.806,
-      "temperature_2m_min": 0.878,
-      "temperature_2m_mean": 1.059,
-      "relative_humidity_2m_mean": -2.7,
-      "precipitation_sum": -86.883,
-      "et0_fao_evapotranspiration": 37.571,
-      "shortwave_radiation_sum": 113.784,
-      "wind_speed_10m_max": 4.752
+      "temperature_2m_max": 2.018,
+      "temperature_2m_min": 0.917,
+      "temperature_2m_mean": 1.182,
+      "relative_humidity_2m_mean": -3.163,
+      "precipitation_sum": -96.392,
+      "et0_fao_evapotranspiration": 33.298,
+      "shortwave_radiation_sum": 95.725,
+      "wind_speed_10m_max": 4.889
     },
     "2019-06": {
       "temperature_2m_max": 1.859,
@@ -2426,14 +2426,14 @@
       "wind_speed_10m_max": 0.143
     },
     "2020-05": {
-      "temperature_2m_max": 0.486,
-      "temperature_2m_min": 0.458,
-      "temperature_2m_mean": 0.455,
-      "relative_humidity_2m_mean": -0.442,
-      "precipitation_sum": -67.283,
-      "et0_fao_evapotranspiration": 17.741,
-      "shortwave_radiation_sum": 68.174,
-      "wind_speed_10m_max": -0.08
+      "temperature_2m_max": 0.698,
+      "temperature_2m_min": 0.497,
+      "temperature_2m_mean": 0.578,
+      "relative_humidity_2m_mean": -0.905,
+      "precipitation_sum": -76.792,
+      "et0_fao_evapotranspiration": 13.468,
+      "shortwave_radiation_sum": 50.115,
+      "wind_speed_10m_max": 0.057
     },
     "2020-06": {
       "temperature_2m_max": 0.409,
@@ -2546,14 +2546,14 @@
       "wind_speed_10m_max": 0.22
     },
     "2021-05": {
-      "temperature_2m_max": -0.091,
-      "temperature_2m_min": -0.174,
-      "temperature_2m_mean": -0.245,
-      "relative_humidity_2m_mean": -1.668,
-      "precipitation_sum": -45.183,
-      "et0_fao_evapotranspiration": 11.401,
-      "shortwave_radiation_sum": 31.534,
-      "wind_speed_10m_max": 0.604
+      "temperature_2m_max": 0.121,
+      "temperature_2m_min": -0.135,
+      "temperature_2m_mean": -0.122,
+      "relative_humidity_2m_mean": -2.131,
+      "precipitation_sum": -54.692,
+      "et0_fao_evapotranspiration": 7.128,
+      "shortwave_radiation_sum": 13.475,
+      "wind_speed_10m_max": 0.741
     },
     "2021-06": {
       "temperature_2m_max": 0.305,
@@ -2666,14 +2666,14 @@
       "wind_speed_10m_max": -1.397
     },
     "2022-05": {
-      "temperature_2m_max": 0.009,
-      "temperature_2m_min": -0.451,
-      "temperature_2m_mean": -0.454,
-      "relative_humidity_2m_mean": 0.074,
-      "precipitation_sum": -40.383,
-      "et0_fao_evapotranspiration": 10.571,
-      "shortwave_radiation_sum": 61.944,
-      "wind_speed_10m_max": -0.996
+      "temperature_2m_max": 0.221,
+      "temperature_2m_min": -0.412,
+      "temperature_2m_mean": -0.331,
+      "relative_humidity_2m_mean": -0.389,
+      "precipitation_sum": -49.892,
+      "et0_fao_evapotranspiration": 6.298,
+      "shortwave_radiation_sum": 43.885,
+      "wind_speed_10m_max": -0.859
     },
     "2022-06": {
       "temperature_2m_max": -0.828,
@@ -2786,14 +2786,14 @@
       "wind_speed_10m_max": -1.07
     },
     "2023-05": {
-      "temperature_2m_max": 0.383,
-      "temperature_2m_min": -0.542,
-      "temperature_2m_mean": -0.241,
-      "relative_humidity_2m_mean": 2.106,
-      "precipitation_sum": -15.783,
-      "et0_fao_evapotranspiration": 6.771,
-      "shortwave_radiation_sum": 49.104,
-      "wind_speed_10m_max": -2.135
+      "temperature_2m_max": 0.595,
+      "temperature_2m_min": -0.503,
+      "temperature_2m_mean": -0.118,
+      "relative_humidity_2m_mean": 1.643,
+      "precipitation_sum": -25.292,
+      "et0_fao_evapotranspiration": 2.498,
+      "shortwave_radiation_sum": 31.045,
+      "wind_speed_10m_max": -1.998
     },
     "2023-06": {
       "temperature_2m_max": 0.375,
@@ -2906,14 +2906,14 @@
       "wind_speed_10m_max": -0.427
     },
     "2024-05": {
-      "temperature_2m_max": -0.188,
-      "temperature_2m_min": -0.474,
-      "temperature_2m_mean": -0.248,
-      "relative_humidity_2m_mean": 3.687,
-      "precipitation_sum": 333.617,
-      "et0_fao_evapotranspiration": -11.879,
-      "shortwave_radiation_sum": -58.116,
-      "wind_speed_10m_max": -1.996
+      "temperature_2m_max": 0.024,
+      "temperature_2m_min": -0.435,
+      "temperature_2m_mean": -0.125,
+      "relative_humidity_2m_mean": 3.224,
+      "precipitation_sum": 324.108,
+      "et0_fao_evapotranspiration": -16.152,
+      "shortwave_radiation_sum": -76.175,
+      "wind_speed_10m_max": -1.859
     },
     "2024-06": {
       "temperature_2m_max": -0.121,
@@ -3026,14 +3026,14 @@
       "wind_speed_10m_max": -2.267
     },
     "2025-05": {
-      "temperature_2m_max": 0.628,
-      "temperature_2m_min": -0.706,
-      "temperature_2m_mean": -0.048,
-      "relative_humidity_2m_mean": -3.507,
-      "precipitation_sum": 25.017,
-      "et0_fao_evapotranspiration": 11.951,
-      "shortwave_radiation_sum": 10.654,
-      "wind_speed_10m_max": -1.319
+      "temperature_2m_max": 0.84,
+      "temperature_2m_min": -0.667,
+      "temperature_2m_mean": 0.075,
+      "relative_humidity_2m_mean": -3.97,
+      "precipitation_sum": 15.508,
+      "et0_fao_evapotranspiration": 7.678,
+      "shortwave_radiation_sum": -7.405,
+      "wind_speed_10m_max": -1.182
     },
     "2025-06": {
       "temperature_2m_max": 1.022,
@@ -3146,28 +3146,28 @@
       "wind_speed_10m_max": -1.947
     },
     "2026-05": {
-      "temperature_2m_max": 0.997,
-      "temperature_2m_min": -0.299,
-      "temperature_2m_mean": 0.628,
-      "relative_humidity_2m_mean": -2.109,
-      "precipitation_sum": -84.683,
-      "et0_fao_evapotranspiration": -123.789,
-      "shortwave_radiation_sum": -485.606,
-      "wind_speed_10m_max": -2.063
+      "temperature_2m_max": -1.334,
+      "temperature_2m_min": -0.735,
+      "temperature_2m_mean": -0.725,
+      "relative_humidity_2m_mean": 2.99,
+      "precipitation_sum": 19.908,
+      "et0_fao_evapotranspiration": -76.782,
+      "shortwave_radiation_sum": -286.955,
+      "wind_speed_10m_max": -3.58
     }
   },
   "recent": {
     "window_days": 30,
-    "row_count": 20,
-    "temperature_2m_max": 34.705,
-    "temperature_2m_min": 27.515,
-    "temperature_2m_mean": 30.765,
-    "relative_humidity_2m_mean": 71.65,
-    "precipitation_sum": 5.0,
-    "et0_fao_evapotranspiration": 117.37,
-    "shortwave_radiation_sum": 469.68,
-    "wind_speed_10m_max": 18.43
+    "row_count": 31,
+    "temperature_2m_max": 33.503,
+    "temperature_2m_min": 27.11,
+    "temperature_2m_mean": 30.058,
+    "relative_humidity_2m_mean": 74.806,
+    "precipitation_sum": 118.9,
+    "et0_fao_evapotranspiration": 157.0,
+    "shortwave_radiation_sum": 636.68,
+    "wind_speed_10m_max": 17.79
   },
-  "cache_hits": 12,
-  "network_fetches": 0
+  "cache_hits": 11,
+  "network_fetches": 1
 }
